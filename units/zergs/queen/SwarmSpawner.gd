@@ -11,7 +11,13 @@ const GRUBLET_BIRTH_EFFECT_SCRIPT = preload(
 @export var queen_stats_path: NodePath = ^"../QueenRuntimeStats"
 
 var _queen_stats: QueenRuntimeStats
-var suspended := false
+var suspended := false:
+	set(value):
+		suspended = value
+		if value:
+			_stop_spawning()
+		elif is_node_ready():
+			_refresh_spawn_timer()
 var _spawn_timer: Timer
 var _last_spawn_interval: float = -1.0
 
@@ -25,7 +31,7 @@ func _ready() -> void:
 
 	_spawn_timer = Timer.new()
 	_spawn_timer.name = "SpawnTimer"
-	_spawn_timer.one_shot = true
+	_spawn_timer.one_shot = false
 	_spawn_timer.timeout.connect(_spawn_grublet)
 	add_child(_spawn_timer)
 
@@ -49,8 +55,10 @@ func _refresh_spawn_timer() -> void:
 	if is_equal_approx(interval, _last_spawn_interval) and not _spawn_timer.is_stopped():
 		return
 
+	var remaining := 1.0 if _spawn_timer.is_stopped() else clampf(_spawn_timer.time_left / _spawn_timer.wait_time,0.001,1.0)
 	_last_spawn_interval = interval
-	_spawn_timer.start(interval)
+	_spawn_timer.start(interval * remaining)
+	_spawn_timer.wait_time = interval
 
 
 func _spawn_grublet() -> void:
@@ -73,7 +81,7 @@ func _spawn_grublet() -> void:
 		birth_effect.play()
 
 	# Следующая попытка спавна идёт по интервалу королевы.
-	_spawn_timer.start(maxf(_last_spawn_interval, 0.1))
+	_spawn_timer.wait_time = maxf(_last_spawn_interval, 0.1)
 
 
 func _stop_spawning() -> void:

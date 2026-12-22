@@ -662,6 +662,8 @@ collision_mask = 128
 script = ExtResource("1_jgxvy")
 
 [node name="Shadow" type="Sprite2D" parent="."]
+z_as_relative = false
+z_index = -3200
 position = Vector2(0, 73.44)
 scale = Vector2(0.795, 0.795)
 texture = SubResource("CompressedTexture2D_llypr")

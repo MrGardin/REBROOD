@@ -62,6 +62,8 @@ static func active_form(items: Array[ElementData]) -> ElementData:
 	return result
 
 static func active_skin(items: Array[ElementData]) -> Material:
+	var blend := preload("res://effects/Infusion.gd").blend(items)
+	if blend: return blend
 	var result: ElementData
 	for item in items:
 		if item.visual_material != null and (result == null or item.priority >= result.priority):

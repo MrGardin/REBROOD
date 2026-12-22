@@ -287,10 +287,8 @@ func _damage_robot(robot: RobotChaser, hit_position: Vector2, multiplier: float 
 
 	var actual_damage := maxf(0.0, health_before - victim.health)
 
-	if actual_damage <= 0.0:
-		return
-
-	_show_number(hit_position, actual_damage)
+	if actual_damage <= 0.0 and not victim.webbed: return
+	if actual_damage>0.0: _show_number(hit_position, actual_damage)
 
 	for effect in _element_effects:
 		if is_instance_valid(effect):
@@ -323,7 +321,7 @@ func _show_number(pos: Vector2, amount: float) -> void:
 	var label := Label.new()
 	label.text = _format_damage(amount)
 	label.size = Vector2(120.0, 56.0)
-	label.z_index = 100
+	label.z_index = 3800
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

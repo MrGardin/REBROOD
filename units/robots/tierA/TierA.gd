@@ -17,6 +17,8 @@ class_name RobotChaser
 	get_node_or_null("RobotRuntimeStats") as RobotRuntimeStats
 @onready var visual: Node2D = get_node_or_null("Visual") as Node2D
 
+@export_enum("Normal", "Elite", "Boss") var rank := 0
+var ailments: Node
 var _queen: Node2D
 var _search_timer: float = 0.0
 
@@ -54,6 +56,7 @@ func _physics_process(delta: float) -> void:
 	if _is_dying:
 		return
 
+	if is_instance_valid(ailments) and ailments.advance(delta): return
 	if not is_instance_valid(_queen):
 		_search_timer -= delta
 		if _search_timer <= 0.0:
@@ -172,6 +175,7 @@ func _on_died() -> void:
 		return
 
 	_is_dying = true
+	if is_instance_valid(ailments): ailments.on_kill()
 	velocity = Vector2.ZERO
 	set_physics_process(false)
 

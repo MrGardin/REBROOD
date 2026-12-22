@@ -15,5 +15,8 @@ void fragment(){
  vec3 flame=mix(vec3(0.68,0.08,0.06),fire_tint.rgb,smoothstep(0.23,0.33,heat));
  flame=mix(flame,vec3(1.,0.84,0.31),smoothstep(0.64,0.76,heat+spark*0.32));
  flame=mix(flame,vec3(1.,0.97,0.78),spark*heat);
- COLOR=vec4(mix(tex.rgb,flame,fire_tint.a*(0.14+0.6*heat+0.22*spark)),tex.a)*tint;
+ float tongue=UV.y+.13*wave+.05*cos(t*2.+p.x*8.);
+ float fire=smoothstep(.39,.69,tongue);
+ float lip=1.-smoothstep(.008,.032,abs(tongue-.57));
+ COLOR=vec4(flame+lip*vec3(.3,.21,.06),tex.a*fire_tint.a*(.07+.54*fire+.19*spark))*tint;
 }

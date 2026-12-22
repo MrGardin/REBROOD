@@ -384,6 +384,7 @@ func _build_upgrade_control() -> void:
 	_upgrade_price_plaque.position = Vector2((upgrade_button_size.x-upgrade_price_size.x)*0.5, upgrade_price_y-upgrade_button_position.y)
 	_upgrade_price_plaque.size = upgrade_price_size
 	_upgrade_price_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_upgrade_button.add_child(preload("res://shop/Relief.gd").new())
 	_upgrade_button.add_child(_upgrade_price_plaque)
 	_upgrade_price_label = Label.new()
 	_upgrade_price_label.name = "UpgradePrice"
@@ -400,6 +401,8 @@ func _build_upgrade_control() -> void:
 	_upgrade_price_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_upgrade_price_label.add_theme_constant_override("outline_size", 10)
 	_upgrade_price_plaque.add_child(_upgrade_price_label)
+	_upgrade_price_label.self_modulate.a = 0.0
+	_upgrade_price_label.add_child(preload("res://shop/CoinTag.gd").new())
 
 func _restore_state() -> void:
 	_unlocked_count = ElementInventory.get_unlocked_game_slot_count()

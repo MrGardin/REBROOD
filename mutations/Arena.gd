@@ -88,7 +88,22 @@ func hurt(e,r,scale_factor: float) -> void:
 	if is_instance_valid(e.u) and e.u.is_physics_processing():
 		e.u._damage_robot(r,r.global_position,scale_factor)
 	else:
-		r.runtime_stats.take_damage(e.power*scale_factor,false)
+		var victim = r.runtime_stats
+		var effects := []
+		var amount: float = e.power*scale_factor
+		for item in ElementInventory.get_equipped_elements():
+			if not item.effect_script: continue
+			var effect = item.effect_script.new()
+			effect.bind_data(item)
+			amount = effect.modify_damage(self,victim,amount,false)
+			effects.append(effect)
+		var before: float = victim.health
+		victim.take_damage(amount,false)
+		for effect in effects:
+			if effect is FireEffect:
+				var p: Dictionary = effect.data.parameters
+				if victim.health>0: FireBurn.apply_to(victim,self,e.power*p.damage_fraction,p.duration,p.tick_interval,p.burn_color)
+			else: effect.on_hit(self,victim,r.global_position,before-victim.health,false)
 
 func burst(e, radius: float, power: float) -> void:
 	fx.flash(e.p,radius,e.kind)
@@ -163,5 +178,5 @@ func _physics_process(dt: float) -> void:
 	for e in active:
 		if advance(e,dt,pulls): events.append(e)
 	for r in pulls:
-		if valid(r): r.global_position += pulls[r].limit_length(PULL*dt)
+		if valid(r) and not r.runtime_stats.webbed: r.global_position += pulls[r].limit_length(PULL*dt)
 	fx.render(events,dt)

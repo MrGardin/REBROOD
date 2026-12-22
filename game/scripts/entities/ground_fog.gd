@@ -34,7 +34,7 @@ var _fade_tween: Tween = null
 
 
 func _ready() -> void:
-	z_index = 10
+	z_index = -3998
 	z_as_relative = false
 
 	_build_base_layer()

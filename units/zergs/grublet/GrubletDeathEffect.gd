@@ -92,10 +92,11 @@ func play_death() -> void:
 	fx.top_level = true
 	fx.global_transform = Transform2D(0.0, foot)
 	fx.z_as_relative = false
-	fx.z_index = clampi(depth + puddle_z_offset, -4096, 4095)
+	fx.z_index = -3540 + puddle_z_offset
 	fx.add_child(body)
 	body.global_transform = visual.global_transform
-	body.z_index = clampi(depth - fx.z_index, 0, 4096)
+	body.z_as_relative = false
+	body.z_index = clampi(depth,-3000,3000)
 	fx.configure(body, center - foot, color, puddle_display_size.abs(), drop_count,
 		pop_duration, pop_expand, puddle_lifetime, puddle_fade_time)
 	unit.hide()

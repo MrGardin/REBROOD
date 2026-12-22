@@ -86,6 +86,7 @@ class_name GrubletBirthEffect
 @export var audio_bus: StringName = &"SFX"
 
 
+var short_lived := false
 var _grublet_scene: PackedScene
 var _egg_sprite: Sprite2D
 var _shadow_sprite: Sprite2D
@@ -113,7 +114,7 @@ func play() -> void:
 		queue_free()
 		return
 
-	_run_birth_sequence()
+	_fly_egg_to_resting_position()
 
 
 func _create_egg() -> bool:
@@ -138,6 +139,7 @@ func _create_egg() -> bool:
 	_egg_sprite = Sprite2D.new()
 	_egg_sprite.name = "TemporaryEgg"
 	_egg_sprite.texture = egg_texture
+	_egg_sprite.material = ElementInventory.active_skin(ElementInventory.get_equipped_elements())
 	_egg_sprite.centered = true
 	_egg_sprite.position = egg_start_offset
 	_egg_sprite.scale = _egg_render_scale
@@ -219,7 +221,6 @@ func _get_projected_ground_position(egg_ground_center: Vector2) -> Vector2:
 
 
 func _run_birth_sequence() -> void:
-	await _fly_egg_to_resting_position()
 
 	if not is_instance_valid(self) or not is_instance_valid(_egg_sprite):
 		return
@@ -239,7 +240,7 @@ func _run_birth_sequence() -> void:
 	_egg_sprite.rotation = 0.0
 	_update_egg_y_sort(_get_projected_ground_position(_landing_position))
 
-	await _crack_and_hatch()
+	_crack_and_hatch()
 
 
 func _fly_egg_to_resting_position() -> void:
@@ -318,8 +319,9 @@ func _fly_egg_to_resting_position() -> void:
 		0.06
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-	await tween.finished
+	tween.finished.connect(_land)
 
+func _land() -> void:
 	if is_instance_valid(_egg_sprite):
 		_egg_sprite.position = _landing_position
 		_egg_sprite.scale = _egg_render_scale
@@ -336,6 +338,7 @@ func _fly_egg_to_resting_position() -> void:
 			shadow_max_alpha
 		)
 		_update_shadow_y_sort()
+	_run_birth_sequence()
 
 
 func _set_egg_flight_position(
@@ -388,8 +391,8 @@ func _update_egg_y_sort(projected_ground_position: Vector2) -> void:
 	_last_egg_sort_y = sort_y
 	_egg_sprite.z_index = clampi(
 		int(sort_y * y_sort_multiplier) + egg_z_offset,
-		-4096,
-		4096
+		-3000,
+		3000
 	)
 
 
@@ -403,9 +406,9 @@ func _update_shadow_y_sort() -> void:
 
 	_last_shadow_sort_y = sort_y
 	_shadow_sprite.z_index = clampi(
-		int(sort_y * y_sort_multiplier) + shadow_z_offset,
-		-4096,
-		4096
+		-3200 + shadow_z_offset,
+		-3400,
+		-3100
 	)
 
 
@@ -454,7 +457,8 @@ func _run_idle_motion() -> void:
 		_idle_tween.parallel().tween_property(
 			_egg_sprite, "rotation", 0.0, 0.10
 		).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		await _idle_tween.finished
+		_idle_tween.finished.connect(_run_idle_motion,CONNECT_ONE_SHOT)
+		return
 
 
 func _stop_idle_motion() -> void:
@@ -488,7 +492,9 @@ func _crack_and_hatch() -> void:
 		_egg_sprite, "rotation", 0.0, crack_duration * 0.18
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-	await tween.finished
+	tween.finished.connect(_finish_cracking)
+
+func _finish_cracking() -> void:
 	if not is_instance_valid(self) or not is_instance_valid(_egg_sprite):
 		return
 
@@ -630,6 +636,7 @@ func _spawn_grublet_at(hatch_position: Vector2) -> void:
 		push_error("GrubletBirthEffect: корень Grublet.tscn должен наследоваться от Node2D.")
 		return
 
+	if short_lived: grublet.get_node("SwarmRuntimeStats").lifetime = 1.5
 	world.add_child(grublet)
 	# Сцена сохраняет собственный scale/visible; назначается только позиция.
 	grublet.global_position = hatch_position + grublet_offset
@@ -667,7 +674,7 @@ func _spawn_shell_pieces() -> void:
 		shard.region_rect = Rect2(region_position, region_size)
 		shard.centered = true
 		shard.scale = _egg_render_scale
-		shard.z_index = 5
+		shard.z_index = 3310
 		var piece_center: Vector2 = region_position + region_size * 0.5
 		var piece_offset: Vector2 = piece_center - texture_size * 0.5
 		var start_position: Vector2 = _landing_position + piece_offset * _egg_render_scale
@@ -768,6 +775,7 @@ func _spawn_particle_burst(
 	process_material.color_ramp = color_ramp
 
 	particles.process_material = process_material
+	particles.z_index = 3312
 	world.add_child(particles)
 	particles.global_position = world_position
 	particles.finished.connect(particles.queue_free)
@@ -795,7 +803,7 @@ func _spawn_hatch_flash() -> void:
 	flash.position = _landing_position
 	flash.scale = Vector2.ONE * 0.1
 	flash.modulate = Color(1.0, 0.9, 0.95, 0.8)
-	flash.z_index = 6
+	flash.z_index = 3311
 	add_child(flash)
 
 	var flash_size: float = maxf(egg_display_size_px.x, egg_display_size_px.y)

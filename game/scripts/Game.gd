@@ -79,6 +79,8 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 	# groups while its death effect is playing. Also find swarm units by their
 	# SwarmRuntimeStats node so egg reskins are included even if not group-tagged.
 	get_tree().call_group("brood_eggs", "queue_free")
+	get_tree().call_group("active_grublet_slime_puddles", "queue_free")
+	get_tree().call_group("spark_links", "queue_free")
 	var brood_field := get_node_or_null("BroodArena")
 	if brood_field: brood_field.queue_free()
 	var units_to_remove: Array[Node] = _collect_units_for_cleanup()

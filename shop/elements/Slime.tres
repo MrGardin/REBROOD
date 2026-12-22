@@ -17,6 +17,6 @@ parameters = {
 "duration": 3.0,
 "radius": 90.0,
 "slow_fraction": 0.8,
-"z_index": 0
+"z_index": -3600
 }
 visual_material = ExtResource("module")

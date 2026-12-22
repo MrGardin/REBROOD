@@ -37,4 +37,4 @@ func _process(_delta: float) -> void:
 
 func _apply(y: float) -> void:
 	_last_y = y
-	_node.z_index = clampi(int(y * z_multiplier) + z_offset, -4096, 4096)
+	_node.z_index = clampi(int(y * z_multiplier) + z_offset, -3000, 3000)

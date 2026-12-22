@@ -26,7 +26,7 @@ var _start_position: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	z_index = 1000
+	z_index = 3800
 	_build_ui()
 
 func _build_ui() -> void:

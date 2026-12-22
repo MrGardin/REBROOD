@@ -17,6 +17,7 @@ static func glyph(r: Dictionary) -> Texture2D:
 
 func setup(record: Dictionary, _offer := false) -> void:
 	_record = record
+	if _offer: add_child(preload("res://shop/Relief.gd").new())
 	texture = preload("res://art/shop/socket-idle.svg")
 	expand_mode = EXPAND_IGNORE_SIZE
 	mouse_filter = MOUSE_FILTER_IGNORE

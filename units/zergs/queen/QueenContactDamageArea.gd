@@ -105,6 +105,7 @@ func _damage_enemy(enemy: Node2D) -> void:
 		push_warning("QueenContactDamageArea: у queen_health нет метода take_damage(amount).")
 		return
 
+	if enemy.has_meta(&"shadow_ally") and not stats.webbed: return
 	var damage_amount: float = stats.damage
 	var actual_damage: float = damage_amount
 
@@ -165,7 +166,8 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 		damage_number_outline_size
 	)
 
-	label.z_index = 100
+	label.z_as_relative = false
+	label.z_index = 3800
 	add_child(label)
 
 	var tween := create_tween()

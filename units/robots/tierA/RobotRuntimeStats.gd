@@ -19,6 +19,7 @@ var armor: float = 0.0
 var experience_reward: int = 0
 var move_speed: float = 100.0
 
+var webbed := false
 var _death_emitted: bool = false
 
 
@@ -60,7 +61,7 @@ func set_max_health(value: float, restore_health: bool = false) -> void:
 
 
 func set_health(value: float) -> void:
-	health = clampf(value, 0.0, max_health)
+	health = clampf(value, minf(health,1.0) if webbed else 0.0, max_health)
 	_check_death()
 	stats_changed.emit()
 
@@ -73,7 +74,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 
 	# Броня — плоское уменьшение входящего урона.
 	var final_damage := maxf(amount - armor, 0.0)
-	health = maxf(health - final_damage, 0.0)
+	health = maxf(health - final_damage, minf(1.0,health) if webbed else 0.0)
 
 	# Сигнал срабатывает даже при полном поглощении урона бронёй.
 	hit_received.emit(final_damage, critical, health_before, health)

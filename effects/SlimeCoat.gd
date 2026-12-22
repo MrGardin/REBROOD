@@ -46,7 +46,11 @@ void fragment(){
         bubble=mix(bubble,vec3(1.0),0.89*cover(spot(q+r*0.33,r*0.28)));
         paint=mix(paint,bubble,m); mask=max(mask,m);
     }
-    COLOR=vec4(paint*tint.rgb,mask*silhouette*dye.a*tint.a);
+    float h=p.y-0.19+0.043*sin(15.*p.x+TIME*2.)+0.025*cos(31.*p.x-TIME);
+    float gelMask=smoothstep(-0.012,0.012,h);
+    vec3 pool=mix(ink,gel,smoothstep(0.0,0.085,h));
+    pool+=vec3(.42,.52,.29)*(1.-smoothstep(.004,.018,abs(h-.041)));
+    COLOR=vec4(mix(pool,paint,mask)*tint.rgb,max(mask,gelMask*.75)*silhouette*dye.a*tint.a);
 }
 """
 static var _shared_shader: Shader

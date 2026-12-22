@@ -25,6 +25,8 @@ script = ExtResource("1_07dsd")
 stats_data = ExtResource("2_vrl3f")
 
 [node name="Shadow" type="Sprite2D" parent="."]
+z_as_relative = false
+z_index = -3200
 position = Vector2(1.9073486e-06, 32)
 scale = Vector2(0.176, 0.1595)
 texture = ExtResource("3_fo53l")

@@ -1,6 +1,9 @@
 extends Node2D
 const IDS = {"spit":0,"arc":1,"mine":2,"well":3,"wave":4,"bite":6,"twin":5}
-const LIMIT := 280
+const LIMIT := 144
+var ground: Node2D
+const FLOOR_RATIO := 0.64
+var drawing_floor := false
 var white: ImageTexture
 var live := []
 var sparks := []
@@ -13,14 +16,26 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://mutations/BroodFX.gdshader")
 	material = mat
-	z_index = 2
+	z_as_relative = false
+	z_index = 3300
+	ground = Node2D.new()
+	ground.z_as_relative = false
+	ground.z_index = -3500
+	ground.material = mat
+	add_child(ground)
+	ground.draw.connect(_floor_draw)
+
+func _floor_draw() -> void:
+	drawing_floor = true
+	paint()
+	drawing_floor = false
 
 func emit(p: Vector2,r: float,id: int,life: float,v: Vector2) -> void:
 	if sparks.size() < LIMIT: sparks.append([p,r,id,0.0,life,v])
 
 func flash(p: Vector2,r: float,k: String) -> void:
 	emit(p,r*1.23,5+IDS[k],0.35,Vector2.ZERO)
-	var n := 7 if r<50 else 13
+	var n := 3 if r<50 else 6
 	for i in n:
 		var dir := Vector2.from_angle(i*TAU/n+p.x*0.032)
 		emit(p,5.0+float(i%4)*2.2,10 if i%2 else 11,0.31+0.043*(i%5),dir*r*(1.8+0.53*(i%3)))
@@ -35,14 +50,21 @@ func render(events: Array,dt: float) -> void:
 		var f: Array=sparks[i]
 		f[3]+=dt
 		if f[3]>=f[4]: sparks.remove_at(i)
+	ground.queue_redraw()
 	queue_redraw()
 
 func stamp(p: Vector2,r: float,id: int,t: float,angle:=0.0,seed_value:=0.0) -> void:
-	draw_set_transform(p,angle,Vector2.ONE)
-	var size := Vector2(r,r*0.65 if id==8 else r)
-	draw_texture_rect(white,Rect2(-size,size*2),false,Color(id/16.0,t,seed_value,1))
+	var floor_stamp := id >= 2 and id <= 9
+	if drawing_floor != floor_stamp: return
+	var canvas: Node2D = ground if drawing_floor else self
+	canvas.draw_set_transform(p,0.0 if floor_stamp else angle,Vector2.ONE)
+	var size := Vector2(r,r*FLOOR_RATIO if floor_stamp else r)
+	canvas.draw_texture_rect(white,Rect2(-size,size*2),false,Color(id/16.0,t,seed_value,1))
 
 func _draw() -> void:
+	paint()
+
+func paint() -> void:
 	for e in live:
 		var t: float = e.age/e.life
 		var id: int = IDS[e.kind]
@@ -59,9 +81,9 @@ func _draw() -> void:
 				var point: Vector2=e.p-v.normalized()*j*radius*0.48+v.normalized().orthogonal()*sin(j*3.7+elapsed*21)*radius*0.19
 				stamp(point,radius*(0.55-0.085*j),10+id,j*0.18)
 		elif id==3:
-			for j in 12:
+			for j in 6:
 				var u := fposmod(t*1.6+j*0.234,1.0)
-				stamp(e.p+Vector2.from_angle(j*2.4-u*4.0)*radius*(1.-u),5.+j%4,10,u)
+				stamp(e.p+Vector2.from_angle(j*2.4-u*4.0)*radius*(1.-u)*Vector2(1,FLOOR_RATIO),5.+j%4,10,u)
 		stamp(e.p,radius,id,t,angle,seed_value)
 	for f in sparks:
 		var u: float=f[3]/f[4]

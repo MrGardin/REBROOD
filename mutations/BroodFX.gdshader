@@ -85,5 +85,5 @@ void fragment(){
  float mask=cover(d,aa);
  vec3 col=mix(ink,body,cover(d+cut,aa));
  float glow=soft*pow(max(0.,1.-r*r),2.);
- COLOR=vec4(mix(base,col,mask),max(mask,glow)*fade);
+ COLOR=vec4(mix(base,col,mask),max(mask,glow)*fade*(id<2?0.95:(id>=10?0.48:0.74)));
 }

@@ -1,6 +1,6 @@
 extends Control
 const MS = preload("res://shop/modifiers/MutationSockets.gd")
-const FONT = ModifierTile.FONT
+const FONT = preload("res://AminahsSchoolbookSansSerif-Bold.ttf")
 var rows := []
 var title := ""
 var accent := Color("ffdf90")
@@ -54,7 +54,7 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 			symbol = data.icon
 			accent = Color("ffdf90")
 			describe(data)
-			line("После волны   •   %d / 5" % ring.size())
+			line("Бонусы после волны    %d / 5" % ring.size())
 			for i in MS.COUNT:
 				if not ring.has(i): continue
 				var r: Dictionary = ring[i]
@@ -68,17 +68,17 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 					if event[2] == i: amount = "×2 для ячейки %d" % (event[3]+1)
 					if event[3] == i and r.kind == "feed": amount = "+20%"
 				line("%d   %s   %s" % [i+1,kind(r),amount],r)
-			if ring.is_empty(): line("Выберите место для кружка")
-		if data and id not in sockets.equipped: line("Вне подиума бонусы не начисляются")
-		size = Vector2(380,72+rows.size()*32)
+			if ring.is_empty(): line("Вставьте кружок в свободную ячейку")
+		if data and id not in sockets.equipped: line("Бонусы работают только на подиуме")
+		size = Vector2(392,76+rows.size()*36)
 		queue_redraw()
 	show()
 	var screen := get_viewport_rect().size
-	scale = Vector2.ONE*minf(factor,screen.y/size.y)
+	scale = Vector2.ONE*minf(factor,minf((screen.x-20)/size.x,(screen.y-20)/size.y))
 	var extent := size*scale
 	var x := point.x + 23*factor
 	if x + extent.x > screen.x: x = point.x - extent.x - 23*factor
-	position = Vector2(maxf(x,0),clampf(point.y-40*factor,0,screen.y-extent.y))
+	position = Vector2(clampf(x,9,screen.x-extent.x-10),clampf(point.y-40*factor,8,screen.y-extent.y-12))
 
 func num(v: float) -> String: return String.num(v,4)
 func kind(r: Dictionary) -> String:
@@ -92,6 +92,19 @@ func describe(data: ElementData) -> void:
 	var t := clampf(1.0/maxf(0.1,RunSession.swarm_profile.get("attack_speed",MS.SWARM.attack_speed)),0.35,4.0)
 	var p := data.parameters
 	match data.element_id:
+		&"curse":
+			line("20%: обычный робот атакует своих")
+			line("Через 3 с исчезает, если нет кокона")
+		&"spark":
+			line("Цепь до 3 соседей   •   Радиус 160")
+			line("Урон по цепи: 50%, 32%, 21%")
+		&"nectar":
+			line("Метка на 4 с   •   При гибели цели")
+			line("Растёт один из 4 параметров роя")
+		&"web":
+			line("Обычный робот замирает на 5,5 с")
+			line("Бессмертен и опасен при касании")
+			line("Затем яйцо и грублет на 1,5 с")
 		&"fire":
 			line("Поджигает цель на %s с" % num(p.duration))
 			line("%s урона каждые %s с, без сложения" % [num(d*p.damage_fraction),num(p.tick_interval)])
@@ -120,27 +133,43 @@ func describe(data: ElementData) -> void:
 			line("Стягивает врагов в радиусе 132")
 			line("Длительность 1,05 с   •   Откат %s с" % num(t*2.6))
 
-func _draw() -> void:
+func plate(rect: Rect2, bg: String, edge: Color, raised := false) -> void:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color("251d30fa")
-	box.border_color = accent
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(16)
-	box.shadow_color = Color("130f20a0")
-	box.shadow_offset = Vector2(3,6)
-	box.shadow_size = 4
-	draw_style_box(box,Rect2(Vector2.ZERO,size))
-	draw_texture_rect(symbol,Rect2(13,8,42,42),false)
-	write(title,60,37,22,accent)
-	draw_line(Vector2(15,56),Vector2(365,56),Color("816052"),2)
+	box.bg_color = Color(bg)
+	box.border_color = edge
+	box.set_border_width_all(2 if raised else 1)
+	box.set_corner_radius_all(13 if raised else 8)
+	box.shadow_color = Color("140f17a0")
+	box.shadow_size = 6 if raised else 1
+	box.shadow_offset = Vector2(1,5 if raised else 2)
+	draw_style_box(box,rect)
+
+func _draw() -> void:
+	plate(Rect2(Vector2.ZERO,size),"302118",Color("b48b55"),true)
+	plate(Rect2(8,8,size.x-16,50),"59402a",Color("906941"))
+	plate(Rect2(12,10,46,46),"352419",accent)
+	draw_texture_rect(symbol,Rect2(15,12,40,42),false)
+	write(title,70,41,23,accent)
 	for i in rows.size():
-		var y := 79+i*32
+		var y := 64+i*36
 		var r: Dictionary = rows[i][1]
-		if not r.is_empty():
-			draw_circle(Vector2(31,y-6),14,MS.TINT[r.tier],false,2,true)
-			draw_texture_rect(ModifierTile.glyph(r),Rect2(20,y-17,22,22),false)
-		write(rows[i][0],18 if r.is_empty() else 56,y,18,Color("fff1cc") if r.is_empty() else MS.TINT[r.tier])
+		var text: String = rows[i][0]
+		var bonus := text.begins_with("Бонусы после")
+		var col: Color = MS.TINT[r.tier] if not r.is_empty() else (Color("ffe09a") if bonus else Color("fff0d2"))
+		plate(Rect2(9,y,374,32),"58412c" if bonus else "402e20",Color("785335"))
+		var icon: Texture2D
+		if not r.is_empty(): icon = ModifierTile.glyph(r)
+		elif "урон" in text.to_lower() or "взрыв" in text.to_lower(): icon = ModifierTile.ICONS.damage
+		elif "призыв" in text.to_lower() or "яйцо" in text.to_lower(): icon = ModifierTile.ICONS.summon_rate
+		elif bonus: icon = ModifierTile.ICONS.feed
+		if icon: draw_texture_rect(icon,Rect2(16,y+3,26,26),false)
+		write(text,50 if icon else 19,y+22,18,col)
 
 func write(text: String,x: int,y: int,fs: int,col: Color) -> void:
-	while fs>10 and FONT.get_string_size(text,0,-1,fs).x>size.x-x-14: fs -= 1
-	draw_string(FONT,Vector2(x,y),text,0,-1,fs,col)
+	while fs>9 and FONT.get_string_size(text,0,-1,fs).x>size.x-x-16: fs -= 1
+	var pos := Vector2(x,y)
+	draw_string(FONT,pos+Vector2.DOWN*1.5,text,0,-1,fs,Color("210f0b"))
+	for word in text.split(" "):
+		var tint := Color("ffcf66") if word.to_float()!=0.0 or word.begins_with("+") else col
+		draw_string(FONT,pos,word,0,-1,fs,tint)
+		pos.x += FONT.get_string_size(word+" ",0,-1,fs).x

@@ -113,7 +113,7 @@ const RESET_POSITION := Vector2(776.0, 244.0)
 const RESET_GROUP_SIZE := Vector2(92.0, 108.0)
 const RESET_BUTTON_POSITION := Vector2(-25.0, 20.0)
 const RESET_BUTTON_SIZE := Vector2(100.0, 50.0)
-const RESET_PRICE_SIZE := Vector2(40.0, 24.0)
+const RESET_PRICE_SIZE := Vector2(64.0, 26.0)
 const RESET_PRICE_GAP := 7.0
 const RESET_PRICE_POSITION := Vector2(
 	RESET_BUTTON_POSITION.x + (RESET_BUTTON_SIZE.x - RESET_PRICE_SIZE.x) * 0.5,
@@ -127,8 +127,8 @@ const ELEMENT_ICON_SIZE := Vector2(76.0, 76.0)
 const ICON_IDLE_ROTATION := 0.018
 const ICON_IDLE_FLOAT := 1.5
 const ELEMENT_FONT_SIZE := 15
-const ELEMENT_BUTTON_SIZE := Vector2(40.0, 24.0)
-const ELEMENT_BUTTON_POSITION := Vector2((ELEMENT_CARD_SIZE.x - ELEMENT_BUTTON_SIZE.x) * 0.5, 97.0)
+const ELEMENT_BUTTON_SIZE := Vector2(64.0, 26.0)
+const ELEMENT_BUTTON_POSITION := Vector2((ELEMENT_CARD_SIZE.x - ELEMENT_BUTTON_SIZE.x) * 0.5, 73.0)
 
 const MAX_SHOP_OFFERS := 3
 
@@ -185,6 +185,10 @@ func _ready() -> void:
 	add_theme_font_override("font", CONTINUE_FONT)
 	_setup_hover_audio()
 	_build_shop()
+	_track(_make_texture_rect(_art_layer,"Wallet",preload("res://art/shop/purse.svg")))
+	_art_layer.get_node("Wallet").add_child(preload("res://shop/CoinTag.gd").new())
+	for piece in [_art_layer.get_node("Podium"),_art_layer.get_node("ShopPanel"),_art_layer.get_node("Wallet"),_art_layer.get_node("LeftSixSlotPanel"),_continue_button,_reset_button]:
+		piece.add_child(preload("res://shop/Relief.gd").new())
 	_podium_grublet_layer.add_child(_inspect)
 	get_viewport().size_changed.connect(_layout_shop_ui)
 	_layout_shop_ui()
@@ -410,6 +414,9 @@ func _build_shop() -> void:
 	_podium_grublet = _make_texture_rect(_podium_grublet_layer, "PodiumGrublet", podium_texture)
 	_podium_grublet.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_track(_podium_grublet)
+	var bed := preload("res://shop/Habitat.gd").new()
+	bed.name = "Habitat"
+	_podium_grublet.add_child(bed)
 	_twin = _make_texture_rect(_podium_grublet_layer, "PodiumTwin", podium_texture)
 	_twin.stretch_mode = _podium_grublet.stretch_mode
 	_track(_twin)
@@ -615,6 +622,8 @@ func _build_reset_control() -> void:
 	_reset_price_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_reset_price_label.add_theme_constant_override("outline_size", RESET_PRICE_OUTLINE_SIZE)
 	price_plaque.add_child(_reset_price_label)
+	_reset_price_label.self_modulate.a = 0.0
+	_reset_price_label.add_child(preload("res://shop/CoinTag.gd").new())
 
 
 func _build_element_cards() -> void:
@@ -638,6 +647,7 @@ func _build_element_cards() -> void:
 		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(background)
+		background.add_child(preload("res://shop/Relief.gd").new())
 
 		var icon := TextureRect.new()
 		icon.name = "ElementIcon"
@@ -684,6 +694,8 @@ func _build_element_cards() -> void:
 		price_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		price_label.add_theme_constant_override("outline_size", ELEMENT_PRICE_OUTLINE_SIZE)
 		button.add_child(price_label)
+		price_label.self_modulate.a = 0.0
+		price_label.add_child(preload("res://shop/CoinTag.gd").new())
 
 	_build_modifier_cards()
 	_update_offers(0)
@@ -702,7 +714,7 @@ func _build_modifier_cards() -> void:
 		_track(card)
 		_register_hover_target(card)
 		var button := _element_cards[i].get_node("BuyButton").duplicate() as TextureButton
-		button.position = Vector2((68 - button.size.x) * 0.5, 65)
+		button.position = Vector2((68 - button.size.x) * 0.5, 55)
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.z_index = 5
 		button.get_node("PriceText").text = "$0"
@@ -945,6 +957,12 @@ func _purchase_element(index: int) -> void:
 
 
 func _process(delta: float) -> void:
+	for pet in [_podium_grublet,_twin]:
+		var t := _shop_animation_time * 2.7 + (1.7 if pet==_twin else 0.0)
+		var breath := 0.032*sin(t)+0.045*pow(maxf(0.0,sin(t*0.46)),12)
+		pet.pivot_offset = pet.size*Vector2(0.5,0.87)
+		pet.scale = Vector2(1.0-breath*0.65,1.0+breath)
+		pet.rotation = 0.028*sin(t*0.55)
 	_inspect_cursor()
 	_shop_animation_time += delta
 	for i in _modifier_cards.size():
@@ -1056,6 +1074,7 @@ func _update_podium_skin() -> void:
 	var styles = preload("res://mutations/Styles.gd")
 	_podium_grublet.texture = styles.form(styles.mask(equipped),podium_texture)
 	_podium_grublet.material = ElementInventory.active_skin(equipped)
+	_podium_grublet.get_node("Habitat").set_items(equipped)
 	_twin.texture = _podium_grublet.texture
 	_twin.material = _podium_grublet.material
 	_twin.visible = (styles.mask(equipped) & styles.TWIN) != 0
@@ -1119,6 +1138,7 @@ func _layout_shop_ui() -> void:
 		LEFT_PANEL_SIZE,
 		scale_factor
 	)
+	_set_rect(_art_layer.get_node("Wallet"),Vector2(1174,166),Vector2(140,40),scale_factor)
 	_set_rect(_art_layer.get_node("Podium") as Control, PODIUM_POSITION, PODIUM_SIZE, scale_factor)
 	var center := PODIUM_POSITION + PODIUM_SIZE * 0.5 + podium_grublet_offset
 	_set_rect(_podium_grublet, center - podium_grublet_size * 0.5, podium_grublet_size, scale_factor)

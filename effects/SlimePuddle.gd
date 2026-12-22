@@ -51,7 +51,7 @@ void fragment() {
     gel = mix(gel, dye.rgb*vec3(0.57,0.65,0.52), shelf*0.85);
     float lip = (1.0-smoothstep(0.009,0.036,abs(d+0.16))) * smoothstep(0.0,0.6,-p.y-0.22*p.x);
     gel = mix(gel,vec3(0.97,1.0,0.88),0.78*lip);
-    for (int i=0; i<5; i++) {
+    for (int i=0; i<3; i++) {
         float k = float(i);
         float a = k*2.4 + phase;
         vec2 c = vec2(cos(a),sin(a))*(0.26+0.075*k);
@@ -69,7 +69,7 @@ void fragment() {
     float alpha = mask + shadow*(1.0-mask);
     vec3 rgb = (paint*mask + vec3(0.085,0.054,0.061)*shadow*(1.0-mask))/max(alpha,0.0001);
     float fade = 1.0-smoothstep(0.72,1.0,(age-last_refresh)/lifetime);
-    COLOR *= vec4(rgb,alpha*dye.a*fade);
+    COLOR *= vec4(rgb,alpha*dye.a*fade*0.78);
 }
 """
 

@@ -170,6 +170,7 @@ func _remove_distant_enemies() -> void:
 	for enemy in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
+		if enemy is RobotChaser and enemy.runtime_stats and enemy.runtime_stats.webbed: continue
 		if not enemy is Node2D:
 			continue
 		var node_2d: Node2D = enemy as Node2D

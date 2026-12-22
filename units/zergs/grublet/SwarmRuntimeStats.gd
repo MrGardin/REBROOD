@@ -12,6 +12,7 @@ var attack_range: float = 24.0
 var attack_speed: float = 1.0
 var move_speed: float = 180.0
 
+var lifetime := LIFETIME
 var age := 0.0
 var _expiration_emitted: bool = false
 
@@ -64,7 +65,7 @@ func set_move_speed(value: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	age += delta
-	if age + 0.0000001 >= LIFETIME:
+	if age + 0.0000001 >= lifetime:
 		set_physics_process(false)
 		_on_lifetime_timeout()
 
