@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ElementData" load_steps=5 format=3 uid="uid://cmcgjfq503yqp"]
+
+[ext_resource type="Script" uid="uid://bh6esd8qo7ga1" path="res://shop/ElementData.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://k4vbf0hl5yrp" path="res://shop/elements/SlimeEffect.gd" id="2_effect"]
+[ext_resource type="Texture2D" uid="uid://b04r3h2x5q6in" path="res://art/shop/elements/slime.png" id="2_ulslp"]
+
+[ext_resource type="Material" path="res://effects/SlimeSkin.tres" id="module"]
+
+[resource]
+script = ExtResource("1_data")
+element_id = &"slime"
+display_name = "СЛИЗЬ"
+icon = ExtResource("2_ulslp")
+effect_script = ExtResource("2_effect")
+parameters = {
+"color": Color(0.47, 0.84, 0.29, 1),
+"duration": 3.0,
+"radius": 90.0,
+"slow_fraction": 0.8,
+"z_index": 0
+}
+visual_material = ExtResource("module")

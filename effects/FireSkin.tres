@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://dt0u54weounu2"]
+
+[ext_resource type="Shader" uid="uid://cmwh6ivciijjj" path="res://effects/FireSkin.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/fire_tint = Color(1, 0.34, 0.035, 0.96)
+shader_parameter/coverage = 0.35400001518506
+shader_parameter/effect_coverage = 0.75
+shader_parameter/flow_speed = 1.94400009234
+shader_parameter/intensity = 0.93400003784523

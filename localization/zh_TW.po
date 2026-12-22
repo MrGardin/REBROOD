@@ -1,0 +1,1600 @@
+msgid ""
+msgstr "Language: zh_TW\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=1; plural=0;\n"
+
+msgid "SETTINGS_TITLE"
+msgstr "設定"
+
+msgid "AUDIO"
+msgstr "音訊"
+
+msgid "LANGUAGE"
+msgstr "語言"
+
+msgid "MUSIC_VOLUME"
+msgstr "音樂音量"
+
+msgid "SOUND_VOLUME"
+msgstr "音效音量"
+
+msgid "MUTE_MUSIC"
+msgstr "音樂靜音"
+
+msgid "BACK"
+msgstr "返回"
+
+msgid "MUSIC_VOLUME_TOOLTIP"
+msgstr "音樂音量"
+
+msgid "SOUND_VOLUME_TOOLTIP"
+msgstr "稍後將添加聲音設置"
+
+msgid "MUTE_MUSIC_TOOLTIP"
+msgstr "將音樂靜音"
+
+msgid "UNMUTE_MUSIC_TOOLTIP"
+msgstr "啟用音樂"
+
+msgid "RETURN_TO_MAIN_MENU"
+msgstr "返回主選單"
+
+msgid "STAT_DAMAGE"
+msgstr "損害"
+
+msgid "STAT_ATTACK_SPEED"
+msgstr "攻擊速度"
+
+msgid "STAT_RANGE"
+msgstr "範圍"
+
+msgid "RARITY_COMMON"
+msgstr "普通"
+
+msgid "RARITY_RARE"
+msgstr "稀有"
+
+msgid "RARITY_EPIC"
+msgstr "史詩"
+
+msgid "RARITY_LEGENDARY"
+msgstr "傳說"
+
+msgid "BUTTON_START"
+msgstr "開始"
+
+msgid "BUTTON_SETTINGS"
+msgstr "設定"
+
+msgid "BUTTON_EXIT"
+msgstr "離開"
+
+msgid "QUEEN"
+msgstr "女王"
+
+msgid "GRUBLET"
+msgstr "格魯布萊特"
+
+msgid "PREVIEW"
+msgstr "預覽"
+
+msgid "SELECT_DIFFICULTY"
+msgstr "選擇難度"
+
+msgid "LOCKED"
+msgstr "尚未解鎖"
+
+msgid "LOCK"
+msgstr "鎖定"
+
+msgid "START_RUN"
+msgstr "開始遊戲"
+
+msgid "UNKNOWN"
+msgstr "未知"
+
+msgid "HUD_HP_VALUE"
+msgstr "%d / %d"
+
+msgid "HUD_LEVEL_VALUE"
+msgstr "等級 %d"
+
+msgid "HUD_POPULATION_LIMIT"
+msgstr "%d / %d"
+
+msgid "HUD_POPULATION_UNLIMITED"
+msgstr "%d / ∞"
+
+msgid "HUD_QUEEN"
+msgstr "女王"
+
+msgid "HUD_COINS"
+msgstr "金幣"
+
+msgid "HUD_UNITS"
+msgstr "單位"
+
+msgid "HUD_WAVE_VALUE"
+msgstr "第 %d 波"
+
+msgid "LEVELUP_CHOOSE_BUFF"
+msgstr "選擇一項強化"
+
+msgid "LEVELUP_REWARDS_REMAINING"
+msgstr "剩餘獎勵：%d"
+
+msgid "LEVELUP_SKIP"
+msgstr "跳過"
+
+msgid "LEVELUP_CONTINUE"
+msgstr "繼續"
+
+msgid "STAT_SECTION_QUEEN"
+msgstr "女王"
+
+msgid "STAT_SECTION_GRUBLET"
+msgstr "格魯布萊特"
+
+msgid "STAT_MAX_HP"
+msgstr "最大生命值"
+
+msgid "STAT_ARMOR"
+msgstr "盔甲"
+
+msgid "STAT_HP_REGEN"
+msgstr "生命恢復"
+
+msgid "STAT_MOVE_SPEED"
+msgstr "移動速度"
+
+msgid "STAT_SPAWN_INTERVAL"
+msgstr "孵化間隔"
+
+msgid "STAT_EGGS_PER_SPAWN"
+msgstr "每次孵化數量"
+
+msgid "STAT_STARTING_EGGS"
+msgstr "初始蛋數"
+
+msgid "STAT_MAX_POPULATION"
+msgstr "人口上限"
+
+msgid "STAT_PICKUP_RANGE"
+msgstr "拾取範圍"
+
+msgid "STAT_LUCK"
+msgstr "運氣"
+
+msgid "STAT_MELEE_BONUS"
+msgstr "近戰加成"
+
+msgid "STAT_RANGED_BONUS"
+msgstr "遠程加成"
+
+msgid "STAT_MAGIC_BONUS"
+msgstr "魔法加成"
+
+msgid "STAT_SURVIVAL_BIO"
+msgstr "生存獎勵"
+
+msgid "BUFF_GENERIC"
+msgstr "強化"
+
+msgid "BUFF_NAME_QUEEN_MAX_HEALTH"
+msgstr "女王最大生命值"
+
+msgid "BUFF_NAME_QUEEN_ARMOR"
+msgstr "女王護甲"
+
+msgid "BUFF_NAME_QUEEN_HEALTH_REGEN"
+msgstr "女王生命恢復"
+
+msgid "BUFF_NAME_QUEEN_MOVE_SPEED"
+msgstr "女王移動速度"
+
+msgid "BUFF_NAME_QUEEN_SPAWN_INTERVAL"
+msgstr "女王孵化間隔"
+
+msgid "BUFF_NAME_QUEEN_EGGS_PER_SPAWN"
+msgstr "女王每次孵化數量"
+
+msgid "BUFF_NAME_QUEEN_STARTING_EGGS"
+msgstr "女王初始蛋數"
+
+msgid "BUFF_NAME_QUEEN_MAX_POPULATION"
+msgstr "女王人口上限"
+
+msgid "BUFF_NAME_QUEEN_PICKUP_RANGE"
+msgstr "女王拾取範圍"
+
+msgid "BUFF_NAME_QUEEN_LUCK"
+msgstr "女王幸運值"
+
+msgid "BUFF_DESC_QUEEN_MAX_HEALTH"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的最大生命值。"
+
+msgid "BUFF_DESC_QUEEN_ARMOR"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的護甲。"
+
+msgid "BUFF_DESC_QUEEN_HEALTH_REGEN"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的生命恢復（{regen_hp} 生命值/秒）。"
+
+msgid "BUFF_DESC_QUEEN_MOVE_SPEED"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的移動速度。"
+
+msgid "BUFF_DESC_QUEEN_SPAWN_INTERVAL"
+msgstr "[color=#7CFC54]{value_signed}s[/color] [color=#FFD24A]女王[/color]的孵化間隔。"
+
+msgid "BUFF_DESC_QUEEN_EGGS_PER_SPAWN"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]每次孵化的蛋數。"
+
+msgid "BUFF_DESC_QUEEN_STARTING_EGGS"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的初始蛋數。"
+
+msgid "BUFF_DESC_QUEEN_MAX_POPULATION"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的人口上限。"
+
+msgid "BUFF_DESC_QUEEN_PICKUP_RANGE"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的拾取範圍。"
+
+msgid "BUFF_DESC_QUEEN_LUCK"
+msgstr "[color=#7CFC54]+{value}[/color] [color=#FFD24A]女王[/color]的幸運值。"
+
+msgid "BUFF_DESC_GENERIC"
+msgstr "[color=#7CFC54]+{value}[/color]。"
+
+msgid "STAT_SECTION_WAVES"
+msgstr "波浪"
+
+msgid "DATA_WEAPON_BOW_NAME"
+msgstr "弓"
+
+msgid "DATA_WEAPON_KNIFE_NAME"
+msgstr "刀"
+
+msgid "DATA_WEAPON_SPEAR_NAME"
+msgstr "矛"
+
+msgid "DATA_WEAPON_STORM_NAME"
+msgstr "風暴法杖"
+
+msgid "DATA_ITEM_GENERATED_ITEM_001_NAME"
+msgstr "原始之牙"
+
+msgid "DATA_ITEM_GENERATED_ITEM_002_NAME"
+msgstr "紫蛋，守望"
+
+msgid "DATA_ITEM_GENERATED_ITEM_003_NAME"
+msgstr "苦澀的遺物，在苔蘚中等待"
+
+msgid "DATA_ITEM_GENERATED_ITEM_004_NAME"
+msgstr "潮汐沼澤觀察者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_005_NAME"
+msgstr "露水餘燼"
+
+msgid "DATA_ITEM_GENERATED_ITEM_006_NAME"
+msgstr "露伊的潮汐"
+
+msgid "DATA_ITEM_GENERATED_ITEM_007_NAME"
+msgstr "來自軟沼澤的綠色負擔"
+
+msgid "DATA_ITEM_GENERATED_ITEM_008_NAME"
+msgstr "墜星者回歸根源"
+
+msgid "DATA_ITEM_GENERATED_ITEM_009_NAME"
+msgstr "寂靜滴水的熱心月"
+
+msgid "DATA_ITEM_GENERATED_ITEM_010_NAME"
+msgstr "扭曲令牌，黃昏築巢"
+
+msgid "DATA_ITEM_GENERATED_ITEM_011_NAME"
+msgstr "流浪雨冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_012_NAME"
+msgstr "暮影彗星"
+
+msgid "DATA_ITEM_GENERATED_ITEM_013_NAME"
+msgstr "盛開的黴菌迴聲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_014_NAME"
+msgstr "咕咕微光"
+
+msgid "DATA_ITEM_GENERATED_ITEM_015_NAME"
+msgstr "苔蘚中的枯萎守望者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_016_NAME"
+msgstr "月之刺"
+
+msgid "DATA_ITEM_GENERATED_ITEM_017_NAME"
+msgstr "池塘之巢"
+
+msgid "DATA_ITEM_GENERATED_ITEM_018_NAME"
+msgstr "汁液的灰燼之牙"
+
+msgid "DATA_ITEM_GENERATED_ITEM_019_NAME"
+msgstr "斑駁的燈籠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_020_NAME"
+msgstr "灰燼碎片、覺醒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_021_NAME"
+msgstr "噴霧配方"
+
+msgid "DATA_ITEM_GENERATED_ITEM_022_NAME"
+msgstr "秘密花園飢餓女王的祝福"
+
+msgid "DATA_ITEM_GENERATED_ITEM_023_NAME"
+msgstr "花園蛋"
+
+msgid "DATA_ITEM_GENERATED_ITEM_024_NAME"
+msgstr "夜光魅力，由雨攜帶"
+
+msgid "DATA_ITEM_GENERATED_ITEM_025_NAME"
+msgstr "珍珠般的承諾"
+
+msgid "DATA_ITEM_GENERATED_ITEM_026_NAME"
+msgstr "舊石窟的銀牙"
+
+msgid "DATA_ITEM_GENERATED_ITEM_027_NAME"
+msgstr "溫石中的銀幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_028_NAME"
+msgstr "承諾帳本"
+
+msgid "DATA_ITEM_GENERATED_ITEM_029_NAME"
+msgstr "金色苔蘚的安靜交流"
+
+msgid "DATA_ITEM_GENERATED_ITEM_030_NAME"
+msgstr "潮汐誓言，餵養後代"
+
+msgid "DATA_ITEM_GENERATED_ITEM_031_NAME"
+msgstr "風暴新生之樹液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_032_NAME"
+msgstr "暮影族群的巢穴"
+
+msgid "DATA_ITEM_GENERATED_ITEM_033_NAME"
+msgstr "雨攜餘燼史萊姆"
+
+msgid "DATA_ITEM_GENERATED_ITEM_034_NAME"
+msgstr "腐爛的帳本"
+
+msgid "DATA_ITEM_GENERATED_ITEM_035_NAME"
+msgstr "深的奉獻"
+
+msgid "DATA_ITEM_GENERATED_ITEM_036_NAME"
+msgstr "紫羅蘭碎片"
+
+msgid "DATA_ITEM_GENERATED_ITEM_037_NAME"
+msgstr "足跡的禮物"
+
+msgid "DATA_ITEM_GENERATED_ITEM_038_NAME"
+msgstr "苦葉，靜靜生長"
+
+msgid "DATA_ITEM_GENERATED_ITEM_039_NAME"
+msgstr "黏質的搖籃"
+
+msgid "DATA_ITEM_GENERATED_ITEM_040_NAME"
+msgstr "來自猩紅殖民地的軟石王冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_041_NAME"
+msgstr "黃昏時的流浪巢"
+
+msgid "DATA_ITEM_GENERATED_ITEM_042_NAME"
+msgstr "耐心女王的隱藏孵化場"
+
+msgid "DATA_ITEM_GENERATED_ITEM_043_NAME"
+msgstr "原始燈籠小徑"
+
+msgid "DATA_ITEM_GENERATED_ITEM_044_NAME"
+msgstr "冰封羈絆"
+
+msgid "DATA_ITEM_GENERATED_ITEM_045_NAME"
+msgstr "老殖民地對小群的記憶"
+
+msgid "DATA_ITEM_GENERATED_ITEM_046_NAME"
+msgstr "猩紅蟲群，在汁液中起舞"
+
+msgid "DATA_ITEM_GENERATED_ITEM_047_NAME"
+msgstr "墮星逆流"
+
+msgid "DATA_ITEM_GENERATED_ITEM_048_NAME"
+msgstr "光之花瓣"
+
+msgid "DATA_ITEM_GENERATED_ITEM_049_NAME"
+msgstr "禮物碎片"
+
+msgid "DATA_ITEM_GENERATED_ITEM_050_NAME"
+msgstr "根部皇家貝殼"
+
+msgid "DATA_ITEM_GENERATED_ITEM_051_NAME"
+msgstr "苦澀的足跡"
+
+msgid "DATA_ITEM_GENERATED_ITEM_052_NAME"
+msgstr "足跡凝膠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_053_NAME"
+msgstr "耐心女王的祝福軟泥"
+
+msgid "DATA_ITEM_GENERATED_ITEM_054_NAME"
+msgstr "喚醒花園的飽滿之卵"
+
+msgid "DATA_ITEM_GENERATED_ITEM_055_NAME"
+msgstr "翠綠露珠碎片"
+
+msgid "DATA_ITEM_GENERATED_ITEM_056_NAME"
+msgstr "溫和腐爛的盛開祭品"
+
+msgid "DATA_ITEM_GENERATED_ITEM_057_NAME"
+msgstr "纏結標記"
+
+msgid "DATA_ITEM_GENERATED_ITEM_058_NAME"
+msgstr "深淵育幼者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_059_NAME"
+msgstr "黃色熔石"
+
+msgid "DATA_ITEM_GENERATED_ITEM_060_NAME"
+msgstr "閃爍的獻祭石窟"
+
+msgid "DATA_ITEM_GENERATED_ITEM_061_NAME"
+msgstr "彎曲藤蔓的扭曲誓言"
+
+msgid "DATA_ITEM_GENERATED_ITEM_062_NAME"
+msgstr "血縛印記，下方漂流"
+
+msgid "DATA_ITEM_GENERATED_ITEM_063_NAME"
+msgstr "沉沒的繭"
+
+msgid "DATA_ITEM_GENERATED_ITEM_064_NAME"
+msgstr "格魯布萊特的第一課：發光沼澤"
+
+msgid "DATA_ITEM_GENERATED_ITEM_065_NAME"
+msgstr "白銀的衡量標準"
+
+msgid "DATA_ITEM_GENERATED_ITEM_066_NAME"
+msgstr "紅牙"
+
+msgid "DATA_ITEM_GENERATED_ITEM_067_NAME"
+msgstr "盛開的守望者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_068_NAME"
+msgstr "翡翠的泡泡"
+
+msgid "DATA_ITEM_GENERATED_ITEM_069_NAME"
+msgstr "發光沼澤中花園的秘密"
+
+msgid "DATA_ITEM_GENERATED_ITEM_070_NAME"
+msgstr "記憶老石窟的巢穴"
+
+msgid "DATA_ITEM_GENERATED_ITEM_071_NAME"
+msgstr "大雨的溫柔詛咒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_072_NAME"
+msgstr "暮影之爪"
+
+msgid "DATA_ITEM_GENERATED_ITEM_073_NAME"
+msgstr "幼蟲令牌"
+
+msgid "DATA_ITEM_GENERATED_ITEM_074_NAME"
+msgstr "點燃的奉獻"
+
+msgid "DATA_ITEM_GENERATED_ITEM_075_NAME"
+msgstr "無聲的突破"
+
+msgid "DATA_ITEM_GENERATED_ITEM_076_NAME"
+msgstr "負擔葉"
+
+msgid "DATA_ITEM_GENERATED_ITEM_077_NAME"
+msgstr "劇毒蟲群汁液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_078_NAME"
+msgstr "淺墳的彎曲孢子"
+
+msgid "DATA_ITEM_GENERATED_ITEM_079_NAME"
+msgstr "溫暖的糾纏"
+
+msgid "DATA_ITEM_GENERATED_ITEM_080_NAME"
+msgstr "荊棘之路的黏液承諾"
+
+msgid "DATA_ITEM_GENERATED_ITEM_081_NAME"
+msgstr "卵石的承諾"
+
+msgid "DATA_ITEM_GENERATED_ITEM_082_NAME"
+msgstr "在綠色的露水中沉睡"
+
+msgid "DATA_ITEM_GENERATED_ITEM_083_NAME"
+msgstr "寒冷軟泥怪的刺藤蔓"
+
+msgid "DATA_ITEM_GENERATED_ITEM_084_NAME"
+msgstr "獻禮花園"
+
+msgid "DATA_ITEM_GENERATED_ITEM_085_NAME"
+msgstr "來自紅色沼澤的古代粘液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_086_NAME"
+msgstr "迷失之巢的黃蛋"
+
+msgid "DATA_ITEM_GENERATED_ITEM_087_NAME"
+msgstr "飢餓沼澤的溫暖木桶"
+
+msgid "DATA_ITEM_GENERATED_ITEM_088_NAME"
+msgstr "鐵之種子"
+
+msgid "DATA_ITEM_GENERATED_ITEM_089_NAME"
+msgstr "鐵滴"
+
+msgid "DATA_ITEM_GENERATED_ITEM_090_NAME"
+msgstr "史萊姆苔蘚"
+
+msgid "DATA_ITEM_GENERATED_ITEM_091_NAME"
+msgstr "軟沼澤石窟的答案"
+
+msgid "DATA_ITEM_GENERATED_ITEM_092_NAME"
+msgstr "蜂巢的祭品"
+
+msgid "DATA_ITEM_GENERATED_ITEM_093_NAME"
+msgstr "雨攜帶的鍍金露珠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_094_NAME"
+msgstr "古藤燈籠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_095_NAME"
+msgstr "福鐘，合而為一"
+
+msgid "DATA_ITEM_GENERATED_ITEM_096_NAME"
+msgstr "女王對沉睡史萊姆的寵愛"
+
+msgid "DATA_ITEM_GENERATED_ITEM_097_NAME"
+msgstr "翡翠迴響"
+
+msgid "DATA_ITEM_GENERATED_ITEM_098_NAME"
+msgstr "流浪軟泥，一體行動"
+
+msgid "DATA_ITEM_GENERATED_ITEM_099_NAME"
+msgstr "滴水的苔蘚"
+
+msgid "DATA_ITEM_GENERATED_ITEM_100_NAME"
+msgstr "溫柔的喚醒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_101_NAME"
+msgstr "蒼白纏結的斑駁燈籠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_102_NAME"
+msgstr "軌道聖雨"
+
+msgid "DATA_ITEM_GENERATED_ITEM_103_NAME"
+msgstr "翠綠的遺跡，爬行的家"
+
+msgid "DATA_ITEM_GENERATED_ITEM_104_NAME"
+msgstr "竊竊私語的巢穴，靜靜地生長"
+
+msgid "DATA_ITEM_GENERATED_ITEM_105_NAME"
+msgstr "熱心的洞穴"
+
+msgid "DATA_ITEM_GENERATED_ITEM_106_NAME"
+msgstr "深淵的泥潭"
+
+msgid "DATA_ITEM_GENERATED_ITEM_107_NAME"
+msgstr "明亮樹液中的野性卵石"
+
+msgid "DATA_ITEM_GENERATED_ITEM_108_NAME"
+msgstr "灰燼之星"
+
+msgid "DATA_ITEM_GENERATED_ITEM_109_NAME"
+msgstr "光辉債約"
+
+msgid "DATA_ITEM_GENERATED_ITEM_110_NAME"
+msgstr "光明債，悄悄成長"
+
+msgid "DATA_ITEM_GENERATED_ITEM_111_NAME"
+msgstr "紅色藤蔓的低語"
+
+msgid "DATA_ITEM_GENERATED_ITEM_112_NAME"
+msgstr "藤蔓低語"
+
+msgid "DATA_ITEM_GENERATED_ITEM_113_NAME"
+msgstr "負擔幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_114_NAME"
+msgstr "野生蜂巢群"
+
+msgid "DATA_ITEM_GENERATED_ITEM_115_NAME"
+msgstr "明亮的繭"
+
+msgid "DATA_ITEM_GENERATED_ITEM_116_NAME"
+msgstr "野生花園，輕輕敲擊"
+
+msgid "DATA_ITEM_GENERATED_ITEM_117_NAME"
+msgstr "苔蘚育幼者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_118_NAME"
+msgstr "苔蘚育雛鳥"
+
+msgid "DATA_ITEM_GENERATED_ITEM_119_NAME"
+msgstr "煤渣燈籠、覺醒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_120_NAME"
+msgstr "來自最深綠色的最小皇冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_121_NAME"
+msgstr "沉沒洞穴的綻放回響"
+
+msgid "DATA_ITEM_GENERATED_ITEM_122_NAME"
+msgstr "珠光露珠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_123_NAME"
+msgstr "苦誓花園"
+
+msgid "DATA_ITEM_GENERATED_ITEM_124_NAME"
+msgstr "沉沒洞穴的綻放回響"
+
+msgid "DATA_ITEM_GENERATED_ITEM_125_NAME"
+msgstr "溫柔的根"
+
+msgid "DATA_ITEM_GENERATED_ITEM_126_NAME"
+msgstr "長滿青苔的掉落，突破"
+
+msgid "DATA_ITEM_GENERATED_ITEM_127_NAME"
+msgstr "紅色的水坑"
+
+msgid "DATA_ITEM_GENERATED_ITEM_128_NAME"
+msgstr "黏液搖籃"
+
+msgid "DATA_ITEM_GENERATED_ITEM_129_NAME"
+msgstr "月光池畔的安靜交流"
+
+msgid "DATA_ITEM_GENERATED_ITEM_130_NAME"
+msgstr "深深的軟泥，漂流在下面"
+
+msgid "DATA_ITEM_GENERATED_ITEM_131_NAME"
+msgstr "寂靜的微光水窪"
+
+msgid "DATA_ITEM_GENERATED_ITEM_132_NAME"
+msgstr "飢餓沼澤的溫暖木桶"
+
+msgid "DATA_ITEM_GENERATED_ITEM_133_NAME"
+msgstr "神聖的史萊姆"
+
+msgid "DATA_ITEM_GENERATED_ITEM_134_NAME"
+msgstr "蒼白纏結的潮汐黏液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_135_NAME"
+msgstr "沉睡史萊姆的光輝泥沼"
+
+msgid "DATA_ITEM_GENERATED_ITEM_136_NAME"
+msgstr "黃昏的金巢"
+
+msgid "DATA_ITEM_GENERATED_ITEM_137_NAME"
+msgstr "欠無盡花園的債"
+
+msgid "DATA_ITEM_GENERATED_ITEM_138_NAME"
+msgstr "沉沒的露水"
+
+msgid "DATA_ITEM_GENERATED_ITEM_139_NAME"
+msgstr "藤冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_140_NAME"
+msgstr "扭曲的上游電流"
+
+msgid "DATA_ITEM_GENERATED_ITEM_141_NAME"
+msgstr "巢穴沼澤"
+
+msgid "DATA_ITEM_GENERATED_ITEM_142_NAME"
+msgstr "憂鬱的負擔幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_143_NAME"
+msgstr "琥珀滴"
+
+msgid "DATA_ITEM_GENERATED_ITEM_144_NAME"
+msgstr "皇室胶珠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_145_NAME"
+msgstr "斑駁的蛋，融化的石頭"
+
+msgid "DATA_ITEM_GENERATED_ITEM_146_NAME"
+msgstr "熱心的幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_147_NAME"
+msgstr "來自隱藏根部的軟石王冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_148_NAME"
+msgstr "黃露孢子"
+
+msgid "DATA_ITEM_GENERATED_ITEM_149_NAME"
+msgstr "流浪的潮水"
+
+msgid "DATA_ITEM_GENERATED_ITEM_150_NAME"
+msgstr "苦澀的王冠，在下面蔓延"
+
+msgid "DATA_ITEM_GENERATED_ITEM_151_NAME"
+msgstr "原初水窪的泡沫密語"
+
+msgid "DATA_ITEM_GENERATED_ITEM_152_NAME"
+msgstr "雷霆深淵"
+
+msgid "DATA_ITEM_GENERATED_ITEM_153_NAME"
+msgstr "古池中花園的秘密"
+
+msgid "DATA_ITEM_GENERATED_ITEM_154_NAME"
+msgstr "惡毒的承諾"
+
+msgid "DATA_ITEM_GENERATED_ITEM_155_NAME"
+msgstr "土丘的黏液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_156_NAME"
+msgstr "沉默的遺跡，從泥土中升起"
+
+msgid "DATA_ITEM_GENERATED_ITEM_157_NAME"
+msgstr "長滿青苔的月亮觀察者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_158_NAME"
+msgstr "泥沼深處，苔蘚中等待"
+
+msgid "DATA_ITEM_GENERATED_ITEM_159_NAME"
+msgstr "琥珀池中綻放的霧"
+
+msgid "DATA_ITEM_GENERATED_ITEM_160_NAME"
+msgstr "鐵之露"
+
+msgid "DATA_ITEM_GENERATED_ITEM_161_NAME"
+msgstr "銀色黏液，靜靜生長"
+
+msgid "DATA_ITEM_GENERATED_ITEM_162_NAME"
+msgstr "搖搖晃晃的荊棘，輕輕敲擊"
+
+msgid "DATA_ITEM_GENERATED_ITEM_163_NAME"
+msgstr "風暴之債"
+
+msgid "DATA_ITEM_GENERATED_ITEM_164_NAME"
+msgstr "第一代的溫柔詛咒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_165_NAME"
+msgstr "債務碎片"
+
+msgid "DATA_ITEM_GENERATED_ITEM_166_NAME"
+msgstr "古池塘中最小的王冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_167_NAME"
+msgstr "與大雨之子的契約"
+
+msgid "DATA_ITEM_GENERATED_ITEM_168_NAME"
+msgstr "血縛雨"
+
+msgid "DATA_ITEM_GENERATED_ITEM_169_NAME"
+msgstr "空心歸根"
+
+msgid "DATA_ITEM_GENERATED_ITEM_170_NAME"
+msgstr "青銅碎片雨"
+
+msgid "DATA_ITEM_GENERATED_ITEM_171_NAME"
+msgstr "黃昏的琥珀巢"
+
+msgid "DATA_ITEM_GENERATED_ITEM_172_NAME"
+msgstr "最後一滴徘徊的汁液"
+
+msgid "DATA_ITEM_GENERATED_ITEM_173_NAME"
+msgstr "黏性幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_174_NAME"
+msgstr "花園裡的明亮覺醒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_175_NAME"
+msgstr "翠綠的幼蟲殼"
+
+msgid "DATA_ITEM_GENERATED_ITEM_176_NAME"
+msgstr "祝福幼蟲符咒"
+
+msgid "DATA_ITEM_GENERATED_ITEM_177_NAME"
+msgstr "神聖的滲透"
+
+msgid "DATA_ITEM_GENERATED_ITEM_178_NAME"
+msgstr "野性足跡凝膠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_179_NAME"
+msgstr "酸味觀察者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_180_NAME"
+msgstr "深水玉蠐螬"
+
+msgid "DATA_ITEM_GENERATED_ITEM_181_NAME"
+msgstr "熾熱的荊棘，在泡沫中低語"
+
+msgid "DATA_ITEM_GENERATED_ITEM_182_NAME"
+msgstr "皇家育雛鳥"
+
+msgid "DATA_ITEM_GENERATED_ITEM_183_NAME"
+msgstr "野生觀察者"
+
+msgid "DATA_ITEM_GENERATED_ITEM_184_NAME"
+msgstr "秘密的露水"
+
+msgid "DATA_ITEM_GENERATED_ITEM_185_NAME"
+msgstr "青根，在青苔中等待"
+
+msgid "DATA_ITEM_GENERATED_ITEM_186_NAME"
+msgstr "月光馬克，在汁液中跳舞"
+
+msgid "DATA_ITEM_GENERATED_ITEM_187_NAME"
+msgstr "溫和腐爛的軟石王冠"
+
+msgid "DATA_ITEM_GENERATED_ITEM_188_NAME"
+msgstr "古池青燈"
+
+msgid "DATA_ITEM_GENERATED_ITEM_189_NAME"
+msgstr "風暴之雨"
+
+msgid "DATA_ITEM_GENERATED_ITEM_190_NAME"
+msgstr "巢穴沼澤"
+
+msgid "DATA_ITEM_GENERATED_ITEM_191_NAME"
+msgstr "徘徊之謎，喚醒花園"
+
+msgid "DATA_ITEM_GENERATED_ITEM_192_NAME"
+msgstr "灰燼洞穴，睡在綠色中"
+
+msgid "DATA_ITEM_GENERATED_ITEM_193_NAME"
+msgstr "皇家球館"
+
+msgid "DATA_ITEM_GENERATED_ITEM_194_NAME"
+msgstr "安靜滴落的煤渣坑"
+
+msgid "DATA_ITEM_GENERATED_ITEM_195_NAME"
+msgstr "原始水坑，在氣泡中說話"
+
+msgid "DATA_ITEM_GENERATED_ITEM_196_NAME"
+msgstr "蒼白糾結中石窟的答案"
+
+msgid "DATA_ITEM_GENERATED_ITEM_197_NAME"
+msgstr "最深綠色的黏液承諾"
+
+msgid "DATA_ITEM_GENERATED_ITEM_198_NAME"
+msgstr "殖民地的衡量標準"
+
+msgid "DATA_ITEM_GENERATED_ITEM_199_NAME"
+msgstr "扭曲的幼蟲"
+
+msgid "DATA_ITEM_GENERATED_ITEM_200_NAME"
+msgstr "鐵之露"
+
+msgid "DATA_ENEMY_DRONE_BOSS_FIRE_NAME"
+msgstr "消防無人機老大"
+
+msgid "DATA_ENEMY_DRONE_BUFFER_NAME"
+msgstr "緩衝無人機"
+
+msgid "DATA_ENEMY_DRONE_HEALER_NAME"
+msgstr "治療無人機"
+
+msgid "DATA_ENEMY_DRONE_SHOTGUN_NAME"
+msgstr "霰彈槍無人機"
+
+msgid "DATA_ENEMY_DRONE_SPAWN_NAME"
+msgstr "產卵者無人機"
+
+msgid "DATA_ENEMY_DRONE_SWARM_NAME"
+msgstr "蜂群無人機"
+
+msgid "DATA_ENEMY_DRONE_TANK_NAME"
+msgstr "坦克無人機"
+
+msgid "DATA_ENEMY_DRONE_TIERA_NAME"
+msgstr "A級無人機"
+
+msgid "DATA_ENEMY_DRONE_TIERB_NAME"
+msgstr "B 級無人機"
+
+msgid "DATA_ENEMY_DRONE_TIERC_NAME"
+msgstr "C級無人機"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FIRE_NAME"
+msgstr "敵方消防無人機"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FREEZE_NAME"
+msgstr "敵方冰霜無人機"
+
+msgid "DATA_WEAPON_BOW_COMMON_NAME"
+msgstr "弓"
+
+msgid "DATA_WEAPON_BOW_EPIC_NAME"
+msgstr "弓"
+
+msgid "DATA_WEAPON_BOW_LEGENDARY_NAME"
+msgstr "弓"
+
+msgid "DATA_WEAPON_BOW_RARE_NAME"
+msgstr "弓"
+
+msgid "DATA_WEAPON_KNIFE_COMMON_NAME"
+msgstr "刀"
+
+msgid "DATA_WEAPON_KNIFE_EPIC_NAME"
+msgstr "刀"
+
+msgid "DATA_WEAPON_KNIFE_LEGENDARY_NAME"
+msgstr "刀"
+
+msgid "DATA_WEAPON_KNIFE_RARE_NAME"
+msgstr "刀"
+
+msgid "DATA_WEAPON_SPEAR_COMMON_NAME"
+msgstr "矛"
+
+msgid "DATA_WEAPON_SPEAR_EPIC_NAME"
+msgstr "矛"
+
+msgid "DATA_WEAPON_SPEAR_LEGENDARY_NAME"
+msgstr "矛"
+
+msgid "DATA_WEAPON_SPEAR_RARE_NAME"
+msgstr "矛"
+
+msgid "DATA_WEAPON_STORM_EPIC_NAME"
+msgstr "風暴法杖"
+
+msgid "DATA_WEAPON_STORM_COMMON_NAME"
+msgstr "風暴法杖"
+
+msgid "DATA_WEAPON_STORM_LEGENDARY_NAME"
+msgstr "風暴法杖"
+
+msgid "DATA_WEAPON_STORM_RARE_NAME"
+msgstr "風暴法杖"
+
+msgid "SHOP_TAG_WEAPON"
+msgstr "武器"
+
+msgid "SHOP_TAG_ITEM"
+msgstr "物品"
+
+msgid "SHOP_STAT_TYPE"
+msgstr "類型"
+
+msgid "SHOP_STAT_DAMAGE"
+msgstr "損害"
+
+msgid "SHOP_STAT_INTERVAL"
+msgstr "間隔"
+
+msgid "SHOP_STAT_RANGE"
+msgstr "範圍"
+
+msgid "SHOP_SPECIAL_EFFECT"
+msgstr "特殊效果"
+
+msgid "SHOP_EMPTY"
+msgstr "空"
+
+msgid "SHOP_REROLL"
+msgstr "重新抽選"
+
+msgid "SHOP_ALL_PINNED"
+msgstr "全部已鎖定"
+
+msgid "SHOP_BUY"
+msgstr "購買"
+
+msgid "SHOP_SOLD"
+msgstr "已售出"
+
+msgid "SHOP_PIN"
+msgstr "鎖定"
+
+msgid "SHOP_PINNED"
+msgstr "已鎖定"
+
+msgid "SHOP_UNKNOWN"
+msgstr "未知"
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_NAME"
+msgstr "標記跳彈"
+
+msgid "DATA_MUTATION_EGG_PROTECTION_NAME"
+msgstr "硬化蛋"
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_NAME"
+msgstr "連鎖反應"
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_NAME"
+msgstr "雞蛋點擊加速"
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_NAME"
+msgstr "砲塔多重性"
+
+msgid "DATA_MUTATION_HEAL_TURRET_NAME"
+msgstr "治療蛋砲塔"
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_NAME"
+msgstr "分支彈"
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_NAME"
+msgstr "冰河哈奇"
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_NAME"
+msgstr "霜蛋砲塔"
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_NAME"
+msgstr "人群堅韌"
+
+msgid "DATA_MUTATION_MENDING_BURST_NAME"
+msgstr "修補爆裂"
+
+msgid "DATA_MUTATION_PEACH_FARM_NAME"
+msgstr "桃園"
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_NAME"
+msgstr "人口激增"
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_NAME"
+msgstr "蛋砲塔"
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_NAME"
+msgstr "砲塔牆"
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_NAME"
+msgstr "雞蛋儲備"
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_NAME"
+msgstr "蜂群齊射"
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_NAME"
+msgstr "翠綠綻放"
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_NAME"
+msgstr "揮發性孵化"
+
+msgid "DATA_MUTATION_DEATH_GHOST_NAME"
+msgstr "來世"
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_NAME"
+msgstr "幽靈第五"
+
+msgid "DATA_MUTATION_GHOST_HATCH_NAME"
+msgstr "幽靈艙口"
+
+msgid "DATA_MUTATION_PHANTOM_EGG_NAME"
+msgstr "幻影蛋"
+
+msgid "DATA_MUTATION_TIMED_GHOST_NAME"
+msgstr "光譜週期"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_NAME"
+msgstr "蜂巢壓力"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_DESCRIPTION"
+msgstr "弓箭手隨著蟲群中的每一個幼蟲而變得更加致命。"
+
+msgid "ESC_RESUME"
+msgstr "繼續遊戲"
+
+msgid "ESC_SETTINGS"
+msgstr "設定"
+
+msgid "ESC_MAIN_MENU"
+msgstr "主選單"
+
+msgid "ESC_EXIT"
+msgstr "離開遊戲"
+
+msgid "ESC_YES"
+msgstr "是"
+
+msgid "ESC_NO"
+msgstr "否"
+
+msgid "ESC_CONFIRM_MAIN_MENU"
+msgstr "結束本局並返回主選單？"
+
+msgid "ESC_CONFIRM_EXIT"
+msgstr "確定要離開遊戲嗎？"
+
+msgid "SHOP_CONTINUE"
+msgstr "繼續"
+
+msgid "SHOP_MINI_GAME"
+msgstr "迷你遊戲"
+
+msgid "SHOP_TYPE_MELEE"
+msgstr "近戰"
+
+msgid "SHOP_TYPE_RANGED"
+msgstr "遠程"
+
+msgid "SHOP_TYPE_MAGIC"
+msgstr "魔法"
+
+msgid "DATA_WEAPON_UNKNOWN_NAME"
+msgstr "未知武器"
+
+msgid "SHOP_SPECIAL_EFFECT_MARKER"
+msgstr "◆ 特殊效果"
+
+msgid "SHOP_TOOLTIP_DAMAGE_SHORT"
+msgstr "傷害"
+
+msgid "SHOP_TOOLTIP_SPEED_SHORT"
+msgstr "攻速"
+
+msgid "SHOP_TOOLTIP_RANGE_SHORT"
+msgstr "射程"
+
+msgid "SHOP_ABILITY_MARKER"
+msgstr "◆ 能力"
+
+msgid "SHOP_DUPLICATES_AUTO_CRAFT"
+msgstr "重複物品會自動合成"
+
+msgid "SHOP_WEAPON_SLOTS_TITLE"
+msgstr "武器插槽"
+
+msgid "SHOP_ITEMS_TITLE"
+msgstr "專案"
+
+msgid "SHOP_WEAPON_LOADOUT_MISSING"
+msgstr "缺少武器配置自動載入項"
+
+msgid "SHOP_EMPTY_SLOT"
+msgstr "空的"
+
+msgid "SHOP_NO_WEAPON"
+msgstr "沒有武器"
+
+msgid "SHOP_DAMAGE_SHORT"
+msgstr "傷害"
+
+msgid "SHOP_MAX_RARITY"
+msgstr "最高稀有度"
+
+msgid "SHOP_MUTATIONS"
+msgstr "突變"
+
+msgid "SHOP_SELL_FOR_PERCENT"
+msgstr "以 50% 價格出售"
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_DESCRIPTION"
+msgstr "當蛋孵化時，它會標記附近的敵人。弓箭手的箭會從每個被標記的敵人身上反彈。"
+
+msgid "DATA_MUTATION_EGG_PROTECTION_DESCRIPTION"
+msgstr "敵人無法瞄準雞蛋。"
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_DESCRIPTION"
+msgstr "爆炸半徑內的雞蛋會連鎖爆炸。"
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_DESCRIPTION"
+msgstr "點擊雞蛋會加速下一個雞蛋的產生。"
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_DESCRIPTION"
+msgstr "每個砲塔召喚都會創造一個額外的砲塔。"
+
+msgid "DATA_MUTATION_HEAL_TURRET_DESCRIPTION"
+msgstr "孵化時，會創建一個治療蛋塔。"
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_DESCRIPTION"
+msgstr "彈體分為三個彈頭。"
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_DESCRIPTION"
+msgstr "孵化時，凍結附近的敵人。"
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_DESCRIPTION"
+msgstr "孵化時，創建一個魔法冷凍蛋砲塔。"
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_DESCRIPTION"
+msgstr "幼蟲為附近的每個敵人獲得最大生命值。"
+
+msgid "DATA_MUTATION_MENDING_BURST_DESCRIPTION"
+msgstr "孵化時，釋放治療爆發，恢復盟友的生命值。"
+
+msgid "DATA_MUTATION_PEACH_FARM_DESCRIPTION"
+msgstr "孵化後，創建一個生產桃子的桃子農場。"
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_DESCRIPTION"
+msgstr "增加女王的最大人口數。"
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_DESCRIPTION"
+msgstr "孵化時，創建一個遠端蛋砲塔。"
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_DESCRIPTION"
+msgstr "在艙口上，創建一堵砲塔牆。"
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_DESCRIPTION"
+msgstr "每場戰鬥開始時都會有五個額外的雞蛋。"
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_DESCRIPTION"
+msgstr "當卵孵化時，它會釋放爆炸並發射環形彈頭。每個彈頭都會傷害它擊中的第一個敵人。"
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_DESCRIPTION"
+msgstr "當蛋孵化時，旁邊會出現一棵樹。"
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_DESCRIPTION"
+msgstr "孵化時，會在幼蟲周圍產生不穩定的爆炸。"
+
+msgid "DATA_MUTATION_DEATH_GHOST_DESCRIPTION"
+msgstr "當盟友的小蟲死亡時，隨機的小蟲幽靈會帶著隨機武器出現在同一個地方，持續 3 秒。"
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_DESCRIPTION"
+msgstr "每殺死 5 個敵人就會產生一個隨機武器幽靈，持續 5 秒。"
+
+msgid "DATA_MUTATION_GHOST_HATCH_DESCRIPTION"
+msgstr "每個孵化的幼蟲都會產生一個半透明的無敵幽靈，持續 5 秒。"
+
+msgid "DATA_MUTATION_PHANTOM_EGG_DESCRIPTION"
+msgstr "每個蟻後產卵都會產生一顆幻影蛋。蛋及其單位忽略族群數量限制並存活 10 秒。"
+
+msgid "DATA_MUTATION_TIMED_GHOST_DESCRIPTION"
+msgstr "每 3 秒就會出現一個鬼魂，並存活 5 秒。"
+
+msgid "MUTATION_TRIGGER_ON_HATCH"
+msgstr "艙口蓋上"
+
+msgid "MUTATION_CREATE_EGG_TURRET"
+msgstr "創建一個蛋砲塔"
+
+msgid "PICKUP_STAT_MAX_HP_GRUBLETS"
+msgstr "幼蟲最大生命值"
+
+msgid "PICKUP_STAT_RANGED_DAMAGE"
+msgstr "遠程傷害"
+
+msgid "PICKUP_STAT_MELEE_DAMAGE"
+msgstr "近戰傷害"
+
+msgid "PICKUP_STAT_MAGIC_DAMAGE"
+msgstr "魔法傷害"
+
+msgid "ITEM_STAT_QUEEN_MAX_HEALTH"
+msgstr "女王最大生命值"
+
+msgid "ITEM_STAT_QUEEN_ARMOR"
+msgstr "女王護甲"
+
+msgid "ITEM_STAT_QUEEN_HP_REGEN"
+msgstr "女王生命恢復"
+
+msgid "ITEM_STAT_QUEEN_MOVE_SPEED"
+msgstr "女王移動速度"
+
+msgid "ITEM_STAT_QUEEN_SPAWN_INTERVAL"
+msgstr "女王孵化間隔"
+
+msgid "ITEM_STAT_QUEEN_EGGS_PER_SPAWN"
+msgstr "女王每次孵化數量"
+
+msgid "ITEM_STAT_QUEEN_STARTING_EGGS"
+msgstr "女王初始蛋數"
+
+msgid "ITEM_STAT_QUEEN_MAX_POPULATION"
+msgstr "女王人口上限"
+
+msgid "ITEM_STAT_QUEEN_PICKUP_RANGE"
+msgstr "女王拾取範圍"
+
+msgid "ITEM_STAT_QUEEN_LUCK"
+msgstr "女王幸運值"
+
+msgid "ITEM_STAT_GRUBLET_MAX_HEALTH"
+msgstr "格魯布萊特最大生命值"
+
+msgid "ITEM_STAT_GRUBLET_ARMOR"
+msgstr "格魯布萊特護甲"
+
+msgid "ITEM_STAT_GRUBLET_HP_REGEN"
+msgstr "格魯布萊特生命恢復"
+
+msgid "ITEM_STAT_GRUBLET_MOVE_SPEED"
+msgstr "格魯布萊特移動速度"
+
+msgid "ITEM_STAT_GRUBLET_MELEE"
+msgstr "格魯布萊特近戰"
+
+msgid "ITEM_STAT_GRUBLET_RANGED"
+msgstr "格魯布萊特遠程"
+
+msgid "ITEM_STAT_GRUBLET_MAGIC"
+msgstr "格魯布萊特魔法"
+
+msgid "ITEM_STAT_UNKNOWN"
+msgstr "未知統計"
+
+msgid "ABILITY_GENERIC_NAME"
+msgstr "能力"
+
+msgid "ABILITY_MARKSMAN_NAME"
+msgstr "神射手"
+
+msgid "ABILITY_MARKSMAN_DESCRIPTION"
+msgstr "命中時有機率射出一支貫穿全地圖的箭，擊穿沿途所有敵人。狙擊機率、觸發上限、傷害與觸發頻率會隨弓系裝備和弓的等級提升。"
+
+msgid "ABILITY_ASSASSIN_NAME"
+msgstr "刺客"
+
+msgid "ABILITY_ASSASSIN_DESCRIPTION"
+msgstr "閃避敵人的攻擊。成功閃避後，立即閃現至最近敵人身後並發動反擊。閃避率、閃避上限、反擊傷害與反擊速度會隨刀系裝備和刀的等級提升。"
+
+msgid "ABILITY_IMPALER_NAME"
+msgstr "穿刺者"
+
+msgid "ABILITY_IMPALER_DESCRIPTION"
+msgstr "攻擊可穿透敵人。觸發暴擊時，長矛會貫穿目標，並以相同的暴擊傷害擊中附近的另一名敵人。暴擊率、暴擊傷害與穿透數量會隨長矛系裝備和長矛等級提升。"
+
+msgid "ABILITY_THUNDERLORD_NAME"
+msgstr "雷霆領主"
+
+msgid "ABILITY_THUNDERLORD_DESCRIPTION"
+msgstr "命中時有機率召喚一道閃電擊中目標，對小範圍內的所有敵人造成打擊。雷擊機率、觸發上限、傷害與觸發頻率會隨風暴系裝備和法杖等級提升。"
+
+msgid "ABILITY_STAT_SNIPE_CHANCE"
+msgstr "狙擊機會"
+
+msgid "ABILITY_STAT_SNIPE_CAP"
+msgstr "狙擊上限"
+
+msgid "ABILITY_STAT_SNIPE_DAMAGE"
+msgstr "狙擊傷害"
+
+msgid "ABILITY_STAT_SNIPE_COOLDOWN"
+msgstr "狙擊冷卻時間"
+
+msgid "ABILITY_STAT_DODGE_CHANCE"
+msgstr "閃避率"
+
+msgid "ABILITY_STAT_DODGE_CAP"
+msgstr "閃避上限"
+
+msgid "ABILITY_STAT_RIPOSTE_DAMAGE"
+msgstr "反擊傷害"
+
+msgid "ABILITY_STAT_RIPOSTE_COOLDOWN"
+msgstr "反擊冷卻時間"
+
+msgid "ABILITY_STAT_CRIT_CHANCE"
+msgstr "暴擊率"
+
+msgid "ABILITY_STAT_CRIT_DAMAGE"
+msgstr "暴擊傷害"
+
+msgid "ABILITY_STAT_PIERCES"
+msgstr "穿透數量"
+
+msgid "ABILITY_STAT_SMITE_CHANCE"
+msgstr "重擊機會"
+
+msgid "ABILITY_STAT_SMITE_CAP"
+msgstr "雷擊上限"
+
+msgid "ABILITY_STAT_SMITE_DAMAGE"
+msgstr "重擊傷害"
+
+msgid "ABILITY_STAT_SMITE_COOLDOWN"
+msgstr "雷擊冷卻時間"
+
+msgid "SHOP_SECONDS_SHORT"
+msgstr "s"
+
+msgid "TUTORIAL_GREET_EYEBROW"
+msgstr "教學"
+
+msgid "TUTORIAL_GREET_TITLE"
+msgstr "你好！"
+
+msgid "TUTORIAL_GREET_BODY"
+msgstr "您好，女王陛下！\n我是您的第一隻格魯布萊特。\n關閉此視窗即可開始。"
+
+msgid "TUTORIAL_MOVEMENT_EYEBROW"
+msgstr "教學"
+
+msgid "TUTORIAL_MOVEMENT_TITLE"
+msgstr "移動"
+
+msgid "TUTORIAL_JOKE_EYEBROW"
+msgstr "故事"
+
+msgid "TUTORIAL_JOKE_TITLE"
+msgstr "等等"
+
+msgid "TUTORIAL_JOKE_BODY"
+msgstr "所以，您就是那位\n能孵化整個族群的母親……\n結果您現在才剛學會\n走路？啊哈哈哈！"
+
+msgid "TUTORIAL_PEACH_EYEBROW"
+msgstr "知識"
+
+msgid "TUTORIAL_PEACH_TITLE"
+msgstr "桃子法"
+
+msgid "TUTORIAL_PEACH_BODY"
+msgstr "找到樹，吃掉桃子，\n就能獲勝！桃子\n統治世界！\n我們的敵人是機器人，\n但我們有球棒——\n而族群會愈來愈強。"
+
+msgid "TUTORIAL_TREE_EYEBROW"
+msgstr "尋求"
+
+msgid "TUTORIAL_TREE_TITLE"
+msgstr "粉碎它"
+
+msgid "TUTORIAL_TREE_BODY"
+msgstr "按住滑鼠左鍵\n揮動球棒。\n打倒樹，再吃掉桃子！"
+
+msgid "TUTORIAL_EGGS_EYEBROW"
+msgstr "布羅德"
+
+msgid "TUTORIAL_EGGS_TITLE"
+msgstr "孵化它們"
+
+msgid "TUTORIAL_EGGS_BODY"
+msgstr "用滑鼠左鍵點擊一顆蛋，\n孵化族群成員。"
+
+msgid "TUTORIAL_COMMAND_EYEBROW"
+msgstr "訂單"
+
+msgid "TUTORIAL_COMMAND_TITLE"
+msgstr "命令"
+
+msgid "TUTORIAL_COMMAND_BODY"
+msgstr "按住滑鼠右鍵並拖曳，\n為族群指定\n前進方向。"
+
+msgid "TUTORIAL_FINISH_EYEBROW"
+msgstr "完畢"
+
+msgid "TUTORIAL_FINISH_TITLE"
+msgstr "完美的！"
+
+msgid "TUTORIAL_FINISH_BODY"
+msgstr "您已經準備好了，母親。\n現在出發，\n讓整個世界重新繁衍！"
+
+msgid "TUTORIAL_CLOSE_HINT"
+msgstr "點選 X"
+
+msgid "TUTORIAL_FIND_EGGS"
+msgstr "找到你的雞蛋"
+
+msgid "TUTORIAL_HOLD_AND_DRAG"
+msgstr "按住並拖曳"
+
+msgid "TUTORIAL_EGGS_COUNT"
+msgstr "雞蛋：%d"
+
+msgid "TUTORIAL_GO_BROOD"
+msgstr "去吧，我的孩子們！"
+
+msgid "TUTORIAL_FIND_ONE_EGG"
+msgstr "找到至少一顆蛋！"
+
+msgid "TUTORIAL_HATCHED_TITLE"
+msgstr "孵化了！"
+
+msgid "TUTORIAL_HATCHED_BODY"
+msgstr "快看牠們！\n族群已經誕生了。"
+
+msgid "TUTORIAL_TREE_DESTROYED_BODY"
+msgstr "揮得漂亮！\n現在去撿那顆桃子——\n走過去就能拾取。"
+
+msgid "TUTORIAL_SMASH_MARKER"
+msgstr "粉碎"
+
+msgid "TUTORIAL_EGG_MARKER"
+msgstr "蛋"
+
+msgid "TUTORIAL_GOOD_ORDER_TITLE"
+msgstr "秩序好！"
+
+msgid "TUTORIAL_GOOD_ORDER_BODY"
+msgstr "牠們聽從您的命令。\n這就是我們的狩獵方式。"
+
+msgid "TUTORIAL_MOVEMENT_DONE_TITLE"
+msgstr "完美的！"
+
+msgid "MINIGAME_TITLE_EGG_CATCH"
+msgstr "女王接蛋"
+
+msgid "MINIGAME_TITLE_PLACEHOLDER"
+msgstr "佔位符"
+
+msgid "MINIGAME_PLACEHOLDER_HEADER"
+msgstr "🎁 獎勵回合（第 %d 波）"
+
+msgid "MINIGAME_PLACEHOLDER_WIN"
+msgstr "獲勝（+%d 金幣）"
+
+msgid "MINIGAME_PLACEHOLDER_LOSE"
+msgstr "放棄"
+
+msgid "MINIGAME_EGGCATCH_GO"
+msgstr "去！"
+
+msgid "MINIGAME_EGGCATCH_VICTORY"
+msgstr "勝利！"
+
+msgid "MINIGAME_EGGCATCH_EGGS_BROKEN"
+msgstr "蛋碎了"
+
+msgid "MINIGAME_EGGCATCH_TO_SHOP"
+msgstr "前往商店"
+
+msgid "MINIGAME_EGGCATCH_GOAL"
+msgstr "目標："
+
+msgid "MINIGAME_EGGCATCH_SCORE"
+msgstr "分數："
+
+msgid "MINIGAME_EGGCATCH_MISSES"
+msgstr "失誤："
+
+msgid "MINIGAME_EGGCATCH_HINT_KEYS"
+msgstr "Q — 左上 A — 左下 E — 右上 D — 右下"
+
+msgid "MINIGAME_EGGCATCH_CATCH_POPUP"
+msgstr "+%d"
+
+msgid "MINIGAME_EGGCATCH_COMBO_POPUP"
+msgstr "+%d x%d"
+
+msgid "MINIGAME_WHEEL_SPIN"
+msgstr "旋轉！"
+
+msgid "MINIGAME_WHEEL_CLAIM"
+msgstr "宣稱"
+
+msgid "MINIGAME_WHEEL_RESULT"
+msgstr "+%d 金幣"
+
+msgid "LANGUAGE_RELOAD_TITLE"
+msgstr "更改語言"
+
+msgid "LANGUAGE_RELOAD_WARNING"
+msgstr "必須重新載入遊戲才能應用新語言。 \n現在重新載入遊戲嗎？"
+
+msgid "YES"
+msgstr "是"
+
+msgid "NO"
+msgstr "否"
+
+msgid "SHOP_SELL"
+msgstr "賣"
+
+msgid "WISHLIST_BUTTON"
+msgstr "加入願望清單"
+
+msgid "RESOLUTION"
+msgstr "解析度"
+
+msgid "DISPLAY_FULLSCREEN"
+msgstr "全螢幕"
+
+msgid "RESOLUTION_TOOLTIP"
+msgstr "選擇螢幕解析度"
+
+# End screen translations — append to the zh_TW localization file.
+
+msgid "END_SCREEN_TITLE"
+msgstr "遊戲結束"
+
+msgid "DEBUG_STATS_TITLE"
+msgstr "除錯統計"
+
+msgid "END_SCREEN_SUBTITLE"
+msgstr "本局統計"
+
+msgid "DEBUG_STATS_SUBTITLE"
+msgstr "目前遊戲 — 按 F12 關閉"
+
+msgid "STAT_COINS"
+msgstr "獲得的金幣"
+
+msgid "STAT_EGGS"
+msgstr "生成的蛋"
+
+msgid "STAT_GRUBLETS"
+msgstr "孵化的幼蟲"
+
+msgid "STAT_SURVIVORS"
+msgstr "存活波次的幼蟲"
+
+msgid "STAT_ROBOTS"
+msgstr "擊敗的機器人"
+
+msgid "STAT_GAME_TIME"
+msgstr "遊戲時間"
+
+msgid "END_SCREEN_CONTINUE"
+msgstr "按任意鍵繼續"
+
+
+

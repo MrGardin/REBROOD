@@ -1,0 +1,128 @@
+extends Node
+
+signal wave_changed(wave_number: int)
+signal coins_changed(amount: int)
+var coins := 0:
+	set(value):
+		coins = maxi(0,value)
+		coins_changed.emit(coins)
+signal run_finished
+signal shop_opened(next_wave_number: int)
+signal shop_closed(next_wave_number: int)
+
+const TOTAL_WAVES: int = 16
+
+const SWARM_PROFILE_LIMITS: Dictionary = {
+	"damage": Vector2(0.0, 100000.0),
+	"attack_range": Vector2(0.0, 100000.0),
+	"attack_speed": Vector2(0.1, 100000.0),
+	"move_speed": Vector2(0.0, 100000.0)
+}
+
+var settled_wave := 0
+var run_initialized: bool = false
+var run_completed: bool = false
+var shop_pending: bool = false
+var current_wave: int = 1
+var queen_snapshot: Dictionary = {}
+var swarm_profile: Dictionary = {}
+var mutation_sockets := MutationSockets.new()
+var _last_completed_wave: int = 0
+
+
+func start_new_run() -> void:
+	coins = 0
+	ElementInventory.reset_for_new_run()
+	settled_wave = 0
+	run_initialized = true
+	run_completed = false
+	shop_pending = false
+	current_wave = 1
+	queen_snapshot.clear()
+	swarm_profile.clear()
+	mutation_sockets.attachments.clear()
+	mutation_sockets.loose.clear()
+	mutation_sockets.reserve.clear()
+	mutation_sockets.set_board(ElementInventory.get_game_slot_ids(), false)
+	_last_completed_wave = 0
+	wave_changed.emit(current_wave)
+
+
+## Saves the end-of-wave state. Advances current_wave, then waits for Continue.
+func finish_wave(wave_number: int, new_queen_snapshot: Dictionary) -> bool:
+	if not run_initialized or run_completed or shop_pending:
+		return false
+	if wave_number != current_wave or wave_number == _last_completed_wave:
+		return false
+
+	_last_completed_wave = wave_number
+	queen_snapshot = new_queen_snapshot.duplicate(true)
+
+	if current_wave >= TOTAL_WAVES:
+		run_completed = true
+		run_finished.emit()
+		return false
+
+	current_wave += 1
+	shop_pending = true
+	wave_changed.emit(current_wave)
+	shop_opened.emit(current_wave)
+	return true
+
+
+## Called only by the shop's Continue button.
+func continue_from_shop() -> bool:
+	if not run_initialized or run_completed or not shop_pending:
+		return false
+
+	shop_pending = false
+	shop_closed.emit(current_wave)
+	return true
+
+
+func get_queen_snapshot() -> Dictionary:
+	return queen_snapshot.duplicate(true)
+
+
+func set_swarm_profile(values: Dictionary) -> void:
+	for key_variant in values:
+		var key: String = str(key_variant)
+		if not SWARM_PROFILE_LIMITS.has(key):
+			continue
+
+		var limits: Vector2 = SWARM_PROFILE_LIMITS[key]
+		var value: float = clampf(float(values[key_variant]), limits.x, limits.y)
+		swarm_profile[key] = value
+
+
+func get_swarm_profile() -> Dictionary:
+	return swarm_profile.duplicate(true)
+
+
+func apply_swarm_profile(stats: Node) -> void:
+	if stats == null or not is_instance_valid(stats):
+		return
+
+	var setter_by_key: Dictionary = {
+		"damage": "set_damage",
+		"attack_range": "set_attack_range",
+		"attack_speed": "set_attack_speed",
+		"move_speed": "set_move_speed"
+	}
+
+	for key in swarm_profile:
+		var setter: String = str(setter_by_key.get(key, ""))
+		if not setter.is_empty() and stats.has_method(setter):
+			stats.call(setter, float(swarm_profile[key]))
+
+func settle_shop() -> Dictionary:
+	if not shop_pending or settled_wave == current_wave: return {}
+	settled_wave = current_wave
+	var result := mutation_sockets.resolve()
+	var v := MutationSockets.current()
+	for k in result.delta: v[k] += result.delta[k]
+	set_swarm_profile({"damage":v.damage})
+	var missing := float(queen_snapshot.get("max_health",v.max_health))-float(queen_snapshot.get("health",v.max_health))
+	queen_snapshot.merge({"health":v.max_health-missing, "max_health":v.max_health,
+		"health_regen":v.health_regen,"spawn_after_time":1.0/minf(10.0,v.summon_rate)},true)
+	return result

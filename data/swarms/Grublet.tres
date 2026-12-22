@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SwarmStatsData" load_steps=2 format=3 uid="uid://4prl7ujak8ad"]
+
+[ext_resource type="Script" uid="uid://v7yox713jklc" path="res://data/swarms/SwarmStatsData.gd" id="1_q6m0t"]
+
+[resource]
+script = ExtResource("1_q6m0t")
+damage = 4.0

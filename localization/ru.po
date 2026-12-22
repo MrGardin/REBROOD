@@ -1,0 +1,1597 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "SETTINGS_TITLE"
+msgstr "НАСТРОЙКИ"
+
+msgid "AUDIO"
+msgstr "ЗВУК"
+
+msgid "LANGUAGE"
+msgstr "ЯЗЫК"
+
+msgid "MUSIC_VOLUME"
+msgstr "ГРОМКОСТЬ МУЗЫКИ"
+
+msgid "SOUND_VOLUME"
+msgstr "ГРОМКОСТЬ ЗВУКОВ"
+
+msgid "MUTE_MUSIC"
+msgstr "ОТКЛЮЧИТЬ МУЗЫКУ"
+
+msgid "BACK"
+msgstr "НАЗАД"
+
+msgid "MUSIC_VOLUME_TOOLTIP"
+msgstr "Громкость музыки"
+
+msgid "SOUND_VOLUME_TOOLTIP"
+msgstr "Настройки звука будут добавлены позже"
+
+msgid "MUTE_MUSIC_TOOLTIP"
+msgstr "Выключить музыку"
+
+msgid "UNMUTE_MUSIC_TOOLTIP"
+msgstr "Включить музыку"
+
+msgid "RETURN_TO_MAIN_MENU"
+msgstr "Вернуться в главное меню"
+
+msgid "STAT_DAMAGE"
+msgstr "Урон"
+
+msgid "STAT_ATTACK_SPEED"
+msgstr "Скорость атаки"
+
+msgid "STAT_RANGE"
+msgstr "Дальность"
+
+msgid "RARITY_COMMON"
+msgstr "Обычный"
+
+msgid "RARITY_RARE"
+msgstr "Редкий"
+
+msgid "RARITY_EPIC"
+msgstr "Эпический"
+
+msgid "RARITY_LEGENDARY"
+msgstr "Легендарный"
+
+msgid "BUTTON_START"
+msgstr "НАЧАТЬ"
+
+msgid "BUTTON_SETTINGS"
+msgstr "НАСТРОЙКИ"
+
+msgid "BUTTON_EXIT"
+msgstr "ВЫХОД"
+
+msgid "QUEEN"
+msgstr "КОРОЛЕВА"
+
+msgid "GRUBLET"
+msgstr "ЛИЧИНКА"
+
+msgid "PREVIEW"
+msgstr "ПРЕДПРОСМОТР"
+
+msgid "SELECT_DIFFICULTY"
+msgstr "ВЫБЕРИТЕ СЛОЖНОСТЬ"
+
+msgid "LOCKED"
+msgstr "ЗАКРЫТО"
+
+msgid "LOCK"
+msgstr "ЗАКРЫТО"
+
+msgid "START_RUN"
+msgstr "НАЧАТЬ ЗАБЕГ"
+
+msgid "UNKNOWN"
+msgstr "НЕИЗВЕСТНО"
+
+msgid "HUD_HP_VALUE"
+msgstr "%d / %d"
+
+msgid "HUD_LEVEL_VALUE"
+msgstr "УР. %d"
+
+msgid "HUD_POPULATION_LIMIT"
+msgstr "%d / %d"
+
+msgid "HUD_POPULATION_UNLIMITED"
+msgstr "%d / ∞"
+
+msgid "HUD_QUEEN"
+msgstr "КОРОЛЕВА"
+
+msgid "HUD_COINS"
+msgstr "МОНЕТЫ"
+
+msgid "HUD_UNITS"
+msgstr "ЮНИТЫ"
+
+msgid "HUD_WAVE_VALUE"
+msgstr "ВОЛНА %d"
+
+msgid "LEVELUP_CHOOSE_BUFF"
+msgstr "ВЫБЕРИТЕ УСИЛЕНИЕ"
+
+msgid "LEVELUP_REWARDS_REMAINING"
+msgstr "Осталось наград: %d"
+
+msgid "LEVELUP_SKIP"
+msgstr "ПРОПУСТИТЬ"
+
+msgid "LEVELUP_CONTINUE"
+msgstr "ПРОДОЛЖИТЬ"
+
+msgid "STAT_SECTION_QUEEN"
+msgstr "КОРОЛЕВА"
+
+msgid "STAT_SECTION_GRUBLET"
+msgstr "ЛИЧИНКА"
+
+msgid "STAT_MAX_HP"
+msgstr "Макс. здоровье"
+
+msgid "STAT_ARMOR"
+msgstr "Броня"
+
+msgid "STAT_HP_REGEN"
+msgstr "Восстановление здоровья"
+
+msgid "STAT_MOVE_SPEED"
+msgstr "Скорость передвижения"
+
+msgid "STAT_SPAWN_INTERVAL"
+msgstr "Интервал появления"
+
+msgid "STAT_EGGS_PER_SPAWN"
+msgstr "Яиц за появление"
+
+msgid "STAT_STARTING_EGGS"
+msgstr "Начальные яйца"
+
+msgid "STAT_MAX_POPULATION"
+msgstr "Макс. численность"
+
+msgid "STAT_PICKUP_RANGE"
+msgstr "Радиус подбора"
+
+msgid "STAT_LUCK"
+msgstr "Удача"
+
+msgid "STAT_MELEE_BONUS"
+msgstr "Бонус к ближнему бою"
+
+msgid "STAT_RANGED_BONUS"
+msgstr "Бонус к дальнему бою"
+
+msgid "STAT_MAGIC_BONUS"
+msgstr "Бонус к магии"
+
+msgid "STAT_SURVIVAL_BIO"
+msgstr "Бонус к выживанию"
+
+msgid "BUFF_GENERIC"
+msgstr "УСИЛЕНИЕ"
+
+msgid "BUFF_NAME_QUEEN_MAX_HEALTH"
+msgstr "МАКС. ЗДОРОВЬЕ"
+
+msgid "BUFF_NAME_QUEEN_ARMOR"
+msgstr "БРОНЯ"
+
+msgid "BUFF_NAME_QUEEN_HEALTH_REGEN"
+msgstr "ВОССТАНОВЛЕНИЕ ЗДОРОВЬЯ"
+
+msgid "BUFF_NAME_QUEEN_MOVE_SPEED"
+msgstr "СКОРОСТЬ ПЕРЕДВИЖЕНИЯ"
+
+msgid "BUFF_NAME_QUEEN_SPAWN_INTERVAL"
+msgstr "ИНТЕРВАЛ ПОЯВЛЕНИЯ"
+
+msgid "BUFF_NAME_QUEEN_EGGS_PER_SPAWN"
+msgstr "ЯИЦ ЗА ПОЯВЛЕНИЕ"
+
+msgid "BUFF_NAME_QUEEN_STARTING_EGGS"
+msgstr "НАЧАЛЬНЫЕ ЯЙЦА"
+
+msgid "BUFF_NAME_QUEEN_MAX_POPULATION"
+msgstr "МАКС. ЧИСЛЕННОСТЬ"
+
+msgid "BUFF_NAME_QUEEN_PICKUP_RANGE"
+msgstr "РАДИУС ПОДБОРА"
+
+msgid "BUFF_NAME_QUEEN_LUCK"
+msgstr "УДАЧА"
+
+msgid "BUFF_DESC_QUEEN_MAX_HEALTH"
+msgstr "[color=#7CFC54]+{value}[/color] к макс. здоровью [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_QUEEN_ARMOR"
+msgstr "[color=#7CFC54]+{value}[/color] к броне [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_QUEEN_HEALTH_REGEN"
+msgstr "[color=#7CFC54]+{value}[/color] к восстановлению здоровья [color=#FFD24A]Королевы[/color] ({regen_hp} ед. здоровья/с)."
+
+msgid "BUFF_DESC_QUEEN_MOVE_SPEED"
+msgstr "[color=#7CFC54]+{value}[/color] к скорости передвижения [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_QUEEN_SPAWN_INTERVAL"
+msgstr "[color=#7CFC54]{value_signed} с[/color] к интервалу появления."
+
+msgid "BUFF_DESC_QUEEN_EGGS_PER_SPAWN"
+msgstr "[color=#7CFC54]+{value}[/color] яиц за появление."
+
+msgid "BUFF_DESC_QUEEN_STARTING_EGGS"
+msgstr "[color=#7CFC54]+{value}[/color] к начальному количеству яиц [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_QUEEN_MAX_POPULATION"
+msgstr "[color=#7CFC54]+{value}[/color] к макс. численности."
+
+msgid "BUFF_DESC_QUEEN_PICKUP_RANGE"
+msgstr "[color=#7CFC54]+{value}[/color] к радиусу подбора [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_QUEEN_LUCK"
+msgstr "[color=#7CFC54]+{value}[/color] к удаче [color=#FFD24A]Королевы[/color]."
+
+msgid "BUFF_DESC_GENERIC"
+msgstr "[color=#7CFC54]+{value}[/color]."
+
+msgid "STAT_SECTION_WAVES"
+msgstr "ВОЛНЫ"
+
+msgid "DATA_WEAPON_BOW_NAME"
+msgstr "Лук"
+
+msgid "DATA_WEAPON_KNIFE_NAME"
+msgstr "Нож"
+
+msgid "DATA_WEAPON_SPEAR_NAME"
+msgstr "Копьё"
+
+msgid "DATA_WEAPON_STORM_NAME"
+msgstr "Посох бури"
+
+msgid "DATA_ITEM_GENERATED_ITEM_001_NAME"
+msgstr "Изначальный клык"
+
+msgid "DATA_ITEM_GENERATED_ITEM_002_NAME"
+msgstr "Фиолетовое яйцо, Бдительный страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_003_NAME"
+msgstr "Горькая реликвия, Ожидающая во мху"
+
+msgid "DATA_ITEM_GENERATED_ITEM_004_NAME"
+msgstr "Приливное болото-страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_005_NAME"
+msgstr "Роса на угольке"
+
+msgid "DATA_ITEM_GENERATED_ITEM_006_NAME"
+msgstr "Прилив росы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_007_NAME"
+msgstr "Зелёное бремя мягкой трясины"
+
+msgid "DATA_ITEM_GENERATED_ITEM_008_NAME"
+msgstr "Звездопад, возвращающийся к корню"
+
+msgid "DATA_ITEM_GENERATED_ITEM_009_NAME"
+msgstr "Ревностная луна тихой капели"
+
+msgid "DATA_ITEM_GENERATED_ITEM_010_NAME"
+msgstr "Искажённый жетон, гнездящийся в сумерках"
+
+msgid "DATA_ITEM_GENERATED_ITEM_011_NAME"
+msgstr "Блуждающая корона дождя"
+
+msgid "DATA_ITEM_GENERATED_ITEM_012_NAME"
+msgstr "Сумеречная комета"
+
+msgid "DATA_ITEM_GENERATED_ITEM_013_NAME"
+msgstr "Цветущее эхо плесени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_014_NAME"
+msgstr "Мерцание слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_015_NAME"
+msgstr "Увядший страж во мху"
+
+msgid "DATA_ITEM_GENERATED_ITEM_016_NAME"
+msgstr "Лунный шип"
+
+msgid "DATA_ITEM_GENERATED_ITEM_017_NAME"
+msgstr "Гнездо пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_018_NAME"
+msgstr "Угольный зуб древесного сока"
+
+msgid "DATA_ITEM_GENERATED_ITEM_019_NAME"
+msgstr "Пятнистый фонарь"
+
+msgid "DATA_ITEM_GENERATED_ITEM_020_NAME"
+msgstr "Пепельный осколок, пробуждающийся"
+
+msgid "DATA_ITEM_GENERATED_ITEM_021_NAME"
+msgstr "Рецепт тумана"
+
+msgid "DATA_ITEM_GENERATED_ITEM_022_NAME"
+msgstr "Благословение голодной Королевы из тайного сада"
+
+msgid "DATA_ITEM_GENERATED_ITEM_023_NAME"
+msgstr "Садовое яйцо"
+
+msgid "DATA_ITEM_GENERATED_ITEM_024_NAME"
+msgstr "Светящийся талисман, принесённый дождём"
+
+msgid "DATA_ITEM_GENERATED_ITEM_025_NAME"
+msgstr "Перламутровое обещание"
+
+msgid "DATA_ITEM_GENERATED_ITEM_026_NAME"
+msgstr "Серебряный клык из старого грота"
+
+msgid "DATA_ITEM_GENERATED_ITEM_027_NAME"
+msgstr "Серебряная личинка из тёплого камня"
+
+msgid "DATA_ITEM_GENERATED_ITEM_028_NAME"
+msgstr "Книга обещаний"
+
+msgid "DATA_ITEM_GENERATED_ITEM_029_NAME"
+msgstr "Тихий обмен золотого мха"
+
+msgid "DATA_ITEM_GENERATED_ITEM_030_NAME"
+msgstr "Приливная клятва, питающая выводок"
+
+msgid "DATA_ITEM_GENERATED_ITEM_031_NAME"
+msgstr "Сок бурерождённого"
+
+msgid "DATA_ITEM_GENERATED_ITEM_032_NAME"
+msgstr "Сумеречная нора растущего выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_033_NAME"
+msgstr "Угольная слизь, принесённая дождём"
+
+msgid "DATA_ITEM_GENERATED_ITEM_034_NAME"
+msgstr "Книга гнилостного"
+
+msgid "DATA_ITEM_GENERATED_ITEM_035_NAME"
+msgstr "Подношение глубин"
+
+msgid "DATA_ITEM_GENERATED_ITEM_036_NAME"
+msgstr "Фиолетовый осколок"
+
+msgid "DATA_ITEM_GENERATED_ITEM_037_NAME"
+msgstr "Дар следа"
+
+msgid "DATA_ITEM_GENERATED_ITEM_038_NAME"
+msgstr "Горький лист, тихо растущий"
+
+msgid "DATA_ITEM_GENERATED_ITEM_039_NAME"
+msgstr "Колыбель слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_040_NAME"
+msgstr "Корона из мягкого камня из багровой колонии"
+
+msgid "DATA_ITEM_GENERATED_ITEM_041_NAME"
+msgstr "Блуждающее гнездо в сумерках"
+
+msgid "DATA_ITEM_GENERATED_ITEM_042_NAME"
+msgstr "Скрытый рассадник терпеливой Королевы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_043_NAME"
+msgstr "Изначальный след фонаря"
+
+msgid "DATA_ITEM_GENERATED_ITEM_044_NAME"
+msgstr "Ледяная связь"
+
+msgid "DATA_ITEM_GENERATED_ITEM_045_NAME"
+msgstr "Память старой колонии о малом рое"
+
+msgid "DATA_ITEM_GENERATED_ITEM_046_NAME"
+msgstr "Багровый рой, танцующий в древесном соке"
+
+msgid "DATA_ITEM_GENERATED_ITEM_047_NAME"
+msgstr "Звездопад, идущий против течения"
+
+msgid "DATA_ITEM_GENERATED_ITEM_048_NAME"
+msgstr "Лепесток светящейся"
+
+msgid "DATA_ITEM_GENERATED_ITEM_049_NAME"
+msgstr "Осколок дара"
+
+msgid "DATA_ITEM_GENERATED_ITEM_050_NAME"
+msgstr "Королевская раковина корня"
+
+msgid "DATA_ITEM_GENERATED_ITEM_051_NAME"
+msgstr "Горький след"
+
+msgid "DATA_ITEM_GENERATED_ITEM_052_NAME"
+msgstr "Гель следа"
+
+msgid "DATA_ITEM_GENERATED_ITEM_053_NAME"
+msgstr "Благословенная слизь терпеливой Королевы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_054_NAME"
+msgstr "Пухлое яйцо, пробуждающее сад"
+
+msgid "DATA_ITEM_GENERATED_ITEM_055_NAME"
+msgstr "Изумрудный осколок росы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_056_NAME"
+msgstr "Цветущее подношение тихой гнили"
+
+msgid "DATA_ITEM_GENERATED_ITEM_057_NAME"
+msgstr "Метка путаницы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_058_NAME"
+msgstr "Глубинный кормилец выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_059_NAME"
+msgstr "Жёлтый плавящийся камень"
+
+msgid "DATA_ITEM_GENERATED_ITEM_060_NAME"
+msgstr "Мерцающий грот подношения"
+
+msgid "DATA_ITEM_GENERATED_ITEM_061_NAME"
+msgstr "Искажённая клятва кривой лозы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_062_NAME"
+msgstr "Кроваво связанная метка, дрейфующая в глубине"
+
+msgid "DATA_ITEM_GENERATED_ITEM_063_NAME"
+msgstr "Кокон затонувших"
+
+msgid "DATA_ITEM_GENERATED_ITEM_064_NAME"
+msgstr "Урок первой личинки из светящегося болота"
+
+msgid "DATA_ITEM_GENERATED_ITEM_065_NAME"
+msgstr "Мера серебра"
+
+msgid "DATA_ITEM_GENERATED_ITEM_066_NAME"
+msgstr "Красный зуб"
+
+msgid "DATA_ITEM_GENERATED_ITEM_067_NAME"
+msgstr "Цветущий страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_068_NAME"
+msgstr "Изумрудный пузырь"
+
+msgid "DATA_ITEM_GENERATED_ITEM_069_NAME"
+msgstr "Тайна сада из светящегося болота"
+
+msgid "DATA_ITEM_GENERATED_ITEM_070_NAME"
+msgstr "Гнездо, помнящее старый грот"
+
+msgid "DATA_ITEM_GENERATED_ITEM_071_NAME"
+msgstr "Мягкое проклятие сильного дождя"
+
+msgid "DATA_ITEM_GENERATED_ITEM_072_NAME"
+msgstr "Коготь сумерек"
+
+msgid "DATA_ITEM_GENERATED_ITEM_073_NAME"
+msgstr "Личиночный жетон"
+
+msgid "DATA_ITEM_GENERATED_ITEM_074_NAME"
+msgstr "Зажжённое подношение"
+
+msgid "DATA_ITEM_GENERATED_ITEM_075_NAME"
+msgstr "Тихий прорыв"
+
+msgid "DATA_ITEM_GENERATED_ITEM_076_NAME"
+msgstr "Лист бремени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_077_NAME"
+msgstr "Яд древесного сока роя"
+
+msgid "DATA_ITEM_GENERATED_ITEM_078_NAME"
+msgstr "Кривая спора мелкой могилы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_079_NAME"
+msgstr "Тёплая путаница"
+
+msgid "DATA_ITEM_GENERATED_ITEM_080_NAME"
+msgstr "Обещание слизистого тернистого пути"
+
+msgid "DATA_ITEM_GENERATED_ITEM_081_NAME"
+msgstr "Обещание камешка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_082_NAME"
+msgstr "Роса, дремлющая в зелени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_083_NAME"
+msgstr "Тернистая лоза холодной слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_084_NAME"
+msgstr "Сад десятины"
+
+msgid "DATA_ITEM_GENERATED_ITEM_085_NAME"
+msgstr "Древняя слизь из красного болота"
+
+msgid "DATA_ITEM_GENERATED_ITEM_086_NAME"
+msgstr "Жёлтое яйцо потерянного выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_087_NAME"
+msgstr "Тёплая фляга голодной трясины"
+
+msgid "DATA_ITEM_GENERATED_ITEM_088_NAME"
+msgstr "Семя железа"
+
+msgid "DATA_ITEM_GENERATED_ITEM_089_NAME"
+msgstr "Железная капля"
+
+msgid "DATA_ITEM_GENERATED_ITEM_090_NAME"
+msgstr "Мох слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_091_NAME"
+msgstr "Ответ грота из мягкой трясины"
+
+msgid "DATA_ITEM_GENERATED_ITEM_092_NAME"
+msgstr "Подношение улья"
+
+msgid "DATA_ITEM_GENERATED_ITEM_093_NAME"
+msgstr "Позолоченная роса, принесённая дождём"
+
+msgid "DATA_ITEM_GENERATED_ITEM_094_NAME"
+msgstr "Древний фонарь лозы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_095_NAME"
+msgstr "Благословенный колокол, движущийся как единое целое"
+
+msgid "DATA_ITEM_GENERATED_ITEM_096_NAME"
+msgstr "Милость Королевы спящей слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_097_NAME"
+msgstr "Нефритовое эхо"
+
+msgid "DATA_ITEM_GENERATED_ITEM_098_NAME"
+msgstr "Блуждающая слизь, движущаяся как единое целое"
+
+msgid "DATA_ITEM_GENERATED_ITEM_099_NAME"
+msgstr "Мох капели"
+
+msgid "DATA_ITEM_GENERATED_ITEM_100_NAME"
+msgstr "Нежное пробуждение"
+
+msgid "DATA_ITEM_GENERATED_ITEM_101_NAME"
+msgstr "Пятнистый фонарь бледной путаницы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_102_NAME"
+msgstr "Священный дождь орбиты"
+
+msgid "DATA_ITEM_GENERATED_ITEM_103_NAME"
+msgstr "Изумрудная реликвия, ползущая домой"
+
+msgid "DATA_ITEM_GENERATED_ITEM_104_NAME"
+msgstr "Шепчущее гнездо, тихо растущее"
+
+msgid "DATA_ITEM_GENERATED_ITEM_105_NAME"
+msgstr "Ревностная нора"
+
+msgid "DATA_ITEM_GENERATED_ITEM_106_NAME"
+msgstr "Трясина глубин"
+
+msgid "DATA_ITEM_GENERATED_ITEM_107_NAME"
+msgstr "Дикий камешек яркого древесного сока"
+
+msgid "DATA_ITEM_GENERATED_ITEM_108_NAME"
+msgstr "Пепельная звезда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_109_NAME"
+msgstr "Прилив капли"
+
+msgid "DATA_ITEM_GENERATED_ITEM_110_NAME"
+msgstr "Сияющее бремя, тихо растущее"
+
+msgid "DATA_ITEM_GENERATED_ITEM_111_NAME"
+msgstr "Красный шёпот лозы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_112_NAME"
+msgstr "Пузырь дара"
+
+msgid "DATA_ITEM_GENERATED_ITEM_113_NAME"
+msgstr "Личинка бремени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_114_NAME"
+msgstr "Дикий рой улья"
+
+msgid "DATA_ITEM_GENERATED_ITEM_115_NAME"
+msgstr "Светящийся кокон"
+
+msgid "DATA_ITEM_GENERATED_ITEM_116_NAME"
+msgstr "Дикий сад, тихо стучащий"
+
+msgid "DATA_ITEM_GENERATED_ITEM_117_NAME"
+msgstr "Чёрная лужа"
+
+msgid "DATA_ITEM_GENERATED_ITEM_118_NAME"
+msgstr "Моховой кормилец выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_119_NAME"
+msgstr "Угольный фонарь, пробуждающийся"
+
+msgid "DATA_ITEM_GENERATED_ITEM_120_NAME"
+msgstr "Мельчайшая корона из глубочайшей зелени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_121_NAME"
+msgstr "Светлая просачивающаяся влага"
+
+msgid "DATA_ITEM_GENERATED_ITEM_122_NAME"
+msgstr "Перламутровая капля росы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_123_NAME"
+msgstr "Горький сад клятвы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_124_NAME"
+msgstr "Цветущее эхо затонувшей норы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_125_NAME"
+msgstr "Корень кроткого"
+
+msgid "DATA_ITEM_GENERATED_ITEM_126_NAME"
+msgstr "Моховая капля, прорывающаяся наружу"
+
+msgid "DATA_ITEM_GENERATED_ITEM_127_NAME"
+msgstr "Красная лужа"
+
+msgid "DATA_ITEM_GENERATED_ITEM_128_NAME"
+msgstr "Рецепт прилива"
+
+msgid "DATA_ITEM_GENERATED_ITEM_129_NAME"
+msgstr "Тихий обмен лунного пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_130_NAME"
+msgstr "Глубинная слизь, дрейфующая внизу"
+
+msgid "DATA_ITEM_GENERATED_ITEM_131_NAME"
+msgstr "Тихая лужа мерцания"
+
+msgid "DATA_ITEM_GENERATED_ITEM_132_NAME"
+msgstr "Неуверенный подъём из грязи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_133_NAME"
+msgstr "Священная слизь"
+
+msgid "DATA_ITEM_GENERATED_ITEM_134_NAME"
+msgstr "Приливная слизь бледной путаницы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_135_NAME"
+msgstr "Сияющая трясина спящей слизи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_136_NAME"
+msgstr "Золотое гнездо в сумерках"
+
+msgid "DATA_ITEM_GENERATED_ITEM_137_NAME"
+msgstr "Долг бесконечному саду"
+
+msgid "DATA_ITEM_GENERATED_ITEM_138_NAME"
+msgstr "Роса затонувших"
+
+msgid "DATA_ITEM_GENERATED_ITEM_139_NAME"
+msgstr "Корона лозы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_140_NAME"
+msgstr "Искажённое течение против потока"
+
+msgid "DATA_ITEM_GENERATED_ITEM_141_NAME"
+msgstr "Сияющий камешек пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_142_NAME"
+msgstr "Мрачная личинка бремени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_143_NAME"
+msgstr "Янтарная капля"
+
+msgid "DATA_ITEM_GENERATED_ITEM_144_NAME"
+msgstr "Благословенный улей"
+
+msgid "DATA_ITEM_GENERATED_ITEM_145_NAME"
+msgstr "Пятнистое яйцо, плавящее камень"
+
+msgid "DATA_ITEM_GENERATED_ITEM_146_NAME"
+msgstr "Ревностная личинка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_147_NAME"
+msgstr "Корона из мягкого камня из скрытого корня"
+
+msgid "DATA_ITEM_GENERATED_ITEM_148_NAME"
+msgstr "Блеклая спора росы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_149_NAME"
+msgstr "Блуждающий прилив"
+
+msgid "DATA_ITEM_GENERATED_ITEM_150_NAME"
+msgstr "Горькая корона, распространяющаяся в глубине"
+
+msgid "DATA_ITEM_GENERATED_ITEM_151_NAME"
+msgstr "Багровая метка, шепчущая под водой"
+
+msgid "DATA_ITEM_GENERATED_ITEM_152_NAME"
+msgstr "Гулкие глубины"
+
+msgid "DATA_ITEM_GENERATED_ITEM_153_NAME"
+msgstr "Тайна сада из древнего пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_154_NAME"
+msgstr "Ядовитое обещание"
+
+msgid "DATA_ITEM_GENERATED_ITEM_155_NAME"
+msgstr "Слизь кургана"
+
+msgid "DATA_ITEM_GENERATED_ITEM_156_NAME"
+msgstr "Тихая реликвия, поднимающаяся из грязи"
+
+msgid "DATA_ITEM_GENERATED_ITEM_157_NAME"
+msgstr "Моховой лунный страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_158_NAME"
+msgstr "Глубокая трясина, ожидающая во мху"
+
+msgid "DATA_ITEM_GENERATED_ITEM_159_NAME"
+msgstr "Цветущий туман янтарного пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_160_NAME"
+msgstr "Ответ грота из тихой гнили"
+
+msgid "DATA_ITEM_GENERATED_ITEM_161_NAME"
+msgstr "Серебряная слизь, тихо растущая"
+
+msgid "DATA_ITEM_GENERATED_ITEM_162_NAME"
+msgstr "Неуверенный шип, тихо стучащий"
+
+msgid "DATA_ITEM_GENERATED_ITEM_163_NAME"
+msgstr "Бремя бурерождённых"
+
+msgid "DATA_ITEM_GENERATED_ITEM_164_NAME"
+msgstr "Мягкое проклятие первого выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_165_NAME"
+msgstr "Осколок долга"
+
+msgid "DATA_ITEM_GENERATED_ITEM_166_NAME"
+msgstr "Мельчайшая корона из древнего пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_167_NAME"
+msgstr "Договор с выводком сильного дождя"
+
+msgid "DATA_ITEM_GENERATED_ITEM_168_NAME"
+msgstr "Кровавая дождевая вода"
+
+msgid "DATA_ITEM_GENERATED_ITEM_169_NAME"
+msgstr "Полый возврат к корню"
+
+msgid "DATA_ITEM_GENERATED_ITEM_170_NAME"
+msgstr "Бронзовый дождь осколков"
+
+msgid "DATA_ITEM_GENERATED_ITEM_171_NAME"
+msgstr "Янтарное гнездо в сумерках"
+
+msgid "DATA_ITEM_GENERATED_ITEM_172_NAME"
+msgstr "Блуждающий сок последней капли"
+
+msgid "DATA_ITEM_GENERATED_ITEM_173_NAME"
+msgstr "Слизистая личинка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_174_NAME"
+msgstr "Светлое пробуждение в саду"
+
+msgid "DATA_ITEM_GENERATED_ITEM_175_NAME"
+msgstr "Изумрудный панцирь личинки"
+
+msgid "DATA_ITEM_GENERATED_ITEM_176_NAME"
+msgstr "Благословенный талисман личинки"
+
+msgid "DATA_ITEM_GENERATED_ITEM_177_NAME"
+msgstr "Священная просачивающаяся влага"
+
+msgid "DATA_ITEM_GENERATED_ITEM_178_NAME"
+msgstr "Дикий гель тропы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_179_NAME"
+msgstr "Кислый страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_180_NAME"
+msgstr "Нефритовая личинка глубокой воды"
+
+msgid "DATA_ITEM_GENERATED_ITEM_181_NAME"
+msgstr "Больной шип, шепчущий в пузырях"
+
+msgid "DATA_ITEM_GENERATED_ITEM_182_NAME"
+msgstr "Королевский кормилец выводка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_183_NAME"
+msgstr "Дикий страж"
+
+msgid "DATA_ITEM_GENERATED_ITEM_184_NAME"
+msgstr "Тайная роса"
+
+msgid "DATA_ITEM_GENERATED_ITEM_185_NAME"
+msgstr "Зелёный корень, ожидающий во мху"
+
+msgid "DATA_ITEM_GENERATED_ITEM_186_NAME"
+msgstr "Лунная метка, танцующая в древесном соке"
+
+msgid "DATA_ITEM_GENERATED_ITEM_187_NAME"
+msgstr "Корона из мягкого камня из тихой гнили"
+
+msgid "DATA_ITEM_GENERATED_ITEM_188_NAME"
+msgstr "Лазурный фонарь древнего пруда"
+
+msgid "DATA_ITEM_GENERATED_ITEM_189_NAME"
+msgstr "Дождь бурерождённых"
+
+msgid "DATA_ITEM_GENERATED_ITEM_190_NAME"
+msgstr "Гнездо-трясина"
+
+msgid "DATA_ITEM_GENERATED_ITEM_191_NAME"
+msgstr "Блуждающая загадка, пробуждающая сад"
+
+msgid "DATA_ITEM_GENERATED_ITEM_192_NAME"
+msgstr "Угольная нора, спящая в зелени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_193_NAME"
+msgstr "Королевская капля"
+
+msgid "DATA_ITEM_GENERATED_ITEM_194_NAME"
+msgstr "Угольная лужа тихой капели"
+
+msgid "DATA_ITEM_GENERATED_ITEM_195_NAME"
+msgstr "Изначальная лужа, шепчущая в пузырях"
+
+msgid "DATA_ITEM_GENERATED_ITEM_196_NAME"
+msgstr "Ответ грота из бледной путаницы"
+
+msgid "DATA_ITEM_GENERATED_ITEM_197_NAME"
+msgstr "Обещание слизистой глубочайшей зелени"
+
+msgid "DATA_ITEM_GENERATED_ITEM_198_NAME"
+msgstr "Мера колонии"
+
+msgid "DATA_ITEM_GENERATED_ITEM_199_NAME"
+msgstr "Искажённая личинка"
+
+msgid "DATA_ITEM_GENERATED_ITEM_200_NAME"
+msgstr "Железная роса"
+
+msgid "DATA_ENEMY_DRONE_BOSS_FIRE_NAME"
+msgstr "Босс — огневой дрон"
+
+msgid "DATA_ENEMY_DRONE_BUFFER_NAME"
+msgstr "Дрон-усилитель"
+
+msgid "DATA_ENEMY_DRONE_HEALER_NAME"
+msgstr "Дрон-лекарь"
+
+msgid "DATA_ENEMY_DRONE_SHOTGUN_NAME"
+msgstr "Дрон с дробовиком"
+
+msgid "DATA_ENEMY_DRONE_SPAWN_NAME"
+msgstr "Дрон-матка"
+
+msgid "DATA_ENEMY_DRONE_SWARM_NAME"
+msgstr "Дрон-рой"
+
+msgid "DATA_ENEMY_DRONE_TANK_NAME"
+msgstr "Дрон-танк"
+
+msgid "DATA_ENEMY_DRONE_TIERA_NAME"
+msgstr "Дрон класса A"
+
+msgid "DATA_ENEMY_DRONE_TIERB_NAME"
+msgstr "Дрон класса B"
+
+msgid "DATA_ENEMY_DRONE_TIERC_NAME"
+msgstr "Дрон класса C"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FIRE_NAME"
+msgstr "Вражеский огневой дрон"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FREEZE_NAME"
+msgstr "Вражеский ледяной дрон"
+
+msgid "DATA_WEAPON_BOW_COMMON_NAME"
+msgstr "Лук"
+
+msgid "DATA_WEAPON_BOW_EPIC_NAME"
+msgstr "Лук"
+
+msgid "DATA_WEAPON_BOW_LEGENDARY_NAME"
+msgstr "Лук"
+
+msgid "DATA_WEAPON_BOW_RARE_NAME"
+msgstr "Лук"
+
+msgid "DATA_WEAPON_KNIFE_COMMON_NAME"
+msgstr "Нож"
+
+msgid "DATA_WEAPON_KNIFE_EPIC_NAME"
+msgstr "Нож"
+
+msgid "DATA_WEAPON_KNIFE_LEGENDARY_NAME"
+msgstr "Нож"
+
+msgid "DATA_WEAPON_KNIFE_RARE_NAME"
+msgstr "Нож"
+
+msgid "DATA_WEAPON_SPEAR_COMMON_NAME"
+msgstr "Копьё"
+
+msgid "DATA_WEAPON_SPEAR_EPIC_NAME"
+msgstr "Копьё"
+
+msgid "DATA_WEAPON_SPEAR_LEGENDARY_NAME"
+msgstr "Копьё"
+
+msgid "DATA_WEAPON_SPEAR_RARE_NAME"
+msgstr "Копьё"
+
+msgid "DATA_WEAPON_STORM_EPIC_NAME"
+msgstr "Посох бури"
+
+msgid "DATA_WEAPON_STORM_COMMON_NAME"
+msgstr "Посох бури"
+
+msgid "DATA_WEAPON_STORM_LEGENDARY_NAME"
+msgstr "Посох бури"
+
+msgid "DATA_WEAPON_STORM_RARE_NAME"
+msgstr "Посох бури"
+
+msgid "SHOP_TAG_WEAPON"
+msgstr "ОРУЖИЕ"
+
+msgid "SHOP_TAG_ITEM"
+msgstr "ПРЕДМЕТ"
+
+msgid "SHOP_STAT_TYPE"
+msgstr "ТИП"
+
+msgid "SHOP_STAT_DAMAGE"
+msgstr "УРОН"
+
+msgid "SHOP_STAT_INTERVAL"
+msgstr "ИНТЕРВАЛ"
+
+msgid "SHOP_STAT_RANGE"
+msgstr "ДАЛЬНОСТЬ"
+
+msgid "SHOP_SPECIAL_EFFECT"
+msgstr "ОСОБЫЙ ЭФФЕКТ"
+
+msgid "SHOP_EMPTY"
+msgstr "ПУСТО"
+
+msgid "SHOP_REROLL"
+msgstr "ОБНОВИТЬ"
+
+msgid "SHOP_ALL_PINNED"
+msgstr "ВСЕ ЗАКРЕПЛЕНЫ"
+
+msgid "SHOP_BUY"
+msgstr "КУПИТЬ"
+
+msgid "SHOP_SOLD"
+msgstr "ПРОДАНО"
+
+msgid "SHOP_PIN"
+msgstr "ЗАКРЕПИТЬ"
+
+msgid "SHOP_PINNED"
+msgstr "ОТКРЕПИТЬ"
+
+msgid "SHOP_UNKNOWN"
+msgstr "НЕИЗВЕСТНО"
+
+# MUTATION TRANSLATIONS
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_NAME"
+msgstr "Рикошет с меткой"
+
+msgid "DATA_MUTATION_EGG_PROTECTION_NAME"
+msgstr "Закалённые яйца"
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_NAME"
+msgstr "Цепная реакция"
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_NAME"
+msgstr "Ускоренное вылупление"
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_NAME"
+msgstr "Множественные турели"
+
+msgid "DATA_MUTATION_HEAL_TURRET_NAME"
+msgstr "Лечащая яичная турель"
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_NAME"
+msgstr "Разветвлённые снаряды"
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_NAME"
+msgstr "Ледяное вылупление"
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_NAME"
+msgstr "Морозильная яичная турель"
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_NAME"
+msgstr "Стойкость стаи"
+
+msgid "DATA_MUTATION_MENDING_BURST_NAME"
+msgstr "Целительный импульс"
+
+msgid "DATA_MUTATION_PEACH_FARM_NAME"
+msgstr "Персиковая ферма"
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_NAME"
+msgstr "Всплеск численности"
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_NAME"
+msgstr "Яичная турель"
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_NAME"
+msgstr "Стена турелей"
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_NAME"
+msgstr "Запас яиц"
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_NAME"
+msgstr "Залп роя"
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_NAME"
+msgstr "Изумрудное цветение"
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_NAME"
+msgstr "Нестабильное вылупление"
+
+msgid "DATA_MUTATION_DEATH_GHOST_NAME"
+msgstr "Посмертие"
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_NAME"
+msgstr "Призрачная пятёрка"
+
+msgid "DATA_MUTATION_GHOST_HATCH_NAME"
+msgstr "Призрачное вылупление"
+
+msgid "DATA_MUTATION_PHANTOM_EGG_NAME"
+msgstr "Фантомное яйцо"
+
+msgid "DATA_MUTATION_TIMED_GHOST_NAME"
+msgstr "Призрачный цикл"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_NAME"
+msgstr "Давление улья"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_DESCRIPTION"
+msgstr "Лучники становятся опаснее с каждой личинкой в рое."
+
+msgid "ESC_RESUME"
+msgstr "ПРОДОЛЖИТЬ"
+
+msgid "ESC_SETTINGS"
+msgstr "НАСТРОЙКИ"
+
+msgid "ESC_MAIN_MENU"
+msgstr "ГЛАВНОЕ МЕНЮ"
+
+msgid "ESC_EXIT"
+msgstr "ВЫХОД"
+
+msgid "ESC_YES"
+msgstr "ДА"
+
+msgid "ESC_NO"
+msgstr "НЕТ"
+
+msgid "ESC_CONFIRM_MAIN_MENU"
+msgstr "ЗАВЕРШИТЬ ЗАБЕГ И ВЕРНУТЬСЯ В ГЛАВНОЕ МЕНЮ?"
+
+msgid "ESC_CONFIRM_EXIT"
+msgstr "ВЫЙТИ ИЗ ИГРЫ?"
+
+msgid "SHOP_CONTINUE"
+msgstr "ПРОДОЛЖИТЬ"
+
+msgid "SHOP_MINI_GAME"
+msgstr "МИНИ-ИГРА"
+
+msgid "SHOP_TYPE_MELEE"
+msgstr "БЛИЖНИЙ БОЙ"
+
+msgid "SHOP_TYPE_RANGED"
+msgstr "ДАЛЬНИЙ БОЙ"
+
+msgid "SHOP_TYPE_MAGIC"
+msgstr "МАГИЯ"
+
+msgid "DATA_WEAPON_UNKNOWN_NAME"
+msgstr "НЕИЗВЕСТНОЕ ОРУЖИЕ"
+
+msgid "SHOP_SPECIAL_EFFECT_MARKER"
+msgstr "◆ ОСОБЫЙ ЭФФЕКТ"
+
+msgid "SHOP_TOOLTIP_DAMAGE_SHORT"
+msgstr "УРОН"
+
+msgid "SHOP_TOOLTIP_SPEED_SHORT"
+msgstr "СКОР."
+
+msgid "SHOP_TOOLTIP_RANGE_SHORT"
+msgstr "ДАЛЬН."
+
+msgid "SHOP_ABILITY_MARKER"
+msgstr "◆ СПОСОБНОСТЬ"
+
+msgid "SHOP_DUPLICATES_AUTO_CRAFT"
+msgstr "ДУБЛИКАТЫ АВТОМАТИЧЕСКИ СОЗДАЮТ ПРЕДМЕТ"
+
+msgid "SHOP_WEAPON_SLOTS_TITLE"
+msgstr "СЛОТЫ ОРУЖИЯ"
+
+msgid "SHOP_ITEMS_TITLE"
+msgstr "ПРЕДМЕТЫ"
+
+msgid "SHOP_WEAPON_LOADOUT_MISSING"
+msgstr "АВТОЗАГРУЗКА ОРУЖИЯ НЕ НАЙДЕНА"
+
+msgid "SHOP_EMPTY_SLOT"
+msgstr "ПУСТО"
+
+msgid "SHOP_NO_WEAPON"
+msgstr "НЕТ ОРУЖИЯ"
+
+msgid "SHOP_DAMAGE_SHORT"
+msgstr "УРОН"
+
+msgid "SHOP_MAX_RARITY"
+msgstr "МАКС. РЕДКОСТЬ"
+
+msgid "SHOP_MUTATIONS"
+msgstr "МУТАЦИИ"
+
+msgid "SHOP_SELL_FOR_PERCENT"
+msgstr "ПРОДАТЬ ЗА 50%"
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_DESCRIPTION"
+msgstr "При вылуплении яйца отмечает ближайших врагов. От каждого отмеченного врага отскакивают стрелы лучника."
+
+msgid "DATA_MUTATION_EGG_PROTECTION_DESCRIPTION"
+msgstr "Враги не могут выбирать яйца целью."
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_DESCRIPTION"
+msgstr "Яйца в радиусе взрыва вызывают цепную реакцию взрывов."
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_DESCRIPTION"
+msgstr "Нажатие на яйцо ускоряет появление следующего яйца."
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_DESCRIPTION"
+msgstr "Каждый призыв турели создаёт дополнительную турель."
+
+msgid "DATA_MUTATION_HEAL_TURRET_DESCRIPTION"
+msgstr "При вылуплении создаёт лечебную яичную турель."
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_DESCRIPTION"
+msgstr "Снаряды разделяются на три снаряда."
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_DESCRIPTION"
+msgstr "При вылуплении замораживает ближайших врагов."
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_DESCRIPTION"
+msgstr "При вылуплении создаёт магическую морозильную яичную турель."
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_DESCRIPTION"
+msgstr "Личинки получают максимальное здоровье за каждого ближайшего врага."
+
+msgid "DATA_MUTATION_MENDING_BURST_DESCRIPTION"
+msgstr "При вылуплении выпускает целительный импульс, восстанавливающий здоровье союзников."
+
+msgid "DATA_MUTATION_PEACH_FARM_DESCRIPTION"
+msgstr "При вылуплении создаёт персиковую ферму, производящую персики."
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_DESCRIPTION"
+msgstr "Увеличивает максимальную численность Королевы."
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_DESCRIPTION"
+msgstr "При вылуплении создаёт яичную турель дальнего боя."
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_DESCRIPTION"
+msgstr "При вылуплении создаёт стену турелей."
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_DESCRIPTION"
+msgstr "Начинайте каждый бой с пятью дополнительными яйцами."
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_DESCRIPTION"
+msgstr "При вылуплении яйцо выпускает импульс и запускает снаряды по кругу. Каждый снаряд наносит урон первому поражённому врагу."
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_DESCRIPTION"
+msgstr "При вылуплении рядом с яйцом появляется дерево"
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_DESCRIPTION"
+msgstr "При вылуплении создаёт нестабильный взрыв вокруг личинки."
+
+msgid "DATA_MUTATION_DEATH_GHOST_DESCRIPTION"
+msgstr "Когда союзная личинка погибает, на её месте на 3 секунды появляется случайный призрак личинки со случайным оружием."
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_DESCRIPTION"
+msgstr "Каждый пятый убитый враг создаёт призрака со случайным оружием на 5 секунд."
+
+msgid "DATA_MUTATION_GHOST_HATCH_DESCRIPTION"
+msgstr "Каждая вылупившаяся личинка создаёт полупрозрачного неуязвимого призрака на 5 секунд."
+
+msgid "DATA_MUTATION_PHANTOM_EGG_DESCRIPTION"
+msgstr "Каждое появление Королевы создаёт одно фантомное яйцо. Яйцо и его личинки не учитываются в лимите численности и существуют 10 секунд."
+
+msgid "DATA_MUTATION_TIMED_GHOST_DESCRIPTION"
+msgstr "Каждые 3 секунды появляется призрак, который существует 5 секунд."
+
+msgid "MUTATION_TRIGGER_ON_HATCH"
+msgstr "ПРИ ВЫЛУПЛЕНИИ"
+
+msgid "MUTATION_CREATE_EGG_TURRET"
+msgstr "СОЗДАЁТ ЯИЧНУЮ ТУРЕЛЬ"
+
+# ============================================================
+# УВЕДОМЛЕНИЯ О ПОДБОРЕ ПЕРСИКОВ
+# ============================================================
+
+msgid "PICKUP_STAT_MAX_HP_GRUBLETS"
+msgstr "Макс. здоровье личинок"
+
+msgid "PICKUP_STAT_RANGED_DAMAGE"
+msgstr "Урон дальнего боя"
+
+msgid "PICKUP_STAT_MELEE_DAMAGE"
+msgstr "Урон ближнего боя"
+
+msgid "PICKUP_STAT_MAGIC_DAMAGE"
+msgstr "Урон магии"
+
+# ============================================================
+# ITEM STAT TRANSLATIONS
+# ============================================================
+msgid "ITEM_STAT_QUEEN_MAX_HEALTH"
+msgstr "МАКС. ЗДОРОВЬЕ КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_ARMOR"
+msgstr "БРОНЯ КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_HP_REGEN"
+msgstr "ВОССТАНОВЛЕНИЕ ЗДОРОВЬЯ КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_MOVE_SPEED"
+msgstr "СКОРОСТЬ ПЕРЕДВИЖЕНИЯ КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_SPAWN_INTERVAL"
+msgstr "ИНТЕРВАЛ ПОЯВЛЕНИЯ ЯИЦ"
+
+msgid "ITEM_STAT_QUEEN_EGGS_PER_SPAWN"
+msgstr "ЯИЦ ЗА ПОЯВЛЕНИЕ"
+
+msgid "ITEM_STAT_QUEEN_STARTING_EGGS"
+msgstr "НАЧАЛЬНЫЕ ЯЙЦА КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_MAX_POPULATION"
+msgstr "МАКС. ЧИСЛЕННОСТЬ КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_PICKUP_RANGE"
+msgstr "РАДИУС ПОДБОРА КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_QUEEN_LUCK"
+msgstr "УДАЧА КОРОЛЕВЫ"
+
+msgid "ITEM_STAT_GRUBLET_MAX_HEALTH"
+msgstr "МАКС. ЗДОРОВЬЕ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_ARMOR"
+msgstr "БРОНЯ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_HP_REGEN"
+msgstr "ВОССТАНОВЛЕНИЕ ЗДОРОВЬЯ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_MOVE_SPEED"
+msgstr "СКОРОСТЬ ПЕРЕДВИЖЕНИЯ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_MELEE"
+msgstr "БЛИЖНИЙ БОЙ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_RANGED"
+msgstr "ДАЛЬНИЙ БОЙ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_GRUBLET_MAGIC"
+msgstr "МАГИЯ ЛИЧИНКИ"
+
+msgid "ITEM_STAT_UNKNOWN"
+msgstr "НЕИЗВЕСТНАЯ ХАРАКТЕРИСТИКА"
+
+# ============================================================
+# WEAPON ABILITIES
+# ============================================================
+
+msgid "ABILITY_GENERIC_NAME"
+msgstr "СПОСОБНОСТЬ"
+
+msgid "ABILITY_MARKSMAN_NAME"
+msgstr "МЕТКИЙ СТРЕЛОК"
+
+msgid "ABILITY_MARKSMAN_DESCRIPTION"
+msgstr "При попадании с некоторой вероятностью выпускает пробивную стрелу, которая пролетает через всю карту, поражая всех врагов на своём пути. Шанс, максимум, урон и интервал выстрела зависят от предметов лучника и тира лука."
+
+msgid "ABILITY_ASSASSIN_NAME"
+msgstr "АССАСИН"
+
+msgid "ABILITY_ASSASSIN_DESCRIPTION"
+msgstr "Уклоняется от атак врагов. После успешного уклонения мгновенно перемещается за ближайшего врага и наносит контрудар. Шанс уклонения, предел уклонения, урон рипосты и скорость контрудара зависят от предметов ножевого билда и тира ножа."
+
+msgid "ABILITY_IMPALER_NAME"
+msgstr "ПРОНЗАТЕЛЬ"
+
+msgid "ABILITY_IMPALER_DESCRIPTION"
+msgstr "Атаки пробивают врагов насквозь. При критическом попадании копьё пронзает цель и поражает второго ближайшего врага с тем же критическим уроном. Шанс критического удара, сила крита и количество пробитий зависят от предметов копейщика и тира копья."
+
+msgid "ABILITY_THUNDERLORD_NAME"
+msgstr "ПОВЕЛИТЕЛЬ ГРОМА"
+
+msgid "ABILITY_THUNDERLORD_DESCRIPTION"
+msgstr "При попадании с некоторой вероятностью обрушивает на цель молнию, поражающую всех врагов в небольшой области. Шанс, максимум, урон и интервал удара молнии зависят от предметов грозового билда и тира посоха."
+
+# Ability stats
+
+msgid "ABILITY_STAT_SNIPE_CHANCE"
+msgstr "Шанс выстрела"
+
+msgid "ABILITY_STAT_SNIPE_CAP"
+msgstr "Предел выстрела"
+
+msgid "ABILITY_STAT_SNIPE_DAMAGE"
+msgstr "Урон выстрела"
+
+msgid "ABILITY_STAT_SNIPE_COOLDOWN"
+msgstr "Перезарядка выстрела"
+
+msgid "ABILITY_STAT_DODGE_CHANCE"
+msgstr "Шанс уклонения"
+
+msgid "ABILITY_STAT_DODGE_CAP"
+msgstr "Предел уклонения"
+
+msgid "ABILITY_STAT_RIPOSTE_DAMAGE"
+msgstr "Урон рипосты"
+
+msgid "ABILITY_STAT_RIPOSTE_COOLDOWN"
+msgstr "Перезарядка рипосты"
+
+msgid "ABILITY_STAT_CRIT_CHANCE"
+msgstr "Шанс крита"
+
+msgid "ABILITY_STAT_CRIT_DAMAGE"
+msgstr "Урон крита"
+
+msgid "ABILITY_STAT_PIERCES"
+msgstr "Пробития"
+
+msgid "ABILITY_STAT_SMITE_CHANCE"
+msgstr "Шанс молнии"
+
+msgid "ABILITY_STAT_SMITE_CAP"
+msgstr "Предел молнии"
+
+msgid "ABILITY_STAT_SMITE_DAMAGE"
+msgstr "Урон молнии"
+
+msgid "ABILITY_STAT_SMITE_COOLDOWN"
+msgstr "Перезарядка молнии"
+
+msgid "SHOP_SECONDS_SHORT"
+msgstr "с"
+
+
+# ОБУЧЕНИЕ
+msgid "TUTORIAL_GREET_EYEBROW"
+msgstr "ОБУЧЕНИЕ"
+msgid "TUTORIAL_GREET_TITLE"
+msgstr "ПРИВЕТ!"
+msgid "TUTORIAL_GREET_BODY"
+msgstr "ПРИВЕТ, ВАШЕ ВЕЛИЧЕСТВО!\nЯ ТВОЯ ПЕРВАЯ ЛИЧИНКА.\nЗАКРОЙ ЭТО ОКНО, ЧТОБЫ НАЧАТЬ."
+msgid "TUTORIAL_MOVEMENT_EYEBROW"
+msgstr "ОБУЧЕНИЕ"
+msgid "TUTORIAL_MOVEMENT_TITLE"
+msgstr "ПЕРЕДВИЖЕНИЕ"
+msgid "TUTORIAL_JOKE_EYEBROW"
+msgstr "ИСТОРИЯ"
+msgid "TUTORIAL_JOKE_TITLE"
+msgstr "ЧТО?"
+msgid "TUTORIAL_JOKE_BODY"
+msgstr "ТЫ — МАТЬ, КОТОРАЯ\nСОЗДАЁТ ЦЕЛЫЙ ВЫВОДОК...\nИ ТОЛЬКО ЧТО НАУЧИЛАСЬ\nХОДИТЬ? АХАХА!"
+msgid "TUTORIAL_PEACH_EYEBROW"
+msgstr "ЛОР"
+msgid "TUTORIAL_PEACH_TITLE"
+msgstr "ЗАКОН ПЕРСИКОВ"
+msgid "TUTORIAL_PEACH_BODY"
+msgstr "НАХОДИ ДЕРЕВЬЯ, ЕШЬ ПЕРСИКИ —\nИ ПОБЕЖДАЙ. ПЕРСИКИ\nПРАВЯТ МИРОМ!\nНАШИ ВРАГИ — РОБОТЫ,\nНО У НАС ЕСТЬ БИТА —\nИ ВЫВОДОК СТАНОВИТСЯ СИЛЬНЕЕ."
+msgid "TUTORIAL_TREE_EYEBROW"
+msgstr "ЗАДАНИЕ"
+msgid "TUTORIAL_TREE_TITLE"
+msgstr "РАЗНЕСИ ЕГО"
+msgid "TUTORIAL_TREE_BODY"
+msgstr "ЗАЖМИ ЛЕВУЮ КНОПКУ МЫШИ,\nЧТОБЫ МАХАТЬ БИТОЙ.\nСЛОМАЙ ДЕРЕВО,\nЗАТЕМ СЪЕШЬ ПЕРСИК!"
+msgid "TUTORIAL_EGGS_EYEBROW"
+msgstr "ВЫВОДОК"
+msgid "TUTORIAL_EGGS_TITLE"
+msgstr "ВЫЛУПИ ИХ"
+msgid "TUTORIAL_EGGS_BODY"
+msgstr "НАЖМИ ЛЕВОЙ КНОПКОЙ МЫШИ\nПРЯМО ПО ЯЙЦУ, ЧТОБЫ\nВЫЛУПИТЬ ВЫВОДОК."
+msgid "TUTORIAL_COMMAND_EYEBROW"
+msgstr "ПРИКАЗЫ"
+msgid "TUTORIAL_COMMAND_TITLE"
+msgstr "КОМАНДА"
+msgid "TUTORIAL_COMMAND_BODY"
+msgstr "ЗАЖМИ ПРАВУЮ КНОПКУ МЫШИ\nИ ПОТЯНИ, ЧТОБЫ ЗАДАТЬ\nНАПРАВЛЕНИЕ ВЫВОДКУ."
+msgid "TUTORIAL_FINISH_EYEBROW"
+msgstr "ГОТОВО"
+msgid "TUTORIAL_FINISH_TITLE"
+msgstr "ОТЛИЧНО!"
+msgid "TUTORIAL_FINISH_BODY"
+msgstr "ТЫ ГОТОВА, МАТЬ.\nТЕПЕРЬ ИДИ И ЗАСЕЛИ\nВЕСЬ ЭТОТ МИР!"
+msgid "TUTORIAL_CLOSE_HINT"
+msgstr "НАЖМИТЕ НА X"
+msgid "TUTORIAL_FIND_EGGS"
+msgstr "НАЙДИ ЯЙЦА"
+msgid "TUTORIAL_HOLD_AND_DRAG"
+msgstr "ЗАЖМИ И ПОТЯНИ"
+msgid "TUTORIAL_EGGS_COUNT"
+msgstr "ЯИЦ: %d"
+msgid "TUTORIAL_GO_BROOD"
+msgstr "ВПЕРЁД, МОЙ ВЫВОДОК!"
+msgid "TUTORIAL_FIND_ONE_EGG"
+msgstr "НАЙДИ ХОТЯ БЫ ОДНО ЯЙЦО!"
+msgid "TUTORIAL_HATCHED_TITLE"
+msgstr "ВЫЛУПИЛИСЬ!"
+msgid "TUTORIAL_HATCHED_BODY"
+msgstr "ПОСМОТРИ НА НИХ!\nВЫВОДОК ЖИВ."
+
+# Дополнительные сообщения обучения
+msgid "TUTORIAL_TREE_DESTROYED_BODY"
+msgstr "ХОРОШИЙ УДАР!\nТЕПЕРЬ ПОДБЕРИ ПЕРСИК —\nПОДОЙДИ К НЕМУ."
+
+msgid "TUTORIAL_SMASH_MARKER"
+msgstr "РАЗНЕСИ"
+
+msgid "TUTORIAL_EGG_MARKER"
+msgstr "ЯЙЦО"
+
+msgid "TUTORIAL_GOOD_ORDER_TITLE"
+msgstr "ХОРОШИЙ ПРИКАЗ!"
+
+msgid "TUTORIAL_GOOD_ORDER_BODY"
+msgstr "ОНИ ТЕБЯ СЛУШАЮТСЯ.\nТАК МЫ И ОХОТИМСЯ."
+
+msgid "TUTORIAL_MOVEMENT_DONE_TITLE"
+msgstr "ОТЛИЧНО!"
+
+# --- Реестр мини-игр ---
+msgid "MINIGAME_TITLE_EGG_CATCH"
+msgstr "Королева ловит яйца"
+
+msgid "MINIGAME_TITLE_PLACEHOLDER"
+msgstr "Заглушка"
+
+# --- PlaceholderMinigame ---
+msgid "MINIGAME_PLACEHOLDER_HEADER"
+msgstr "🎁 БОНУС-РАУНД (волна %d)"
+
+msgid "MINIGAME_PLACEHOLDER_WIN"
+msgstr "ПОБЕДИТЬ (+%d монет)"
+
+msgid "MINIGAME_PLACEHOLDER_LOSE"
+msgstr "СДАТЬСЯ"
+
+# --- EggCatch: отсчёт и финал ---
+msgid "MINIGAME_EGGCATCH_GO"
+msgstr "GO!"
+
+msgid "MINIGAME_EGGCATCH_VICTORY"
+msgstr "VICTORY!"
+
+msgid "MINIGAME_EGGCATCH_EGGS_BROKEN"
+msgstr "ЯЙЦА РАЗБИТЫ"
+
+msgid "MINIGAME_EGGCATCH_TO_SHOP"
+msgstr "В МАГАЗИН"
+
+# --- EggCatch: HUD ---
+msgid "MINIGAME_EGGCATCH_GOAL"
+msgstr "ЦЕЛЬ:"
+
+msgid "MINIGAME_EGGCATCH_SCORE"
+msgstr "СЧЁТ:"
+
+msgid "MINIGAME_EGGCATCH_MISSES"
+msgstr "ПРОМАХИ:"
+
+msgid "MINIGAME_EGGCATCH_HINT_KEYS"
+msgstr "Q — ВЛЕВО-ВВЕРХ     A — ВЛЕВО-ВНИЗ     E — ВПРАВО-ВВЕРХ     D — ВПРАВО-ВНИЗ"
+
+# --- EggCatch: попапы (формат, порядок аргументов) ---
+msgid "MINIGAME_EGGCATCH_CATCH_POPUP"
+msgstr "+%d"
+
+msgid "MINIGAME_EGGCATCH_COMBO_POPUP"
+msgstr "+%d   x%d"
+
+# --- Призовое колесо ---
+msgid "MINIGAME_WHEEL_SPIN"
+msgstr "КРУТИ!"
+
+msgid "MINIGAME_WHEEL_CLAIM"
+msgstr "ЗАБРАТЬ"
+
+msgid "MINIGAME_WHEEL_RESULT"
+msgstr "+%d МОНЕТЫ"
+
+msgid "LANGUAGE_RELOAD_TITLE"
+msgstr "Смена языка"
+
+msgid "LANGUAGE_RELOAD_WARNING"
+msgstr "Для применения нового языка необходимо перезагрузить игру.\nПерезагрузить игру сейчас?"
+
+msgid "YES"
+msgstr "Да"
+
+msgid "NO"
+msgstr "Нет"
+
+msgid "SHOP_SELL"
+msgstr "ПРОДАТЬ"
+
+msgid "WISHLIST_BUTTON"
+msgstr "ДОБАВИТЬ В\nЖЕЛАЕМОЕ"
+
+msgid "RESOLUTION"
+msgstr "РАЗРЕШЕНИЕ"
+
+msgid "DISPLAY_FULLSCREEN"
+msgstr "ПОЛНЫЙ ЭКРАН"
+
+msgid "RESOLUTION_TOOLTIP"
+msgstr "Выберите разрешение экрана"
+
+# End screen translations — append to the ru localization file.
+
+msgid "END_SCREEN_TITLE"
+msgstr "КОНЕЦ ИГРЫ"
+
+msgid "DEBUG_STATS_TITLE"
+msgstr "ОТЛАДОЧНАЯ СТАТИСТИКА"
+
+msgid "END_SCREEN_SUBTITLE"
+msgstr "СТАТИСТИКА ЗАБЕГА"
+
+msgid "DEBUG_STATS_SUBTITLE"
+msgstr "ТЕКУЩИЙ ЗАБЕГ — F12: ЗАКРЫТЬ"
+
+msgid "STAT_COINS"
+msgstr "ЗАРАБОТАНО МОНЕТ"
+
+msgid "STAT_EGGS"
+msgstr "СОЗДАНО ЯИЦ"
+
+msgid "STAT_GRUBLETS"
+msgstr "ГРУБЛЕТОВ ВЫРАЩЕНО"
+
+msgid "STAT_SURVIVORS"
+msgstr "ГРУБЛЕТОВ ПЕРЕЖИЛО ВОЛНЫ"
+
+msgid "STAT_ROBOTS"
+msgstr "РОБОТОВ УБИТО"
+
+msgid "STAT_GAME_TIME"
+msgstr "ВРЕМЯ В ИГРЕ"
+
+msgid "END_SCREEN_CONTINUE"
+msgstr "НАЖМИТЕ ЛЮБУЮ КЛАВИШУ, ЧТОБЫ ПРОДОЛЖИТЬ"
+
+
+
+

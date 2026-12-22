@@ -1,0 +1,22 @@
+{
+  "LANGUAGE_RUSSIAN": "俄语",
+  "LANGUAGE_CHINESE": "简体中文",
+  "HUD_QUEEN": "蜂后",
+  "HUD_COINS": "金币",
+  "HUD_LEVEL_VALUE": "等级 %d",
+  "HUD_WAVE_VALUE": "第 %d 波",
+  "HUD_SHOP_TITLE": "商店",
+  "HUD_SHOP_HINT": "购买变异！",
+  "HUD_CONTINUE": "继续！",
+  "HUD_PAUSE": "暂停",
+  "HUD_RESET": "刷新",
+  "HUD_UPGRADE": "升级",
+  "HUD_SLOT_COUNTER": "变异槽位\n已解锁上限\n%d/%d",
+  "SHOP_TITLE": "商店",
+  "SHOP_HINT": "购买变异！",
+  "SHOP_CONTINUE": "继续！",
+  "SHOP_PAUSE": "暂停",
+  "SHOP_RESET": "刷新",
+  "SHOP_UPGRADE": "升级",
+  "SHOP_SLOT_COUNTER": "变异槽位\n已解锁上限\n%d/%d"
+}

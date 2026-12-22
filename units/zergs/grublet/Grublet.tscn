@@ -1,0 +1,43 @@
+[gd_scene load_steps=10 format=3 uid="uid://e33afgtkxq72"]
+
+[ext_resource type="Script" uid="uid://uh63syvycpdd" path="res://units/zergs/grublet/grublet.gd" id="1_dsw8c"]
+[ext_resource type="Texture2D" uid="uid://cydjistypgxit" path="res://art/game/shadow.png" id="1_nsqrp"]
+[ext_resource type="Texture2D" uid="uid://damrnl1ssv1yd" path="res://art/units/zergs/grublet.png" id="1_sbcf0"]
+[ext_resource type="Script" uid="uid://dxdc8qjeywn7a" path="res://units/zergs/grublet/shadow.gd" id="3_hhcja"]
+[ext_resource type="Script" uid="uid://24rm856kheqg" path="res://units/zergs/grublet/SwarmRuntimeStats.gd" id="3_q11hg"]
+[ext_resource type="Resource" uid="uid://4prl7ujak8ad" path="res://data/swarms/Grublet.tres" id="4_318lc"]
+[ext_resource type="Script" uid="uid://cllpjcp1ia5qu" path="res://units/zergs/grublet/Pulse.gd" id="5_318lc"]
+[ext_resource type="Script" uid="uid://ifm46iubr7ld" path="res://units/components/y_sort_component.gd" id="5_q11hg"]
+[ext_resource type="Script" uid="uid://vygq5ve4hkgj" path="res://units/zergs/grublet/GrubletDeathEffect.gd" id="8_sxixv"]
+
+[node name="Grublet" type="CharacterBody2D"]
+scale = Vector2(0.38, 0.38)
+script = ExtResource("1_dsw8c")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(5.0000005, 63.000004)
+scale = Vector2(0.45700002, 0.37099996)
+texture = ExtResource("1_nsqrp")
+script = ExtResource("3_hhcja")
+
+[node name="SwarmRuntimeStats" type="Node" parent="."]
+script = ExtResource("3_q11hg")
+stats_data = ExtResource("4_318lc")
+
+[node name="Visual" type="Sprite2D" parent="."]
+position = Vector2(-1.5377998e-05, 0.24999762)
+scale = Vector2(0.436, 0.43699998)
+texture = ExtResource("1_sbcf0")
+script = ExtResource("5_318lc")
+pulse_strength = 0.015
+pulse_frequency = 0.4
+
+[node name="YSort" type="Node" parent="." node_paths=PackedStringArray("sort_origin")]
+script = ExtResource("5_q11hg")
+sort_origin = NodePath("../Marker2D")
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(0, 69.78)
+
+[node name="GrubletDeathEffect" type="Node" parent="."]
+script = ExtResource("8_sxixv")

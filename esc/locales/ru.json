@@ -1,0 +1,22 @@
+{
+  "LANGUAGE_RUSSIAN": "Русский",
+  "LANGUAGE_CHINESE": "简体中文",
+  "HUD_QUEEN": "КОРОЛЕВА",
+  "HUD_COINS": "МОНЕТЫ",
+  "HUD_LEVEL_VALUE": "УРОВЕНЬ %d",
+  "HUD_WAVE_VALUE": "ВОЛНА %d",
+  "HUD_SHOP_TITLE": "МАГАЗИН",
+  "HUD_SHOP_HINT": "КУПИТЕ МУТАЦИЮ!",
+  "HUD_CONTINUE": "ДАЛЕЕ!",
+  "HUD_PAUSE": "ПАУЗА",
+  "HUD_RESET": "СБРОС",
+  "HUD_UPGRADE": "УЛУЧШИТЬ",
+  "HUD_SLOT_COUNTER": "МАКСИМУМ\nЯЧЕЕК МУТАЦИЙ\n%d/%d",
+  "SHOP_TITLE": "МАГАЗИН",
+  "SHOP_HINT": "КУПИТЕ МУТАЦИЮ!",
+  "SHOP_CONTINUE": "ДАЛЕЕ!",
+  "SHOP_PAUSE": "ПАУЗА",
+  "SHOP_RESET": "СБРОС",
+  "SHOP_UPGRADE": "УЛУЧШИТЬ",
+  "SHOP_SLOT_COUNTER": "МАКСИМУМ\nЯЧЕЕК МУТАЦИЙ\n%d/%d"
+}

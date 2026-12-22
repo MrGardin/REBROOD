@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ElementData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://shop/ElementData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://mutations/icon1.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+category = 1
+element_id = &"spit"
+display_name = "Плевок"
+icon = ExtResource("2")

@@ -1,0 +1,47 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://cxb18m24qbwop"]
+
+[sub_resource type="Shader" id="Gel"]
+code = "shader_type canvas_item;
+uniform vec4 dye : source_color = vec4(0.46,0.84,0.29,1.0);
+uniform float coverage : hint_range(0.05,0.7) = 0.27;
+uniform float flow_speed : hint_range(0.0,2.0) = 0.7;
+varying vec4 tint;
+void vertex(){ tint = COLOR; }
+// A single meniscus with pendant lobes of different widths and lengths.
+float lobe(float x, float c, float r){ float q=(x-c)/r; return exp(-q*q); }
+float bead(vec2 uv,vec2 center,vec2 radii){
+ float d=length((uv-center)/radii)-1.0;
+ float w=max(fwidth(d)*0.55,0.005);
+ return 1.0-smoothstep(-w,w,d);
+}
+void fragment(){
+ vec4 base=texture(TEXTURE,UV);
+ vec2 p=UV;
+ float t=TIME*flow_speed;
+ float x=p.x+0.006*sin(t+4.0*p.y);
+ float edge=coverage+0.045*cos(8.0*x)+0.035*sin(14.0*x+0.3*sin(t));
+ edge+=0.29*lobe(x,0.22,0.060)+0.12*lobe(x,0.53,0.054)+0.33*lobe(x,0.76,0.087);
+ float d=p.y-edge;
+ float w=max(fwidth(d)*0.57,0.001);
+ float coat=1.0-smoothstep(-w,w,d);
+ float fill=1.0-smoothstep(-0.012-w,-0.012+w,d);
+ float vein=sin(35.0*p.y+2.6*sin(7.5*p.x)+0.28*sin(t));
+ vec3 gel=dye.rgb*(0.84+0.12*smoothstep(0.2,0.75,vein));
+ gel=mix(gel,dye.rgb*vec3(0.53,0.65,0.50),0.83*smoothstep(-0.077,-0.023,d));
+ float lip=(1.0-smoothstep(0.003,0.015,abs(d+0.044)))*smoothstep(-0.3,0.7,sin(18.0*x));
+ gel=mix(gel,vec3(0.92,1.0,0.78),lip*0.78);
+ vec2 gloss=p; gloss.y+=0.24*(p.x-0.46)+0.065*sin(6.0*p.x);
+ float glint=bead(gloss,vec2(0.44,coverage-0.045),vec2(0.095,0.016))+bead(gloss,vec2(0.562,coverage-0.052),vec2(0.022,0.010));
+ gel=mix(gel,vec3(1.0,0.99,0.9),min(glint,1.0)*0.93);
+ // Keep dark facial features and ink lines visible through the coat.
+ float detail=smoothstep(0.035,0.38,max(base.r,max(base.g,base.b)));
+ vec3 paint=mix(vec3(0.065,0.085,0.044),gel,fill);
+ vec3 body=mix(base.rgb,paint,coat*detail*dye.a*0.91);
+ COLOR=vec4(body,base.a)*tint;
+}"
+
+[resource]
+shader = SubResource("Gel")
+shader_parameter/dye = Color(0.46, 0.84, 0.29, 1)
+shader_parameter/coverage = 0.33900001447256
+shader_parameter/flow_speed = 0.9530000452675

@@ -1,0 +1,19 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec4 fire_tint : source_color = vec4(1.0,0.34,0.035,0.96);
+varying vec4 tint;
+void vertex(){tint=COLOR;}
+void fragment(){
+ vec4 tex=texture(TEXTURE,UV);
+ vec2 p=UV*vec2(6.,4.5);
+ float t=TIME*1.8;
+ float wave=sin(p.x*3.3+t)+0.48*sin(7.1*p.x-t*1.5);
+ float heat=smoothstep(0.28,0.98,UV.y+0.11*wave+0.055*sin(5.*p.y+t*3.));
+ vec2 q=vec2(p.x+0.13*sin(p.y*2.5+t),p.y+t+0.25*wave);
+ float d=length((fract(q)-0.5)*vec2(1.3,1.));
+ float spark=1.-smoothstep(0.08,0.27,d);
+ vec3 flame=mix(vec3(0.68,0.08,0.06),fire_tint.rgb,smoothstep(0.23,0.33,heat));
+ flame=mix(flame,vec3(1.,0.84,0.31),smoothstep(0.64,0.76,heat+spark*0.32));
+ flame=mix(flame,vec3(1.,0.97,0.78),spark*heat);
+ COLOR=vec4(mix(tex.rgb,flame,fire_tint.a*(0.14+0.6*heat+0.22*spark)),tex.a)*tint;
+}

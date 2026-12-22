@@ -1,0 +1,243 @@
+[gd_scene load_steps=43 format=3 uid="uid://sr41yc5jma5n"]
+
+[ext_resource type="Script" uid="uid://cjk3mioustii4" path="res://game/scripts/Game.gd" id="1_1flob"]
+[ext_resource type="PackedScene" uid="uid://bsb4tbgpejaph" path="res://game/scenes/Field.tscn" id="2_ygs8h"]
+[ext_resource type="Script" uid="uid://bvs1sii7slgsr" path="res://game/scripts/WaveManager.gd" id="8_alnyg"]
+[ext_resource type="Script" uid="uid://dkgxum8jg0vh7" path="res://game/scripts/EnemyWaveSpawner.gd" id="9_0h5e4"]
+[ext_resource type="Script" uid="uid://b60p8gkqgcf4y" path="res://game/scripts/entities/ground_fog.gd" id="9_3lttx"]
+[ext_resource type="Script" uid="uid://c578sb501bfcg" path="res://game/scripts/WaveSpawnConfig.gd" id="10_dctpp"]
+[ext_resource type="Script" uid="uid://ba6xloisetf7m" path="res://game/scripts/EnemySpawnEntry.gd" id="11_k1kuf"]
+[ext_resource type="Script" uid="uid://cj1hinq5rqpxs" path="res://game/scripts/ui/game_hud.gd" id="12_1flob"]
+[ext_resource type="PackedScene" uid="uid://dnue5ncutvf5j" path="res://units/robots/tierA/TierA.tscn" id="12_lw7tb"]
+[ext_resource type="PackedScene" uid="uid://bdnxyjoehevaq" path="res://units/zergs/queen/Queen.tscn" id="13_k1kuf"]
+[ext_resource type="Script" uid="uid://be04j1ycp3rt6" path="res://game/scenes/camera_2d.gd" id="14_lw7tb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lw7tb"]
+size = Vector2(49.274384, 5.695258)
+
+[sub_resource type="Resource" id="Resource_bi2e5"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 5
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="Resource_ko4t5"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("Resource_bi2e5")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="Resource_dctpp"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 5
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="Resource_ygs8h"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("Resource_dctpp")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob6"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 6
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave6"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob6")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob7"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 7
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave7"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob7")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob8"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 8
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave8"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob8")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob9"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 9
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave9"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob9")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob10"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 10
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave10"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob10")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob11"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 11
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave11"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob11")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob12"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 12
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave12"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob12")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob13"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 13
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave13"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob13")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob14"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 14
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave14"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob14")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob15"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 15
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave15"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob15")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob16"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 16
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave16"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob16")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob17"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 17
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave17"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob17")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[sub_resource type="Resource" id="mob18"]
+script = ExtResource("11_k1kuf")
+enemy_scene = ExtResource("12_lw7tb")
+count = 18
+metadata/_custom_type_script = "uid://ba6xloisetf7m"
+
+[sub_resource type="Resource" id="wave18"]
+script = ExtResource("10_dctpp")
+enemy_entries = Array[ExtResource("11_k1kuf")]([SubResource("mob18")])
+metadata/_custom_type_script = "uid://c578sb501bfcg"
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_1flob")
+
+[node name="Field" parent="." instance=ExtResource("2_ygs8h")]
+z_index = -4000
+scale = Vector2(0.486, 0.486)
+region_rect = Rect2(0, 0, 8000.4, 8000.4)
+
+[node name="GroundFog" type="Node2D" parent="."]
+script = ExtResource("9_3lttx")
+fog_color = Color(0.8509804, 0.87058824, 0.9019608, 1)
+density = 0.289
+drift_speed = 0.01
+noise_scale = 5.465
+edge_low = 0.474
+edge_high = 0.665
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("12_1flob")
+
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 255
+
+[node name="WallTop" type="CollisionShape2D" parent="Borders"]
+position = Vector2(-6, -1254)
+scale = Vector2(103.36, 10.65)
+shape = SubResource("RectangleShape2D_lw7tb")
+
+[node name="WallBottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(42, 1259)
+scale = Vector2(103.73, 10.65)
+shape = SubResource("RectangleShape2D_lw7tb")
+
+[node name="WallLeft" type="CollisionShape2D" parent="Borders"]
+position = Vector2(-1245.9999, 105)
+rotation = 1.5707964
+scale = Vector2(101.265, 10.65)
+shape = SubResource("RectangleShape2D_lw7tb")
+
+[node name="WallRight" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1265, 208)
+rotation = 1.5707964
+scale = Vector2(105.08, 10.65)
+shape = SubResource("RectangleShape2D_lw7tb")
+
+[node name="Queen" parent="." instance=ExtResource("13_k1kuf")]
+script = null
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(1.495, 1.495)
+script = ExtResource("14_lw7tb")
+shop_camera_duration = 0.8
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("8_alnyg")
+
+[node name="EnemyWaveSpawner" type="Node2D" parent="."]
+script = ExtResource("9_0h5e4")
+wave_configs = Array[ExtResource("10_dctpp")]([SubResource("Resource_ko4t5"), SubResource("Resource_ygs8h"), SubResource("Resource_ygs8h"), SubResource("wave6"), SubResource("wave7"), SubResource("wave8"), SubResource("wave9"), SubResource("wave10"), SubResource("wave11"), SubResource("wave12"), SubResource("wave13"), SubResource("wave14"), SubResource("wave15"), SubResource("wave16"), SubResource("wave17"), SubResource("wave18")])
+spawn_radius_min = 450.0
+spawn_radius_max = 600.0

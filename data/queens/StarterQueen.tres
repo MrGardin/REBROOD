@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QueenStatsData" load_steps=2 format=3 uid="uid://b0ohkaufnwrg1"]
+
+[ext_resource type="Script" uid="uid://b2j5cstmkrpd2" path="res://data/queens/QueenStatsData.gd" id="1_05708"]
+
+[resource]
+script = ExtResource("1_05708")
+max_health = 20.0
+health_regen = 0.25
+armor = 1.0
+move_speed = 220.0
+spawn_after_time = 3.0
+luck = 3.0
+starting_rot = 50

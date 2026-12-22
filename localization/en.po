@@ -1,0 +1,1590 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "SETTINGS_TITLE"
+msgstr "SETTINGS"
+
+msgid "AUDIO"
+msgstr "AUDIO"
+
+msgid "LANGUAGE"
+msgstr "LANGUAGE"
+
+msgid "MUSIC_VOLUME"
+msgstr "MUSIC VOLUME"
+
+msgid "SOUND_VOLUME"
+msgstr "SOUND VOLUME"
+
+msgid "MUTE_MUSIC"
+msgstr "MUTE MUSIC"
+
+msgid "BACK"
+msgstr "BACK"
+
+msgid "MUSIC_VOLUME_TOOLTIP"
+msgstr "Music volume"
+
+msgid "SOUND_VOLUME_TOOLTIP"
+msgstr "Sound settings will be added later"
+
+msgid "MUTE_MUSIC_TOOLTIP"
+msgstr "Mute music"
+
+msgid "UNMUTE_MUSIC_TOOLTIP"
+msgstr "Enable music"
+
+msgid "RETURN_TO_MAIN_MENU"
+msgstr "Return to main menu"
+
+msgid "STAT_DAMAGE"
+msgstr "Damage"
+
+msgid "STAT_ATTACK_SPEED"
+msgstr "Attack Speed"
+
+msgid "STAT_RANGE"
+msgstr "Range"
+
+msgid "RARITY_COMMON"
+msgstr "Common"
+
+msgid "RARITY_RARE"
+msgstr "Rare"
+
+msgid "RARITY_EPIC"
+msgstr "Epic"
+
+msgid "RARITY_LEGENDARY"
+msgstr "Legendary"
+
+msgid "BUTTON_START"
+msgstr "START"
+
+msgid "BUTTON_SETTINGS"
+msgstr "SETTINGS"
+
+msgid "BUTTON_EXIT"
+msgstr "EXIT"
+
+msgid "QUEEN"
+msgstr "QUEEN"
+
+msgid "GRUBLET"
+msgstr "GRUBLET"
+
+msgid "PREVIEW"
+msgstr "PREVIEW"
+
+msgid "SELECT_DIFFICULTY"
+msgstr "SELECT DIFFICULTY"
+
+msgid "LOCKED"
+msgstr "LOCKED"
+
+msgid "LOCK"
+msgstr "LOCK"
+
+msgid "START_RUN"
+msgstr "START RUN"
+
+msgid "UNKNOWN"
+msgstr "UNKNOWN"
+
+msgid "HUD_HP_VALUE"
+msgstr "%d / %d"
+
+msgid "HUD_LEVEL_VALUE"
+msgstr "LV %d"
+
+msgid "HUD_POPULATION_LIMIT"
+msgstr "%d / %d"
+
+msgid "HUD_POPULATION_UNLIMITED"
+msgstr "%d / ∞"
+
+msgid "HUD_QUEEN"
+msgstr "QUEEN"
+
+msgid "HUD_COINS"
+msgstr "COINS"
+
+msgid "HUD_UNITS"
+msgstr "UNITS"
+
+msgid "HUD_WAVE_VALUE"
+msgstr "WAVE %d"
+
+msgid "LEVELUP_CHOOSE_BUFF"
+msgstr "CHOOSE A BUFF"
+
+msgid "LEVELUP_REWARDS_REMAINING"
+msgstr "%d rewards remaining"
+
+msgid "LEVELUP_SKIP"
+msgstr "SKIP"
+
+msgid "LEVELUP_CONTINUE"
+msgstr "CONTINUE"
+
+msgid "STAT_SECTION_QUEEN"
+msgstr "QUEEN"
+
+msgid "STAT_SECTION_GRUBLET"
+msgstr "GRUBLET"
+
+msgid "STAT_MAX_HP"
+msgstr "Max HP"
+
+msgid "STAT_ARMOR"
+msgstr "Armor"
+
+msgid "STAT_HP_REGEN"
+msgstr "HP regen"
+
+msgid "STAT_MOVE_SPEED"
+msgstr "Move speed"
+
+msgid "STAT_SPAWN_INTERVAL"
+msgstr "Spawn interval"
+
+msgid "STAT_EGGS_PER_SPAWN"
+msgstr "Eggs per spawn"
+
+msgid "STAT_STARTING_EGGS"
+msgstr "Starting eggs"
+
+msgid "STAT_MAX_POPULATION"
+msgstr "Max population"
+
+msgid "STAT_PICKUP_RANGE"
+msgstr "Pickup range"
+
+msgid "STAT_LUCK"
+msgstr "Luck"
+
+msgid "STAT_MELEE_BONUS"
+msgstr "Melee bonus"
+
+msgid "STAT_RANGED_BONUS"
+msgstr "Ranged bonus"
+
+msgid "STAT_MAGIC_BONUS"
+msgstr "Magic bonus"
+
+msgid "STAT_SURVIVAL_BIO"
+msgstr "Survival bonus"
+
+msgid "BUFF_GENERIC"
+msgstr "BUFF"
+
+msgid "BUFF_NAME_QUEEN_MAX_HEALTH"
+msgstr "QUEEN MAX HP"
+
+msgid "BUFF_NAME_QUEEN_ARMOR"
+msgstr "QUEEN ARMOR"
+
+msgid "BUFF_NAME_QUEEN_HEALTH_REGEN"
+msgstr "QUEEN HP REGEN"
+
+msgid "BUFF_NAME_QUEEN_MOVE_SPEED"
+msgstr "QUEEN MOVE SPEED"
+
+msgid "BUFF_NAME_QUEEN_SPAWN_INTERVAL"
+msgstr "QUEEN SPAWN INTERVAL"
+
+msgid "BUFF_NAME_QUEEN_EGGS_PER_SPAWN"
+msgstr "QUEEN EGGS / SPAWN"
+
+msgid "BUFF_NAME_QUEEN_STARTING_EGGS"
+msgstr "QUEEN STARTING EGGS"
+
+msgid "BUFF_NAME_QUEEN_MAX_POPULATION"
+msgstr "QUEEN MAX POPULATION"
+
+msgid "BUFF_NAME_QUEEN_PICKUP_RANGE"
+msgstr "QUEEN PICKUP RANGE"
+
+msgid "BUFF_NAME_QUEEN_LUCK"
+msgstr "QUEEN LUCK"
+
+msgid "BUFF_DESC_QUEEN_MAX_HEALTH"
+msgstr "[color=#7CFC54]+{value}[/color] max HP for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_ARMOR"
+msgstr "[color=#7CFC54]+{value}[/color] armor for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_HEALTH_REGEN"
+msgstr "[color=#7CFC54]+{value}[/color] HP regeneration points for the [color=#FFD24A]Queen[/color] ({regen_hp} HP/s)."
+
+msgid "BUFF_DESC_QUEEN_MOVE_SPEED"
+msgstr "[color=#7CFC54]+{value}[/color] move speed for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_SPAWN_INTERVAL"
+msgstr "[color=#7CFC54]{value_signed}s[/color] spawn interval for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_EGGS_PER_SPAWN"
+msgstr "[color=#7CFC54]+{value}[/color] eggs per spawn for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_STARTING_EGGS"
+msgstr "[color=#7CFC54]+{value}[/color] starting eggs for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_MAX_POPULATION"
+msgstr "[color=#7CFC54]+{value}[/color] maximum population for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_PICKUP_RANGE"
+msgstr "[color=#7CFC54]+{value}[/color] pickup range for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_QUEEN_LUCK"
+msgstr "[color=#7CFC54]+{value}[/color] luck for the [color=#FFD24A]Queen[/color]."
+
+msgid "BUFF_DESC_GENERIC"
+msgstr "[color=#7CFC54]+{value}[/color]."
+
+msgid "STAT_SECTION_WAVES"
+msgstr "WAVES"
+
+msgid "DATA_WEAPON_BOW_NAME"
+msgstr "Bow"
+
+msgid "DATA_WEAPON_KNIFE_NAME"
+msgstr "Knife"
+
+msgid "DATA_WEAPON_SPEAR_NAME"
+msgstr "Spear"
+
+msgid "DATA_WEAPON_STORM_NAME"
+msgstr "Storm Staff"
+
+msgid "DATA_ITEM_GENERATED_ITEM_001_NAME"
+msgstr "The Primal Fang"
+
+msgid "DATA_ITEM_GENERATED_ITEM_002_NAME"
+msgstr "Violet Egg, Keeping Watch"
+
+msgid "DATA_ITEM_GENERATED_ITEM_003_NAME"
+msgstr "Bitter Relic, Waiting in the Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_004_NAME"
+msgstr "Tidal Bog Watcher"
+
+msgid "DATA_ITEM_GENERATED_ITEM_005_NAME"
+msgstr "The Dewy Ember"
+
+msgid "DATA_ITEM_GENERATED_ITEM_006_NAME"
+msgstr "Dewy's Tide"
+
+msgid "DATA_ITEM_GENERATED_ITEM_007_NAME"
+msgstr "Green Burden from the Soft Marsh"
+
+msgid "DATA_ITEM_GENERATED_ITEM_008_NAME"
+msgstr "Starfallen Return to the Root"
+
+msgid "DATA_ITEM_GENERATED_ITEM_009_NAME"
+msgstr "Zealous Moon of the Quiet Drip"
+
+msgid "DATA_ITEM_GENERATED_ITEM_010_NAME"
+msgstr "Twisted Token, Nesting at Dusk"
+
+msgid "DATA_ITEM_GENERATED_ITEM_011_NAME"
+msgstr "Wandering Rain Crown"
+
+msgid "DATA_ITEM_GENERATED_ITEM_012_NAME"
+msgstr "Dusky's Comet"
+
+msgid "DATA_ITEM_GENERATED_ITEM_013_NAME"
+msgstr "Blooming Mold Echo"
+
+msgid "DATA_ITEM_GENERATED_ITEM_014_NAME"
+msgstr "Goo Glimmer"
+
+msgid "DATA_ITEM_GENERATED_ITEM_015_NAME"
+msgstr "Withered Watcher in the Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_016_NAME"
+msgstr "Thorn of the Moon"
+
+msgid "DATA_ITEM_GENERATED_ITEM_017_NAME"
+msgstr "Nest of the Pond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_018_NAME"
+msgstr "Cinder Tooth of the Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_019_NAME"
+msgstr "The Mottled Lantern"
+
+msgid "DATA_ITEM_GENERATED_ITEM_020_NAME"
+msgstr "Ashen Shard, Awakening"
+
+msgid "DATA_ITEM_GENERATED_ITEM_021_NAME"
+msgstr "Mist Recipe"
+
+msgid "DATA_ITEM_GENERATED_ITEM_022_NAME"
+msgstr "The Hungry Queen's Blessing of the Secret Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_023_NAME"
+msgstr "Garden Egg"
+
+msgid "DATA_ITEM_GENERATED_ITEM_024_NAME"
+msgstr "Luminous Charm, Carried by the Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_025_NAME"
+msgstr "The Pearlescent Promise"
+
+msgid "DATA_ITEM_GENERATED_ITEM_026_NAME"
+msgstr "Silver Fang from the Old Grotto"
+
+msgid "DATA_ITEM_GENERATED_ITEM_027_NAME"
+msgstr "Silver Grub from the Warm Stone"
+
+msgid "DATA_ITEM_GENERATED_ITEM_028_NAME"
+msgstr "Ledger of Promise"
+
+msgid "DATA_ITEM_GENERATED_ITEM_029_NAME"
+msgstr "A Quiet Exchange of the Golden Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_030_NAME"
+msgstr "Tidal Oath, Feeding the Brood"
+
+msgid "DATA_ITEM_GENERATED_ITEM_031_NAME"
+msgstr "The Stormborn Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_032_NAME"
+msgstr "Dusky Burrow of the Growing Brood"
+
+msgid "DATA_ITEM_GENERATED_ITEM_033_NAME"
+msgstr "Cinder Slime, Carried by the Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_034_NAME"
+msgstr "Rotten's Ledger"
+
+msgid "DATA_ITEM_GENERATED_ITEM_035_NAME"
+msgstr "Deep's Offering"
+
+msgid "DATA_ITEM_GENERATED_ITEM_036_NAME"
+msgstr "The Violet Shard"
+
+msgid "DATA_ITEM_GENERATED_ITEM_037_NAME"
+msgstr "Footprint's Gift"
+
+msgid "DATA_ITEM_GENERATED_ITEM_038_NAME"
+msgstr "Bitter Leaf, Growing Quietly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_039_NAME"
+msgstr "Cradle of Goo"
+
+msgid "DATA_ITEM_GENERATED_ITEM_040_NAME"
+msgstr "A Soft-Stone Crown from the Crimson Colony"
+
+msgid "DATA_ITEM_GENERATED_ITEM_041_NAME"
+msgstr "Wandering Nest at Dusk"
+
+msgid "DATA_ITEM_GENERATED_ITEM_042_NAME"
+msgstr "The Hidden Hatchery of the Patient Queen"
+
+msgid "DATA_ITEM_GENERATED_ITEM_043_NAME"
+msgstr "Primal Lantern Trail"
+
+msgid "DATA_ITEM_GENERATED_ITEM_044_NAME"
+msgstr "Frozen Bond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_045_NAME"
+msgstr "The Old Colony's Memory of the Small Swarm"
+
+msgid "DATA_ITEM_GENERATED_ITEM_046_NAME"
+msgstr "Crimson Swarm, Dancing in Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_047_NAME"
+msgstr "Starfallen Upstream Current"
+
+msgid "DATA_ITEM_GENERATED_ITEM_048_NAME"
+msgstr "Luminous's Petal"
+
+msgid "DATA_ITEM_GENERATED_ITEM_049_NAME"
+msgstr "Gift's Shard"
+
+msgid "DATA_ITEM_GENERATED_ITEM_050_NAME"
+msgstr "Royal Shell of the Root"
+
+msgid "DATA_ITEM_GENERATED_ITEM_051_NAME"
+msgstr "The Bitter Footprint"
+
+msgid "DATA_ITEM_GENERATED_ITEM_052_NAME"
+msgstr "Footprint Gel"
+
+msgid "DATA_ITEM_GENERATED_ITEM_053_NAME"
+msgstr "Blessed Ooze of the Patient Queen"
+
+msgid "DATA_ITEM_GENERATED_ITEM_054_NAME"
+msgstr "Plump Egg, Waking the Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_055_NAME"
+msgstr "Verdant Dew Shard"
+
+msgid "DATA_ITEM_GENERATED_ITEM_056_NAME"
+msgstr "Blooming Offering of the Gentle Rot"
+
+msgid "DATA_ITEM_GENERATED_ITEM_057_NAME"
+msgstr "Tangle Mark"
+
+msgid "DATA_ITEM_GENERATED_ITEM_058_NAME"
+msgstr "Deep Broodfeeder"
+
+msgid "DATA_ITEM_GENERATED_ITEM_059_NAME"
+msgstr "Yellow Melting Stone"
+
+msgid "DATA_ITEM_GENERATED_ITEM_060_NAME"
+msgstr "Flickering Grotto of Offering"
+
+msgid "DATA_ITEM_GENERATED_ITEM_061_NAME"
+msgstr "Twisted Oath of the Crooked Vine"
+
+msgid "DATA_ITEM_GENERATED_ITEM_062_NAME"
+msgstr "Bloodbound Mark, Drifting Below"
+
+msgid "DATA_ITEM_GENERATED_ITEM_063_NAME"
+msgstr "Sunken's Cocoon"
+
+msgid "DATA_ITEM_GENERATED_ITEM_064_NAME"
+msgstr "The First Grublet's Lesson of the Luminous Bog"
+
+msgid "DATA_ITEM_GENERATED_ITEM_065_NAME"
+msgstr "Silver's Measure"
+
+msgid "DATA_ITEM_GENERATED_ITEM_066_NAME"
+msgstr "The Red Tooth"
+
+msgid "DATA_ITEM_GENERATED_ITEM_067_NAME"
+msgstr "Blooming Watcher"
+
+msgid "DATA_ITEM_GENERATED_ITEM_068_NAME"
+msgstr "Emerald's Bubble"
+
+msgid "DATA_ITEM_GENERATED_ITEM_069_NAME"
+msgstr "The Garden's Secret from the Luminous Bog"
+
+msgid "DATA_ITEM_GENERATED_ITEM_070_NAME"
+msgstr "The Nest That Remembers the Old Grotto"
+
+msgid "DATA_ITEM_GENERATED_ITEM_071_NAME"
+msgstr "The Gentle Curse of the Heavy Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_072_NAME"
+msgstr "Dusky's Claw"
+
+msgid "DATA_ITEM_GENERATED_ITEM_073_NAME"
+msgstr "Larval Token"
+
+msgid "DATA_ITEM_GENERATED_ITEM_074_NAME"
+msgstr "The Kindled Offering"
+
+msgid "DATA_ITEM_GENERATED_ITEM_075_NAME"
+msgstr "Silent Breakthrough"
+
+msgid "DATA_ITEM_GENERATED_ITEM_076_NAME"
+msgstr "Burden Leaf"
+
+msgid "DATA_ITEM_GENERATED_ITEM_077_NAME"
+msgstr "Venomous Swarm Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_078_NAME"
+msgstr "Crooked Spore of the Shallow Grave"
+
+msgid "DATA_ITEM_GENERATED_ITEM_079_NAME"
+msgstr "The Warm Tangle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_080_NAME"
+msgstr "A Slimebound Promise of the Thorned Path"
+
+msgid "DATA_ITEM_GENERATED_ITEM_081_NAME"
+msgstr "Pebble's Promise"
+
+msgid "DATA_ITEM_GENERATED_ITEM_082_NAME"
+msgstr "Dewy Slumber in the Green"
+
+msgid "DATA_ITEM_GENERATED_ITEM_083_NAME"
+msgstr "Thorned Vine of the Cold Ooze"
+
+msgid "DATA_ITEM_GENERATED_ITEM_084_NAME"
+msgstr "Tithe Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_085_NAME"
+msgstr "Ancient Goo from the Red Bog"
+
+msgid "DATA_ITEM_GENERATED_ITEM_086_NAME"
+msgstr "Yellow Egg of the Lost Brood"
+
+msgid "DATA_ITEM_GENERATED_ITEM_087_NAME"
+msgstr "Warm Cask of the Hungry Marsh"
+
+msgid "DATA_ITEM_GENERATED_ITEM_088_NAME"
+msgstr "Iron's Seed"
+
+msgid "DATA_ITEM_GENERATED_ITEM_089_NAME"
+msgstr "The Iron Drop"
+
+msgid "DATA_ITEM_GENERATED_ITEM_090_NAME"
+msgstr "Slime Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_091_NAME"
+msgstr "The Grotto's Answer from the Soft Marsh"
+
+msgid "DATA_ITEM_GENERATED_ITEM_092_NAME"
+msgstr "Offering of the Hive"
+
+msgid "DATA_ITEM_GENERATED_ITEM_093_NAME"
+msgstr "Gilded Dew, Carried by the Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_094_NAME"
+msgstr "Ancient Vine Lantern"
+
+msgid "DATA_ITEM_GENERATED_ITEM_095_NAME"
+msgstr "Blessed Bell, Moving as One"
+
+msgid "DATA_ITEM_GENERATED_ITEM_096_NAME"
+msgstr "The Queen's Favor of the Sleeping Slime"
+
+msgid "DATA_ITEM_GENERATED_ITEM_097_NAME"
+msgstr "The Jade Echo"
+
+msgid "DATA_ITEM_GENERATED_ITEM_098_NAME"
+msgstr "Wandering Ooze, Moving as One"
+
+msgid "DATA_ITEM_GENERATED_ITEM_099_NAME"
+msgstr "Moss of the Drip"
+
+msgid "DATA_ITEM_GENERATED_ITEM_100_NAME"
+msgstr "Gentle Awakening"
+
+msgid "DATA_ITEM_GENERATED_ITEM_101_NAME"
+msgstr "Mottled Lantern of the Pale Tangle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_102_NAME"
+msgstr "Sacred Rain of Orbit"
+
+msgid "DATA_ITEM_GENERATED_ITEM_103_NAME"
+msgstr "Verdant Relic, Crawling Home"
+
+msgid "DATA_ITEM_GENERATED_ITEM_104_NAME"
+msgstr "Whispering Nest, Growing Quietly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_105_NAME"
+msgstr "The Zealous Burrow"
+
+msgid "DATA_ITEM_GENERATED_ITEM_106_NAME"
+msgstr "Deep's Mire"
+
+msgid "DATA_ITEM_GENERATED_ITEM_107_NAME"
+msgstr "Savage Pebble of the Bright Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_108_NAME"
+msgstr "The Ashen Star"
+
+msgid "DATA_ITEM_GENERATED_ITEM_109_NAME"
+msgstr "Globule Tide"
+
+msgid "DATA_ITEM_GENERATED_ITEM_110_NAME"
+msgstr "Bright Debt, Growing Quietly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_111_NAME"
+msgstr "Red Whisper of the Vine"
+
+msgid "DATA_ITEM_GENERATED_ITEM_112_NAME"
+msgstr "Gift Bubble"
+
+msgid "DATA_ITEM_GENERATED_ITEM_113_NAME"
+msgstr "Larva of Burden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_114_NAME"
+msgstr "Wild Hive Swarm"
+
+msgid "DATA_ITEM_GENERATED_ITEM_115_NAME"
+msgstr "The Bright Cocoon"
+
+msgid "DATA_ITEM_GENERATED_ITEM_116_NAME"
+msgstr "Wild Garden, Knocking Softly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_117_NAME"
+msgstr "Black's Puddle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_118_NAME"
+msgstr "Mossy Broodfeeder"
+
+msgid "DATA_ITEM_GENERATED_ITEM_119_NAME"
+msgstr "Cinder Lantern, Awakening"
+
+msgid "DATA_ITEM_GENERATED_ITEM_120_NAME"
+msgstr "The Smallest Crown from the Deepest Green"
+
+msgid "DATA_ITEM_GENERATED_ITEM_121_NAME"
+msgstr "Bright Seep"
+
+msgid "DATA_ITEM_GENERATED_ITEM_122_NAME"
+msgstr "Pearlescent Drop of Dew"
+
+msgid "DATA_ITEM_GENERATED_ITEM_123_NAME"
+msgstr "Bitter Oath Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_124_NAME"
+msgstr "Blooming Echo of the Sunken Burrow"
+
+msgid "DATA_ITEM_GENERATED_ITEM_125_NAME"
+msgstr "Gentle's Root"
+
+msgid "DATA_ITEM_GENERATED_ITEM_126_NAME"
+msgstr "Mossy Drop, Breaking Through"
+
+msgid "DATA_ITEM_GENERATED_ITEM_127_NAME"
+msgstr "Red's Puddle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_128_NAME"
+msgstr "Tide Recipe"
+
+msgid "DATA_ITEM_GENERATED_ITEM_129_NAME"
+msgstr "A Quiet Exchange of the Moonlit Pool"
+
+msgid "DATA_ITEM_GENERATED_ITEM_130_NAME"
+msgstr "Deep Ooze, Drifting Below"
+
+msgid "DATA_ITEM_GENERATED_ITEM_131_NAME"
+msgstr "Silent Puddle of Glimmer"
+
+msgid "DATA_ITEM_GENERATED_ITEM_132_NAME"
+msgstr "Wobbly Rise from the Mud"
+
+msgid "DATA_ITEM_GENERATED_ITEM_133_NAME"
+msgstr "Sacred's Slime"
+
+msgid "DATA_ITEM_GENERATED_ITEM_134_NAME"
+msgstr "Tidal Mucus of the Pale Tangle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_135_NAME"
+msgstr "Radiant Mire of the Sleeping Slime"
+
+msgid "DATA_ITEM_GENERATED_ITEM_136_NAME"
+msgstr "Golden Nest at Dusk"
+
+msgid "DATA_ITEM_GENERATED_ITEM_137_NAME"
+msgstr "A Debt to the Endless Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_138_NAME"
+msgstr "Sunken's Dew"
+
+msgid "DATA_ITEM_GENERATED_ITEM_139_NAME"
+msgstr "Vine Crown"
+
+msgid "DATA_ITEM_GENERATED_ITEM_140_NAME"
+msgstr "Twisted Upstream Current"
+
+msgid "DATA_ITEM_GENERATED_ITEM_141_NAME"
+msgstr "Radiant Pond Pebble"
+
+msgid "DATA_ITEM_GENERATED_ITEM_142_NAME"
+msgstr "Gloomy Larva of Burden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_143_NAME"
+msgstr "The Amber Drop"
+
+msgid "DATA_ITEM_GENERATED_ITEM_144_NAME"
+msgstr "The Blessed Hive"
+
+msgid "DATA_ITEM_GENERATED_ITEM_145_NAME"
+msgstr "Mottled Egg, Melting Stone"
+
+msgid "DATA_ITEM_GENERATED_ITEM_146_NAME"
+msgstr "The Zealous Grub"
+
+msgid "DATA_ITEM_GENERATED_ITEM_147_NAME"
+msgstr "A Soft-Stone Crown from the Hidden Root"
+
+msgid "DATA_ITEM_GENERATED_ITEM_148_NAME"
+msgstr "Sallow Dew Spore"
+
+msgid "DATA_ITEM_GENERATED_ITEM_149_NAME"
+msgstr "The Wandering Tide"
+
+msgid "DATA_ITEM_GENERATED_ITEM_150_NAME"
+msgstr "Bitter Crown, Spreading Below"
+
+msgid "DATA_ITEM_GENERATED_ITEM_151_NAME"
+msgstr "Crimson Mark, Whispering Underwater"
+
+msgid "DATA_ITEM_GENERATED_ITEM_152_NAME"
+msgstr "Thunderous Depths"
+
+msgid "DATA_ITEM_GENERATED_ITEM_153_NAME"
+msgstr "The Garden's Secret from the Ancient Pond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_154_NAME"
+msgstr "The Venomous Promise"
+
+msgid "DATA_ITEM_GENERATED_ITEM_155_NAME"
+msgstr "Mucus of the Mound"
+
+msgid "DATA_ITEM_GENERATED_ITEM_156_NAME"
+msgstr "Silent Relic, Rising from the Mud"
+
+msgid "DATA_ITEM_GENERATED_ITEM_157_NAME"
+msgstr "Mossy Moonwatcher"
+
+msgid "DATA_ITEM_GENERATED_ITEM_158_NAME"
+msgstr "Deep Mire, Waiting in the Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_159_NAME"
+msgstr "Blooming Mist of the Amber Pond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_160_NAME"
+msgstr "The Grotto's Answer from the Gentle Rot"
+
+msgid "DATA_ITEM_GENERATED_ITEM_161_NAME"
+msgstr "Silver Mucus, Growing Quietly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_162_NAME"
+msgstr "Wobbly Thorn, Knocking Softly"
+
+msgid "DATA_ITEM_GENERATED_ITEM_163_NAME"
+msgstr "The Stormborn Debt"
+
+msgid "DATA_ITEM_GENERATED_ITEM_164_NAME"
+msgstr "The Gentle Curse of the First Brood"
+
+msgid "DATA_ITEM_GENERATED_ITEM_165_NAME"
+msgstr "Debt Shard"
+
+msgid "DATA_ITEM_GENERATED_ITEM_166_NAME"
+msgstr "The Smallest Crown from the Ancient Pond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_167_NAME"
+msgstr "A Pact with the Brood of the Heavy Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_168_NAME"
+msgstr "Bloodbound Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_169_NAME"
+msgstr "Hollow Return to the Root"
+
+msgid "DATA_ITEM_GENERATED_ITEM_170_NAME"
+msgstr "Bronze Shard Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_171_NAME"
+msgstr "Amber Nest at Dusk"
+
+msgid "DATA_ITEM_GENERATED_ITEM_172_NAME"
+msgstr "Wandering Sap of the Last Drop"
+
+msgid "DATA_ITEM_GENERATED_ITEM_173_NAME"
+msgstr "Goo Larva"
+
+msgid "DATA_ITEM_GENERATED_ITEM_174_NAME"
+msgstr "Bright Awakening in the Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_175_NAME"
+msgstr "Verdant Larval Shell"
+
+msgid "DATA_ITEM_GENERATED_ITEM_176_NAME"
+msgstr "Blessed Larval Charm"
+
+msgid "DATA_ITEM_GENERATED_ITEM_177_NAME"
+msgstr "Sacred Seep"
+
+msgid "DATA_ITEM_GENERATED_ITEM_178_NAME"
+msgstr "Feral Trail Gel"
+
+msgid "DATA_ITEM_GENERATED_ITEM_179_NAME"
+msgstr "Sour Watcher"
+
+msgid "DATA_ITEM_GENERATED_ITEM_180_NAME"
+msgstr "Jade Grub of Deep Water"
+
+msgid "DATA_ITEM_GENERATED_ITEM_181_NAME"
+msgstr "Fevered Thorn, Whispering in Bubbles"
+
+msgid "DATA_ITEM_GENERATED_ITEM_182_NAME"
+msgstr "Royal Broodfeeder"
+
+msgid "DATA_ITEM_GENERATED_ITEM_183_NAME"
+msgstr "Wild Watcher"
+
+msgid "DATA_ITEM_GENERATED_ITEM_184_NAME"
+msgstr "Secret's Dew"
+
+msgid "DATA_ITEM_GENERATED_ITEM_185_NAME"
+msgstr "Green Root, Waiting in the Moss"
+
+msgid "DATA_ITEM_GENERATED_ITEM_186_NAME"
+msgstr "Moonlit Mark, Dancing in Sap"
+
+msgid "DATA_ITEM_GENERATED_ITEM_187_NAME"
+msgstr "A Soft-Stone Crown from the Gentle Rot"
+
+msgid "DATA_ITEM_GENERATED_ITEM_188_NAME"
+msgstr "Azure Lantern of the Ancient Pond"
+
+msgid "DATA_ITEM_GENERATED_ITEM_189_NAME"
+msgstr "Stormborn Rain"
+
+msgid "DATA_ITEM_GENERATED_ITEM_190_NAME"
+msgstr "Nest Bog"
+
+msgid "DATA_ITEM_GENERATED_ITEM_191_NAME"
+msgstr "Wandering Riddle, Waking the Garden"
+
+msgid "DATA_ITEM_GENERATED_ITEM_192_NAME"
+msgstr "Cinder Burrow, Sleeping in Green"
+
+msgid "DATA_ITEM_GENERATED_ITEM_193_NAME"
+msgstr "The Royal Globule"
+
+msgid "DATA_ITEM_GENERATED_ITEM_194_NAME"
+msgstr "Cinder Puddle of the Quiet Drip"
+
+msgid "DATA_ITEM_GENERATED_ITEM_195_NAME"
+msgstr "Primal Puddle, Speaking in Bubbles"
+
+msgid "DATA_ITEM_GENERATED_ITEM_196_NAME"
+msgstr "The Grotto's Answer from the Pale Tangle"
+
+msgid "DATA_ITEM_GENERATED_ITEM_197_NAME"
+msgstr "A Slimebound Promise of the Deepest Green"
+
+msgid "DATA_ITEM_GENERATED_ITEM_198_NAME"
+msgstr "Measure of the Colony"
+
+msgid "DATA_ITEM_GENERATED_ITEM_199_NAME"
+msgstr "The Twisted Grub"
+
+msgid "DATA_ITEM_GENERATED_ITEM_200_NAME"
+msgstr "Iron's Dew"
+
+msgid "DATA_ENEMY_DRONE_BOSS_FIRE_NAME"
+msgstr "Fire Drone Boss"
+
+msgid "DATA_ENEMY_DRONE_BUFFER_NAME"
+msgstr "Buffer Drone"
+
+msgid "DATA_ENEMY_DRONE_HEALER_NAME"
+msgstr "Healer Drone"
+
+msgid "DATA_ENEMY_DRONE_SHOTGUN_NAME"
+msgstr "Shotgun Drone"
+
+msgid "DATA_ENEMY_DRONE_SPAWN_NAME"
+msgstr "Spawner Drone"
+
+msgid "DATA_ENEMY_DRONE_SWARM_NAME"
+msgstr "Swarm Drone"
+
+msgid "DATA_ENEMY_DRONE_TANK_NAME"
+msgstr "Tank Drone"
+
+msgid "DATA_ENEMY_DRONE_TIERA_NAME"
+msgstr "Tier A Drone"
+
+msgid "DATA_ENEMY_DRONE_TIERB_NAME"
+msgstr "Tier B Drone"
+
+msgid "DATA_ENEMY_DRONE_TIERC_NAME"
+msgstr "Tier C Drone"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FIRE_NAME"
+msgstr "Enemy Fire Drone"
+
+msgid "DATA_ENEMY_ENEMY_DRONE_FREEZE_NAME"
+msgstr "Enemy Frost Drone"
+
+msgid "DATA_WEAPON_BOW_COMMON_NAME"
+msgstr "Bow"
+
+msgid "DATA_WEAPON_BOW_EPIC_NAME"
+msgstr "Bow"
+
+msgid "DATA_WEAPON_BOW_LEGENDARY_NAME"
+msgstr "Bow"
+
+msgid "DATA_WEAPON_BOW_RARE_NAME"
+msgstr "Bow"
+
+msgid "DATA_WEAPON_KNIFE_COMMON_NAME"
+msgstr "Knife"
+
+msgid "DATA_WEAPON_KNIFE_EPIC_NAME"
+msgstr "Knife"
+
+msgid "DATA_WEAPON_KNIFE_LEGENDARY_NAME"
+msgstr "Knife"
+
+msgid "DATA_WEAPON_KNIFE_RARE_NAME"
+msgstr "Knife"
+
+msgid "DATA_WEAPON_SPEAR_COMMON_NAME"
+msgstr "Spear"
+
+msgid "DATA_WEAPON_SPEAR_EPIC_NAME"
+msgstr "Spear"
+
+msgid "DATA_WEAPON_SPEAR_LEGENDARY_NAME"
+msgstr "Spear"
+
+msgid "DATA_WEAPON_SPEAR_RARE_NAME"
+msgstr "Spear"
+
+msgid "DATA_WEAPON_STORM_EPIC_NAME"
+msgstr "Storm Staff"
+
+msgid "DATA_WEAPON_STORM_COMMON_NAME"
+msgstr "Storm Staff"
+
+msgid "DATA_WEAPON_STORM_LEGENDARY_NAME"
+msgstr "Storm Staff"
+
+msgid "DATA_WEAPON_STORM_RARE_NAME"
+msgstr "Storm Staff"
+
+msgid "SHOP_TAG_WEAPON"
+msgstr "WEAPON"
+
+msgid "SHOP_TAG_ITEM"
+msgstr "ITEM"
+
+msgid "SHOP_STAT_TYPE"
+msgstr "TYPE"
+
+msgid "SHOP_STAT_DAMAGE"
+msgstr "DAMAGE"
+
+msgid "SHOP_STAT_INTERVAL"
+msgstr "INTERVAL"
+
+msgid "SHOP_STAT_RANGE"
+msgstr "RANGE"
+
+msgid "SHOP_SPECIAL_EFFECT"
+msgstr "SPECIAL EFFECT"
+
+msgid "SHOP_EMPTY"
+msgstr "EMPTY"
+
+msgid "SHOP_REROLL"
+msgstr "REROLL"
+
+msgid "SHOP_ALL_PINNED"
+msgstr "ALL PINNED"
+
+msgid "SHOP_BUY"
+msgstr "BUY"
+
+msgid "SHOP_SOLD"
+msgstr "SOLD"
+
+msgid "SHOP_PIN"
+msgstr "PIN"
+
+msgid "SHOP_PINNED"
+msgstr "UNPIN"
+
+msgid "SHOP_UNKNOWN"
+msgstr "UNKNOWN"
+
+# MUTATION TRANSLATIONS
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_NAME"
+msgstr "Marked Ricochet"
+
+msgid "DATA_MUTATION_EGG_PROTECTION_NAME"
+msgstr "Hardened Eggs"
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_NAME"
+msgstr "Chain Reaction"
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_NAME"
+msgstr "Egg Click Acceleration"
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_NAME"
+msgstr "Turret Multiplicity"
+
+msgid "DATA_MUTATION_HEAL_TURRET_NAME"
+msgstr "Healing Egg Turret"
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_NAME"
+msgstr "Branched Projectiles"
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_NAME"
+msgstr "Glacial Hatch"
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_NAME"
+msgstr "Frost Egg Turret"
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_NAME"
+msgstr "Crowd Fortitude"
+
+msgid "DATA_MUTATION_MENDING_BURST_NAME"
+msgstr "Mending Burst"
+
+msgid "DATA_MUTATION_PEACH_FARM_NAME"
+msgstr "Peach Farm"
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_NAME"
+msgstr "Population Surge"
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_NAME"
+msgstr "Egg Turret"
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_NAME"
+msgstr "Turret Wall"
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_NAME"
+msgstr "Egg Reserve"
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_NAME"
+msgstr "Swarm Volley"
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_NAME"
+msgstr "Verdant Bloom"
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_NAME"
+msgstr "Volatile Hatch"
+
+msgid "DATA_MUTATION_DEATH_GHOST_NAME"
+msgstr "Afterlife"
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_NAME"
+msgstr "Ghostly Fifth"
+
+msgid "DATA_MUTATION_GHOST_HATCH_NAME"
+msgstr "Ghost Hatch"
+
+msgid "DATA_MUTATION_PHANTOM_EGG_NAME"
+msgstr "Phantom Egg"
+
+msgid "DATA_MUTATION_TIMED_GHOST_NAME"
+msgstr "Spectral Cycle"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_NAME"
+msgstr "Hive Pressure"
+
+msgid "DATA_MUTATION_HIVE_PRESSURE_DESCRIPTION"
+msgstr "Archers grow deadlier with every grublet in the swarm."
+
+msgid "ESC_RESUME"
+msgstr "RESUME"
+
+msgid "ESC_SETTINGS"
+msgstr "SETTINGS"
+
+msgid "ESC_MAIN_MENU"
+msgstr "MAIN MENU"
+
+msgid "ESC_EXIT"
+msgstr "EXIT"
+
+msgid "ESC_YES"
+msgstr "YES"
+
+msgid "ESC_NO"
+msgstr "NO"
+
+msgid "ESC_CONFIRM_MAIN_MENU"
+msgstr "END RUN AND RETURN TO MAIN MENU?"
+
+msgid "ESC_CONFIRM_EXIT"
+msgstr "QUIT THE GAME?"
+
+msgid "SHOP_CONTINUE"
+msgstr "CONTINUE"
+
+msgid "SHOP_MINI_GAME"
+msgstr "MINI GAME"
+
+msgid "SHOP_TYPE_MELEE"
+msgstr "MELEE"
+
+msgid "SHOP_TYPE_RANGED"
+msgstr "RANGED"
+
+msgid "SHOP_TYPE_MAGIC"
+msgstr "MAGIC"
+
+msgid "DATA_WEAPON_UNKNOWN_NAME"
+msgstr "UNKNOWN WEAPON"
+
+msgid "SHOP_SPECIAL_EFFECT_MARKER"
+msgstr "◆ SPECIAL EFFECT"
+
+msgid "SHOP_TOOLTIP_DAMAGE_SHORT"
+msgstr "DMG"
+
+msgid "SHOP_TOOLTIP_SPEED_SHORT"
+msgstr "SPD"
+
+msgid "SHOP_TOOLTIP_RANGE_SHORT"
+msgstr "RNG"
+
+msgid "SHOP_ABILITY_MARKER"
+msgstr "◆ ABILITY"
+
+msgid "SHOP_DUPLICATES_AUTO_CRAFT"
+msgstr "DUPLICATES AUTO-CRAFT"
+
+msgid "SHOP_WEAPON_SLOTS_TITLE"
+msgstr "WEAPON SLOTS"
+
+msgid "SHOP_ITEMS_TITLE"
+msgstr "ITEMS"
+
+msgid "SHOP_WEAPON_LOADOUT_MISSING"
+msgstr "WEAPON LOADOUT AUTOLOAD IS MISSING"
+
+msgid "SHOP_EMPTY_SLOT"
+msgstr "EMPTY"
+
+msgid "SHOP_NO_WEAPON"
+msgstr "NO WEAPON"
+
+msgid "SHOP_DAMAGE_SHORT"
+msgstr "DMG"
+
+msgid "SHOP_MAX_RARITY"
+msgstr "MAX RARITY"
+
+msgid "SHOP_MUTATIONS"
+msgstr "MUTATIONS"
+
+msgid "SHOP_SELL_FOR_PERCENT"
+msgstr "SELL FOR 50%"
+
+msgid "DATA_MUTATION_ARROW_BOUNCE_DESCRIPTION"
+msgstr "When an egg hatches, it marks nearby enemies. Archer arrows bounce off each marked enemy."
+
+msgid "DATA_MUTATION_EGG_PROTECTION_DESCRIPTION"
+msgstr "Enemies cannot target eggs."
+
+msgid "DATA_MUTATION_EGG_CHAIN_REACTION_DESCRIPTION"
+msgstr "Eggs within the blast radius chain their explosions."
+
+msgid "DATA_MUTATION_EGG_CLICK_ACCELERATION_DESCRIPTION"
+msgstr "Clicking an egg accelerates the next egg spawn."
+
+msgid "DATA_MUTATION_EXTRA_TURRET_PER_SPAWN_DESCRIPTION"
+msgstr "Each turret summon creates an additional turret."
+
+msgid "DATA_MUTATION_HEAL_TURRET_DESCRIPTION"
+msgstr "On hatch, creates a healing egg turret."
+
+msgid "DATA_MUTATION_LEGENDARY_TRIPLE_PROJECTILES_DESCRIPTION"
+msgstr "Projectiles branch into three projectiles."
+
+msgid "DATA_MUTATION_MAGE_HATCH_FREEZE_DESCRIPTION"
+msgstr "On hatch, freezes nearby enemies."
+
+msgid "DATA_MUTATION_MAGIC_FREEZE_TURRET_DESCRIPTION"
+msgstr "On hatch, creates a magic freeze egg turret."
+
+msgid "DATA_MUTATION_CROWD_FORTITUDE_DESCRIPTION"
+msgstr "Grublets gain maximum health for each nearby enemy."
+
+msgid "DATA_MUTATION_MENDING_BURST_DESCRIPTION"
+msgstr "On hatch, releases a healing burst that restores allied health."
+
+msgid "DATA_MUTATION_PEACH_FARM_DESCRIPTION"
+msgstr "On hatch, creates a peach farm that produces peaches."
+
+msgid "DATA_MUTATION_QUEEN_POPULATION_SURGE_DESCRIPTION"
+msgstr "Increases the Queen’s maximum population."
+
+msgid "DATA_MUTATION_RANGED_EGG_TURRET_DESCRIPTION"
+msgstr "On hatch, creates a ranged egg turret."
+
+msgid "DATA_MUTATION_SPAWN_TURRET_WALL_DESCRIPTION"
+msgstr "On hatch, creates a wall of turrets."
+
+msgid "DATA_MUTATION_START_WITH_FIVE_EGGS_DESCRIPTION"
+msgstr "Start each battle with five additional eggs."
+
+msgid "DATA_MUTATION_SWARM_VOLLEY_DESCRIPTION"
+msgstr "When an egg hatches, it releases a burst and launches projectiles in a ring. Each projectile damages the first enemy it hits."
+
+msgid "DATA_MUTATION_VERDANT_BLOOM_DESCRIPTION"
+msgstr "When the egg hatches, a tree appears next to it."
+
+msgid "DATA_MUTATION_VOLATILE_HATCH_DESCRIPTION"
+msgstr "On hatch, creates a volatile explosion around the grublet."
+
+msgid "DATA_MUTATION_DEATH_GHOST_DESCRIPTION"
+msgstr "When an allied grublet dies, a random grublet ghost appears at the same place for 3 seconds with a random weapon."
+
+msgid "DATA_MUTATION_FIFTH_ENEMY_GHOST_DESCRIPTION"
+msgstr "Every fifth enemy killed creates a random-weapon ghost for 5 seconds."
+
+msgid "DATA_MUTATION_GHOST_HATCH_DESCRIPTION"
+msgstr "Each hatched grublet creates a translucent invulnerable ghost for 5 seconds."
+
+msgid "DATA_MUTATION_PHANTOM_EGG_DESCRIPTION"
+msgstr "Each queen spawn creates one phantom egg. The egg and its units ignore population limits and live for 10 seconds."
+
+msgid "DATA_MUTATION_TIMED_GHOST_DESCRIPTION"
+msgstr "Every 3 seconds, a ghost appears and lives for 5 seconds."
+
+msgid "MUTATION_TRIGGER_ON_HATCH"
+msgstr "ON HATCH"
+
+msgid "MUTATION_CREATE_EGG_TURRET"
+msgstr "CREATES AN EGG TURRET"
+
+# ============================================================
+# PICKUP STAT NOTIFICATIONS
+# ============================================================
+
+msgid "PICKUP_STAT_MAX_HP_GRUBLETS"
+msgstr "Max HP Grublets"
+
+msgid "PICKUP_STAT_RANGED_DAMAGE"
+msgstr "Ranged Damage"
+
+msgid "PICKUP_STAT_MELEE_DAMAGE"
+msgstr "Melee Damage"
+
+msgid "PICKUP_STAT_MAGIC_DAMAGE"
+msgstr "Magic Damage"
+
+# ============================================================
+# ITEM STAT TRANSLATIONS
+# ============================================================
+
+msgid "ITEM_STAT_QUEEN_MAX_HEALTH"
+msgstr "QUEEN MAX HP"
+
+msgid "ITEM_STAT_QUEEN_ARMOR"
+msgstr "QUEEN ARMOR"
+
+msgid "ITEM_STAT_QUEEN_HP_REGEN"
+msgstr "QUEEN HP REGEN"
+
+msgid "ITEM_STAT_QUEEN_MOVE_SPEED"
+msgstr "QUEEN MOVE SPEED"
+
+msgid "ITEM_STAT_QUEEN_SPAWN_INTERVAL"
+msgstr "QUEEN SPAWN INTERVAL"
+
+msgid "ITEM_STAT_QUEEN_EGGS_PER_SPAWN"
+msgstr "EGGS PER SPAWN"
+
+msgid "ITEM_STAT_QUEEN_STARTING_EGGS"
+msgstr "QUEEN STARTING EGGS"
+
+msgid "ITEM_STAT_QUEEN_MAX_POPULATION"
+msgstr "QUEEN MAX POPULATION"
+
+msgid "ITEM_STAT_QUEEN_PICKUP_RANGE"
+msgstr "QUEEN PICKUP RANGE"
+
+msgid "ITEM_STAT_QUEEN_LUCK"
+msgstr "QUEEN LUCK"
+
+msgid "ITEM_STAT_GRUBLET_MAX_HEALTH"
+msgstr "GRUBLET MAX HP"
+
+msgid "ITEM_STAT_GRUBLET_ARMOR"
+msgstr "GRUBLET ARMOR"
+
+msgid "ITEM_STAT_GRUBLET_HP_REGEN"
+msgstr "GRUBLET HP REGEN"
+
+msgid "ITEM_STAT_GRUBLET_MOVE_SPEED"
+msgstr "GRUBLET MOVE SPEED"
+
+msgid "ITEM_STAT_GRUBLET_MELEE"
+msgstr "GRUBLET MELEE"
+
+msgid "ITEM_STAT_GRUBLET_RANGED"
+msgstr "GRUBLET RANGED"
+
+msgid "ITEM_STAT_GRUBLET_MAGIC"
+msgstr "GRUBLET MAGIC"
+
+msgid "ITEM_STAT_UNKNOWN"
+msgstr "UNKNOWN STAT"
+
+# ============================================================
+# WEAPON ABILITIES
+# ============================================================
+
+msgid "ABILITY_GENERIC_NAME"
+msgstr "ABILITY"
+
+msgid "ABILITY_MARKSMAN_NAME"
+msgstr "MARKSMAN"
+
+msgid "ABILITY_MARKSMAN_DESCRIPTION"
+msgstr "On hit, has a chance to release a piercing arrow that streaks across the entire map, skewering every foe in its path. Snipe chance, cap, damage and cadence scale with bow-build items and bow tier."
+
+msgid "ABILITY_ASSASSIN_NAME"
+msgstr "ASSASSIN"
+
+msgid "ABILITY_ASSASSIN_DESCRIPTION"
+msgstr "Dodges enemy attacks. On a successful dodge, instantly blinks behind the nearest foe and lands a counter-strike. Dodge chance, dodge cap, riposte damage and riposte speed scale with knife-build items and knife tier."
+
+msgid "ABILITY_IMPALER_NAME"
+msgstr "IMPALER"
+
+msgid "ABILITY_IMPALER_DESCRIPTION"
+msgstr "Attacks pierce. On a critical hit, the spear runs the foe through and strikes a second nearby enemy for the same critical damage. Crit chance, crit power and pierce count scale with spear-build items and spear tier."
+
+msgid "ABILITY_THUNDERLORD_NAME"
+msgstr "THUNDERLORD"
+
+msgid "ABILITY_THUNDERLORD_DESCRIPTION"
+msgstr "On hit, has a chance to call down a lightning bolt onto the target, smiting all foes in a small area. Smite chance, cap, damage and cadence scale with storm-build items and staff tier."
+
+# Ability stats
+
+msgid "ABILITY_STAT_SNIPE_CHANCE"
+msgstr "Snipe Chance"
+
+msgid "ABILITY_STAT_SNIPE_CAP"
+msgstr "Snipe Cap"
+
+msgid "ABILITY_STAT_SNIPE_DAMAGE"
+msgstr "Snipe Damage"
+
+msgid "ABILITY_STAT_SNIPE_COOLDOWN"
+msgstr "Snipe Cooldown"
+
+msgid "ABILITY_STAT_DODGE_CHANCE"
+msgstr "Dodge Chance"
+
+msgid "ABILITY_STAT_DODGE_CAP"
+msgstr "Dodge Cap"
+
+msgid "ABILITY_STAT_RIPOSTE_DAMAGE"
+msgstr "Riposte Damage"
+
+msgid "ABILITY_STAT_RIPOSTE_COOLDOWN"
+msgstr "Riposte Cooldown"
+
+msgid "ABILITY_STAT_CRIT_CHANCE"
+msgstr "Crit Chance"
+
+msgid "ABILITY_STAT_CRIT_DAMAGE"
+msgstr "Crit Damage"
+
+msgid "ABILITY_STAT_PIERCES"
+msgstr "Pierces"
+
+msgid "ABILITY_STAT_SMITE_CHANCE"
+msgstr "Smite Chance"
+
+msgid "ABILITY_STAT_SMITE_CAP"
+msgstr "Smite Cap"
+
+msgid "ABILITY_STAT_SMITE_DAMAGE"
+msgstr "Smite Damage"
+
+msgid "ABILITY_STAT_SMITE_COOLDOWN"
+msgstr "Smite Cooldown"
+
+msgid "SHOP_SECONDS_SHORT"
+msgstr "s"
+
+
+# TUTORIAL
+msgid "TUTORIAL_GREET_EYEBROW"
+msgstr "TUTORIAL"
+msgid "TUTORIAL_GREET_TITLE"
+msgstr "HELLO!"
+msgid "TUTORIAL_GREET_BODY"
+msgstr "HI THERE, YOUR MAJESTY!\nI AM YOUR FIRST GRUBLET.\nCLOSE THIS TO BEGIN."
+msgid "TUTORIAL_MOVEMENT_EYEBROW"
+msgstr "TUTORIAL"
+msgid "TUTORIAL_MOVEMENT_TITLE"
+msgstr "MOVEMENT"
+msgid "TUTORIAL_JOKE_EYEBROW"
+msgstr "STORY"
+msgid "TUTORIAL_JOKE_TITLE"
+msgstr "WAIT WHAT"
+msgid "TUTORIAL_JOKE_BODY"
+msgstr "SO YOU ARE THE MOTHER\nWHO SPAWNS A WHOLE BROOD...\nAND YOU JUST LEARNED\nHOW TO WALK? AHAHAHA!"
+msgid "TUTORIAL_PEACH_EYEBROW"
+msgstr "LORE"
+msgid "TUTORIAL_PEACH_TITLE"
+msgstr "PEACH LAW"
+msgid "TUTORIAL_PEACH_BODY"
+msgstr "FIND TREES, EAT PEACHES,\nAND YOU WIN. PEACHES\nRULE THE WORLD!\nOUR ENEMIES ARE ROBOTS,\nBUT WE HAVE THE BAT -\nAND THE BROOD GROWS STRONG."
+msgid "TUTORIAL_TREE_EYEBROW"
+msgstr "QUEST"
+msgid "TUTORIAL_TREE_TITLE"
+msgstr "SMASH IT"
+msgid "TUTORIAL_TREE_BODY"
+msgstr "HOLD LEFT MOUSE BUTTON\nTO SWING YOUR BAT.\nBREAK THE TREE,\nTHEN EAT THE PEACH!"
+msgid "TUTORIAL_EGGS_EYEBROW"
+msgstr "BROOD"
+msgid "TUTORIAL_EGGS_TITLE"
+msgstr "HATCH THEM"
+msgid "TUTORIAL_EGGS_BODY"
+msgstr "CLICK AN EGG WITH THE LEFT MOUSE BUTTON\nTO HATCH THE BROOD."
+msgid "TUTORIAL_COMMAND_EYEBROW"
+msgstr "ORDERS"
+msgid "TUTORIAL_COMMAND_TITLE"
+msgstr "COMMAND"
+msgid "TUTORIAL_COMMAND_BODY"
+msgstr "HOLD RIGHT MOUSE BUTTON\nAND DRAG TO PICK\nA DIRECTION FOR THE BROOD."
+msgid "TUTORIAL_FINISH_EYEBROW"
+msgstr "DONE"
+msgid "TUTORIAL_FINISH_TITLE"
+msgstr "PERFECT!"
+msgid "TUTORIAL_FINISH_BODY"
+msgstr "YOU ARE READY, MOTHER.\nNOW GO AND REBROOD\nTHIS WHOLE WORLD!"
+msgid "TUTORIAL_CLOSE_HINT"
+msgstr "CLICK THE X"
+msgid "TUTORIAL_FIND_EGGS"
+msgstr "FIND YOUR EGGS"
+msgid "TUTORIAL_HOLD_AND_DRAG"
+msgstr "HOLD AND DRAG"
+msgid "TUTORIAL_EGGS_COUNT"
+msgstr "EGGS: %d"
+msgid "TUTORIAL_GO_BROOD"
+msgstr "GO, MY BROOD!"
+msgid "TUTORIAL_FIND_ONE_EGG"
+msgstr "FIND AT LEAST ONE EGG!"
+msgid "TUTORIAL_HATCHED_TITLE"
+msgstr "HATCHED!"
+msgid "TUTORIAL_HATCHED_BODY"
+msgstr "LOOK AT THEM!\nTHE BROOD IS ALIVE."
+
+# Additional tutorial runtime messages
+msgid "TUTORIAL_TREE_DESTROYED_BODY"
+msgstr "NICE SWING!\nNOW GRAB THAT PEACH -\nWALK OVER IT."
+
+msgid "TUTORIAL_SMASH_MARKER"
+msgstr "SMASH"
+
+msgid "TUTORIAL_EGG_MARKER"
+msgstr "EGG"
+
+msgid "TUTORIAL_GOOD_ORDER_TITLE"
+msgstr "GOOD ORDER!"
+
+msgid "TUTORIAL_GOOD_ORDER_BODY"
+msgstr "THEY OBEY YOU.\nTHAT IS HOW WE HUNT."
+
+msgid "TUTORIAL_MOVEMENT_DONE_TITLE"
+msgstr "PERFECT!"
+
+msgid "MINIGAME_TITLE_EGG_CATCH"
+msgstr "Queen Catches Eggs"
+
+msgid "MINIGAME_TITLE_PLACEHOLDER"
+msgstr "Placeholder"
+
+msgid "MINIGAME_PLACEHOLDER_HEADER"
+msgstr "🎁 BONUS ROUND (wave %d)"
+
+msgid "MINIGAME_PLACEHOLDER_WIN"
+msgstr "WIN (+%d coins)"
+
+msgid "MINIGAME_PLACEHOLDER_LOSE"
+msgstr "GIVE UP"
+
+msgid "MINIGAME_EGGCATCH_GO"
+msgstr "GO!"
+
+msgid "MINIGAME_EGGCATCH_VICTORY"
+msgstr "VICTORY!"
+
+msgid "MINIGAME_EGGCATCH_EGGS_BROKEN"
+msgstr "EGGS BROKEN"
+
+msgid "MINIGAME_EGGCATCH_TO_SHOP"
+msgstr "TO THE SHOP"
+
+msgid "MINIGAME_EGGCATCH_GOAL"
+msgstr "GOAL:"
+
+msgid "MINIGAME_EGGCATCH_SCORE"
+msgstr "SCORE:"
+
+msgid "MINIGAME_EGGCATCH_MISSES"
+msgstr "MISSES:"
+
+msgid "MINIGAME_EGGCATCH_HINT_KEYS"
+msgstr "Q — TOP LEFT     A — BOTTOM LEFT     E — TOP RIGHT     D — BOTTOM RIGHT"
+
+msgid "MINIGAME_EGGCATCH_CATCH_POPUP"
+msgstr "+%d"
+
+msgid "MINIGAME_EGGCATCH_COMBO_POPUP"
+msgstr "+%d   x%d"
+
+msgid "MINIGAME_WHEEL_SPIN"
+msgstr "SPIN!"
+
+msgid "MINIGAME_WHEEL_CLAIM"
+msgstr "CLAIM"
+
+msgid "MINIGAME_WHEEL_RESULT"
+msgstr "+%d COINS"
+
+msgid "LANGUAGE_RELOAD_TITLE"
+msgstr "Change language"
+
+msgid "LANGUAGE_RELOAD_WARNING"
+msgstr "The game must be reloaded to apply the new language.\nReload the game now?"
+
+msgid "YES"
+msgstr "Yes"
+
+msgid "NO"
+msgstr "No"
+
+msgid "SHOP_SELL"
+msgstr "SELL"
+
+msgid "WISHLIST_BUTTON"
+msgstr "ADD TO\nWISHLIST"
+
+msgid "RESOLUTION"
+msgstr "RESOLUTION"
+
+msgid "DISPLAY_FULLSCREEN"
+msgstr "FULL SCREEN"
+
+msgid "RESOLUTION_TOOLTIP"
+msgstr "Choose the screen resolution"
+
+# End screen translations — append to the en localization file.
+
+msgid "END_SCREEN_TITLE"
+msgstr "RUN OVER"
+
+msgid "DEBUG_STATS_TITLE"
+msgstr "DEBUG STATISTICS"
+
+msgid "END_SCREEN_SUBTITLE"
+msgstr "RUN STATISTICS"
+
+msgid "DEBUG_STATS_SUBTITLE"
+msgstr "CURRENT RUN — F12: CLOSE"
+
+msgid "STAT_COINS"
+msgstr "COINS EARNED"
+
+msgid "STAT_EGGS"
+msgstr "EGGS CREATED"
+
+msgid "STAT_GRUBLETS"
+msgstr "GRUBLETS HATCHED"
+
+msgid "STAT_SURVIVORS"
+msgstr "GRUBLETS SURVIVED THE WAVES"
+
+msgid "STAT_ROBOTS"
+msgstr "ROBOTS KILLED"
+
+msgid "STAT_GAME_TIME"
+msgstr "TIME PLAYED"
+
+msgid "END_SCREEN_CONTINUE"
+msgstr "PRESS ANY KEY TO CONTINUE"
+
+
