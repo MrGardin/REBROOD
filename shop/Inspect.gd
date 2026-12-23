@@ -3,8 +3,6 @@ extends Control
 const MS = preload("res://shop/modifiers/MutationSockets.gd")
 const UI = preload("res://scripts/BroodUI.gd")
 const WIDTH := 354
-const GAINS := ["Урон", "Кладка", "Здоровье", "Лечение"]
-const HELP := ["К урону бойцов за волну", "К скорости кладки за волну", "К макс. здоровью за волну", "К лечению королевы за волну"]
 const ART := {
 	"bot":preload("res://art/units/enemies/drone_swarm.png"),
 	"unit":preload("res://art/units/zergs/grublet.png"),
@@ -48,6 +46,7 @@ var entry: Tween
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+	add_to_group("shop_hover")
 	z_index = 90
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
@@ -56,7 +55,7 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 	var id := data.element_id if data else &""
 	var sockets := RunSession.mutation_sockets
 	var ring := {} if stock else sockets.faces(id)
-	var key := str(id,face,stock,record,ring,sockets.equipped,RunSession.swarm_profile.get("damage"),RunSession.queen_snapshot.get("spawn_after_time"))
+	var key := str(LocaleManager.locale,id,face,stock,record,ring,sockets.equipped,RunSession.swarm_profile.get("damage"),RunSession.queen_snapshot.get("spawn_after_time"))
 	if key != last_key or not visible:
 		last_key = key
 		rows.clear()
@@ -68,7 +67,6 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 		traits = false
 		accent = UI.RIM
 		if record.is_empty():
-			title = data.display_name
 			symbol = data.icon
 			describe(data)
 		else:
@@ -98,106 +96,59 @@ func _appear(t: float) -> void:
 func describe(data: ElementData) -> void:
 	var d := float(MS.current().damage)
 	var p := data.parameters
-	match data.element_id:
-		&"curse":
-			rows.assign(["При ударе есть шанс 20%,", "что обычный робот будет", "3 с бить своих, а затем исчезнет."])
-			_highlight("робот",ICE,"bot")
-			_highlight("бить своих",MINT)
-		&"spark":
-			rows.assign(["Молния задевает ещё до 3 врагов.", "Первый получает 50% урона удара,", "дальше урон падает на 35%", "с каждым скачком."])
-			_highlight("Молния",ICE,"bolt")
-			_highlight("урона",CORAL,"power")
-		&"nectar":
-			rows.assign(["Удар ставит метку на 4 с.", "Если враг погибнет с меткой,", "случайный параметр вырастет", "до конца забега."])
-			_highlight("метку",LILAC,"tag")
-			_highlight("вырастет",MINT)
-		&"web":
-			rows.assign(["Обычный робот замирает.", "Через 5,5 с он станет яйцом.", "Из него выйдет боец на 1,5 с."])
-			_highlight("робот",ICE,"bot")
-			_highlight("яйцом",GOLD,"egg")
-			_highlight("боец",PINK,"unit")
-		&"fire":
-			rows.assign(["Удар поджигает врага на %s с." % UI.num(p.duration), "Огонь наносит %s урона" % UI.num(d*p.damage_fraction,2), "каждые %s с." % UI.num(p.tick_interval)])
-			_highlight("поджигает",CORAL,"fire")
-			_highlight("урона",CORAL,"power")
-		&"slime":
-			rows.assign(["Удар оставляет лужу на %s с." % UI.num(p.duration), "В ней враги движутся", "на %s%% медленнее." % UI.num(p.slow_fraction*100)])
-			_highlight("лужу",MINT,"slime")
-			_highlight("медленнее",MINT)
-		&"dragonfly_egg":
-			rows.assign(["Боец делает рывок и наносит", "%s урона каждому врагу" % UI.num(d*1.35,2), "на своём пути."])
-			_highlight("Боец",PINK,"unit")
-			_highlight("урона",CORAL,"power")
-		&"twins":
-			rows.assign(["Королева откладывает", "сразу 2 яйца вместо одного."])
-			_highlight("Королева",PINK,"queen")
-			_highlight("яйца",MINT,"egg")
-		&"spit":
-			rows.assign(["Боец плюёт в ближайшего врага.", "Первый враг на пути плевка", "получает %s урона." % UI.num(d*0.8,2)])
-			_highlight("Боец",PINK,"unit")
-			_highlight("урона",CORAL,"power")
-		&"mines":
-			rows.assign(["Боец ставит мину на 3,2 с.", "Когда враг подойдёт, она", "взорвётся и нанесёт %s урона" % UI.num(d*0.52,2), "всем врагам рядом."])
-			_highlight("Боец",PINK,"unit")
-			_highlight("мину",GOLD)
-			_highlight("урона",CORAL,"power")
-		&"artillery":
-			rows.assign(["Боец стреляет по дуге.", "Взрыв наносит %s урона" % UI.num(d*1.1,2), "всем врагам в месте падения."])
-			_highlight("Боец",PINK,"unit")
-			_highlight("урона",CORAL,"power")
-		&"shockwave":
-			rows.assign(["Волна наносит до %s урона" % UI.num(d*1.3,2), "всем врагам вокруг бойца.", "Чем ближе враг, тем сильнее удар."])
-			_highlight("урона",CORAL,"power")
-			_highlight("бойца",PINK,"unit")
-			_highlight("ближе",GOLD)
-		&"vortex":
-			rows.assign(["Стягивает врагов в одну точку", "без урона. Сочетайте с минами", "или артиллерией."])
-			_highlight("врагов",ICE,"bot")
-			_highlight("минами артиллерией",GOLD)
+	var values := {
+		"burn": UI.num(d*float(p.get("damage_fraction",0)),2),
+		"duration": UI.num(p.get("duration",0)),
+		"interval": UI.num(p.get("tick_interval",0)),
+		"slow": UI.num(float(p.get("slow_fraction",0))*100)+"%",
+		"dash": UI.num(d*1.35,2), "spit": UI.num(d*.8,2), "mine": UI.num(d*.52,2),
+		"shell": UI.num(d*1.1,2), "shock": UI.num(d*1.3,2)
+	}
+	title = LocaleManager.text("TITLE_"+data.element_id)
+	_copy(data.element_id,values)
+
+func _copy(id: String, values := {}) -> void:
+	var lines := LocaleManager.text("DESC_"+id).format(values)
+	rows.assign(lines.split("\n"))
+	var colors := {"ICE":ICE,"MINT":MINT,"GOLD":GOLD,"CORAL":CORAL,"PINK":PINK,"LILAC":LILAC}
+	for tag in LocaleManager.text("MARK_"+id).split("|",false):
+		var fields := tag.split(":")
+		_highlight(fields[0],colors[fields[1]],fields[2] if fields.size()>2 else "")
 
 func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 	symbol = ModifierTile.glyph(r)
-	grade = MS.GRADES[r.tier]
+	grade = LocaleManager.text("GRADE"+str(r.tier))
 	accent = MS.TINT[r.tier]
 	var links := MS.links(ring)
 	match r.kind:
 		"gain":
 			var i := MS.PARAMETERS.find(r.parameter)
-			title = GAINS[i]
+			title = LocaleManager.text("GAIN"+str(i))
 			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,r.value+r.growth,twins)
 			value = UI.signed_amount(amount)
 			tint = UI.change(amount)
-			value += [""," яйца/с",""," здоровья/с"][i]
-			rows.assign([HELP[i]+"."])
-			if i == 0: _highlight("бойцов",PINK,"unit")
-			elif i == 1: _highlight("кладки",GOLD,"egg")
-			elif i == 2:
-				rows.assign(["К запасу здоровья королевы", "за каждую волну."])
-				_highlight("королевы",PINK,"queen")
-			else: _highlight("королевы",PINK,"queen")
+			if i==1: value += LocaleManager.text("EGG_UNIT")
+			if i==3: value += LocaleManager.text("HP_UNIT")
 			if is_zero_approx(amount) and i==1:
-				value = "Предел"
-				rows.assign(["Королева уже откладывает", "максимум яиц в секунду."])
+				value = LocaleManager.text("LIMIT")
+				_copy("limit")
+			else: _copy("gain"+str(i))
 		"feed":
-			title = "Рост"
-			value = ("+20%" if links.values().has(face) else "+10%") + " за волну"
+			title = LocaleManager.text("FEED")
+			value = ("+20%" if links.values().has(face) else "+10%") + LocaleManager.text("PER_WAVE")
 			tint = UI.UP
-			rows.assign(["В этом кольце каждый бонус", "к характеристике растёт на эту", "долю от исходного значения."])
-			_highlight("растёт",MINT,"feed")
-			_highlight("исходного",GOLD)
+			_copy("feed")
 		"double":
-			title = "Удвоение"
-			rows.assign(["Удваивает следующий бонус", "по часовой стрелке. Пропускает", "стрелки и уже удвоенные бонусы."])
-			_highlight("часовой стрелке",ICE)
-			_highlight("стрелки",ICE,"double")
+			title = LocaleManager.text("DOUBLE")
+			_copy("double")
 			if face>=0:
 				if links.has(face):
 					var target: Dictionary = ring[links[face]]
 					target_icon = ModifierTile.glyph(target)
-					value = "Рост  +20%" if target.kind=="feed" else GAINS[MS.PARAMETERS.find(target.parameter)]+"  ·  "+UI.signed_amount(_preview(ring,links[face],twins))
+					value = LocaleManager.text("FEED")+"  +20%" if target.kind=="feed" else LocaleManager.text("GAIN"+str(MS.PARAMETERS.find(target.parameter)))+"  ·  "+UI.signed_amount(_preview(ring,links[face],twins))
 					tint = accent
 				else:
-					value = "Нет цели"
+					value = LocaleManager.text("NO_TARGET")
 					tint = UI.DOWN
 
 func _typeset() -> void:
@@ -206,14 +157,14 @@ func _typeset() -> void:
 	while true:
 		layout.clear()
 		var widest := 0.0
-		var gap := UI.FONT.get_string_size(" ",0,-1,font_px).x
+		var gap := 0.0 if LocaleManager.locale=="zh_CN" else UI.FONT.get_string_size(" ",0,-1,font_px).x
 		for line in rows:
 			var parts := []
 			var width := 0.0
 			for word in line.split(" ",false):
-				var clean := word.trim_suffix(".").trim_suffix(",")
+				var clean := word.trim_suffix(".").trim_suffix(",").trim_suffix("。").trim_suffix("，")
 				var ink: Color = marks.get(clean,UI.PAPER)
-				if word.left(1).is_valid_int() or (clean=="с" and not parts.is_empty() and parts[-1][3]==GOLD): ink=GOLD
+				if word.left(1).is_valid_int() or (clean in ["с","s","秒"] and not parts.is_empty() and parts[-1][3]==GOLD): ink=GOLD
 				var icon: Texture2D = emblems.get(clean)
 				if icon:
 					parts.append([icon,width,0,ink])

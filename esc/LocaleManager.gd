@@ -1,134 +1,224 @@
 extends CanvasLayer
-## Global language menu. Add as an Autoload named LocaleManager.
-
-const LOCALE_FILES := {
-	"ru": "res://esc/locales/ru.json",
-	"zh_CN": "res://esc/locales/zh_CN.json",
-}
-const SETTINGS_PATH := "user://settings.cfg"
-
-var locale: String = "ru"
-var _dictionary: Dictionary = {}
-var _shade: ColorRect
-var _menu: Control
-var _buttons: Dictionary = {}
-
+## Always-processing modal. The current game and shop remain in the scene tree.
+const W = preload("res://menu/Widgets.gd")
+const BroodPopup = preload("res://menu/Popup.gd")
+const LANGS := ["ru","en","zh_CN"]
+const NAMES := ["Русский","English","简体中文"]
+var settings_path := "user://settings.cfg"
+const SIZES := [Vector2i(960,540),Vector2i(1152,648),Vector2i(1280,720),Vector2i(1366,768),
+	Vector2i(1440,810),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3840,2160)]
+var locale := "ru"
+var _dictionary := {}
+var config := ConfigFile.new()
+var _menu := ColorRect.new()
+var panel
+var page := ""
+var desktop := false
+var modes := [Vector2i.ZERO]
+var resolution := 0
+var music := 6
+var effects := 9
+var previous_focus: WeakRef
+var was_paused := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 150
-	_load_saved_locale()
-	_load_dictionary()
-	_build_menu()
-	_apply_button_labels()
+	var chinese := FontVariation.new()
+	chinese.base_font = load("res://localization/fonts/NotoSansSC[wght].ttf")
+	chinese.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("weight"): 750}
+	var fonts: Array[Font] = [chinese]
+	BroodUI.FONT.set("fallbacks",fonts)
+	# Test and capture scenes must not rewrite the player’s preferences.
+	if OS.has_feature("editor") and Array(OS.get_cmdline_args()).any(func(arg): return "tests/" in arg.replace("\\","/")):
+		settings_path = "user://preview-settings.cfg"
+	else:
+		config.load(settings_path)
+	var code := str(config.get_value("language","locale","ru"))
+	_load_locale(code if code in LANGS else "ru")
+	music = clampi(int(config.get_value("mix","music",6)),0,10)
+	effects = clampi(int(config.get_value("mix","effects",9)),0,10)
+	_mix()
+	desktop = DisplayServer.get_name()!="headless"
+	var win := get_window()
+	var bounds := DisplayServer.screen_get_usable_rect(win.current_screen).size if desktop else Vector2i(1920,1080)
+	for s in SIZES:
+		if s.x<=bounds.x and s.y<=bounds.y: modes.append(s)
+	if config.has_section_key("video","size"):
+		resolution = maxi(0,modes.find(config.get_value("video","size")))
+		_apply_display()
+	else:
+		_sync_display()
+	_menu.name = "Modal"
+	_menu.color = Color(.055,.022,.06,.53)
+	_menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu.hide()
+	add_child(_menu)
+	_menu.resized.connect(_layout)
 
+func _sync_display() -> void:
+	if get_window().mode == Window.MODE_WINDOWED:
+		resolution = maxi(0,modes.find(get_window().size))
+		if resolution==0:
+			modes.append(get_window().size)
+			resolution = modes.size()-1
+	else: resolution = 0
+
+func _apply_display() -> void:
+	if not desktop: return
+	var win := get_window()
+	if resolution==0:
+		win.mode = Window.MODE_FULLSCREEN
+	else:
+		var rect := DisplayServer.screen_get_usable_rect(win.current_screen)
+		win.mode = Window.MODE_WINDOWED
+		win.size = modes[resolution]
+		win.position = rect.get_center()-win.size/2
+
+func _mix() -> void:
+	for bus in ["Music","SFX"]:
+		var amount := music if bus=="Music" else effects
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_mute(index,amount==0)
+		AudioServer.set_bus_volume_db(index,linear_to_db(maxf(.001,amount*.1)))
+
+func _load_locale(code: String) -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://esc/locales/%s.json"%code))
+	if data is Dictionary:
+		locale = code
+		_dictionary = data
+		TranslationServer.set_locale(locale)
 
 func text(key: String) -> String:
-	return str(_dictionary.get(key, key))
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		var key_event := event as InputEventKey
-		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
-			Foley.cue("deal")
-			_menu.visible = not _menu.visible
-			get_viewport().set_input_as_handled()
-			return
-	if event is InputEventMouseButton and _menu.visible:
-		var mouse_event := event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
-			_menu.hide()
-			get_viewport().set_input_as_handled()
-
-
-func _load_saved_locale() -> void:
-	var config := ConfigFile.new()
-	if config.load(SETTINGS_PATH) == OK:
-		var saved := str(config.get_value("language", "locale", "ru"))
-		if LOCALE_FILES.has(saved):
-			locale = saved
-
-
-func _load_dictionary() -> void:
-	_dictionary.clear()
-	var path: String = LOCALE_FILES.get(locale, LOCALE_FILES["ru"])
-	if not FileAccess.file_exists(path):
-		push_error("LocaleManager: translation file missing: %s" % path)
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if parsed is Dictionary:
-		_dictionary = parsed
-	else:
-		push_error("LocaleManager: invalid JSON translation file: %s" % path)
-
-
-func _build_menu() -> void:
-	_shade = ColorRect.new()
-	_shade.name = "LanguageMenuShade"
-	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.color = Color(0.015, 0.012, 0.025, 0.78)
-	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_shade)
-	_menu = _shade
-	var center := CenterContainer.new()
-	center.name = "LanguageMenuCenter"
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shade.add_child(center)
-	var buttons_box := VBoxContainer.new()
-	buttons_box.name = "LanguageButtons"
-	buttons_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons_box.add_theme_constant_override("separation", 18)
-	buttons_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(buttons_box)
-	_add_language_button(buttons_box, "ru", "LANGUAGE_RUSSIAN")
-	_add_language_button(buttons_box, "zh_CN", "LANGUAGE_CHINESE")
-
-
-func _add_language_button(parent: VBoxContainer, code: String, label_key: String) -> void:
-	var button := Button.new()
-	button.name = "Language_%s" % code
-	button.custom_minimum_size = Vector2(340.0, 76.0)
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.focus_mode = Control.FOCUS_NONE
-	BroodUI.style(button,28)
-	button.add_theme_stylebox_override("normal",BroodUI.box(Color("412f2c"),BroodUI.RIM,12,2,5))
-	button.add_theme_stylebox_override("hover",BroodUI.box(Color("295055"),Color("95dfce"),12,2,5))
-	button.add_theme_stylebox_override("pressed",BroodUI.box(BroodUI.INK,BroodUI.RIM,12))
-	button.mouse_entered.connect(Foley.cue.bind("hover"))
-	button.pressed.connect(_select_locale.bind(code))
-	parent.add_child(button)
-	_buttons[code] = {"button": button, "key": label_key}
-
-
-func _apply_button_labels() -> void:
-	for code in _buttons:
-		var entry: Dictionary = _buttons[code]
-		var button := entry["button"] as Button
-		button.text = text(str(entry["key"]))
-
+	return str(_dictionary.get(key,key))
 
 func _select_locale(code: String) -> void:
-	if not LOCALE_FILES.has(code):
-		return
-	Foley.cue("drop")
-	locale = code
-	_load_dictionary()
-	var config := ConfigFile.new()
-	config.set_value("language", "locale", locale)
-	if config.save(SETTINGS_PATH) != OK:
-		push_warning("LocaleManager: could not save language setting.")
-	_apply_button_labels()
+	if not code in LANGS: return
+	_load_locale(code)
+	config.set_value("language","locale",locale)
+	_save()
 	_refresh_scene_tree(get_tree().root)
-	_menu.hide()
+	if page=="settings": _refresh()
 
+func _save() -> void:
+	if config.save(settings_path)!=OK: push_warning("Settings could not be saved")
 
 func _refresh_scene_tree(node: Node) -> void:
-	if node == null or not is_instance_valid(node):
-		return
-	if node.has_method("_retranslate_interface"):
-		node.call("_retranslate_interface")
-	for child in node.get_children():
-		_refresh_scene_tree(child)
+	if node.has_method("_retranslate_interface"): node.call("_retranslate_interface")
+	for child in node.get_children(): _refresh_scene_tree(child)
+
+func _title() -> bool:
+	return get_tree().get_first_node_in_group("title_screen")!=null
+
+func _input(e: InputEvent) -> void:
+	var escape: bool = e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE
+	var right: bool = e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_RIGHT
+	if escape or (_menu.visible and right):
+		get_viewport().set_input_as_handled()
+		if _menu.visible: back()
+		elif not _title(): pause_game()
+
+func _open(mode: String, dimensions: Vector2) -> void:
+	if not _menu.visible:
+		var focused := get_viewport().gui_get_focus_owner()
+		previous_focus = weakref(focused) if focused else null
+		was_paused = get_tree().paused
+		get_tree().call_group("mutation_drag","cancel_drag")
+		get_tree().call_group("shop_hover","hide")
+		get_tree().paused = true
+		_menu.show()
+	if is_instance_valid(panel):
+		panel.hide()
+		panel.queue_free()
+	page = mode
+	panel = BroodPopup.new()
+	panel.size = dimensions
+	_menu.add_child(panel)
+	_layout()
+	Foley.cue("deal")
+	var fade = panel.create_tween()
+	fade.tween_property(panel,"modulate:a",1.0,.13).from(.3)
+
+func _layout() -> void:
+	if not is_instance_valid(panel): return
+	var screen := get_viewport().get_visible_rect().size
+	var k := minf(screen.x/1390.0,screen.y/850.0)
+	panel.scale = Vector2.ONE*k
+	panel.position = ((screen-panel.size*k)*.5).round()
+
+func _button(area: Rect2,key: String,color: Color,icon: String,action: Callable,fs:=25) -> Button:
+	var b = W.make(panel,area,key,color,fs,icon,action)
+	b.caption = text(key)
+	return b
+
+func pause_game() -> void:
+	if _title(): return
+	_open("pause",Vector2(432,384))
+	panel.heading = text("SHOP_PAUSE")
+	_button(Rect2(40,111,352,68),"RESUME",W.GREEN,"play",resume).grab_focus()
+	_button(Rect2(40,196,352,62),"SETTINGS",W.COPPER,"settings",settings)
+	_button(Rect2(40,275,352,62),"LEAVE",W.BERRY,"quit",_confirm,23)
+
+func _confirm() -> void:
+	_open("confirm",Vector2(530,366))
+	panel.heading = text("CONFIRM")
+	panel.prompt = text("LOSS")
+	_button(Rect2(65,171,400,62),"BACK",W.GREEN,"back",pause_game).grab_focus()
+	_button(Rect2(65,253,400,62),"LEAVE",W.BERRY,"quit",_leave)
+
+func _leave() -> void:
+	resume()
+	get_tree().change_scene_to_file("res://menu/Title.tscn")
+
+func resume() -> void:
+	_menu.hide()
+	page = ""
+	get_tree().paused = was_paused
+	if previous_focus and is_instance_valid(previous_focus.get_ref()):
+		previous_focus.get_ref().grab_focus()
+	Foley.cue("return")
+
+func back() -> void:
+	if page=="pause" or _title(): resume()
+	else: pause_game()
+
+func settings() -> void:
+	_open("settings",Vector2(710,565))
+	if desktop: _sync_display()
+	for i in 4:
+		for step in [-1,1]:
+			var arrow := "left" if step<0 else "right"
+			var b := W.make(panel,Rect2(277 if step<0 else 616,117+i*88,61,57),arrow+str(i),W.COPPER,27,arrow,adjust.bind(i,step))
+			if step==1 and i==0: b.grab_focus()
+	_button(Rect2(182,461,346,63),"BACK",W.GREEN,"back",back)
+	_refresh()
+
+func _refresh() -> void:
+	panel.heading = text("SETTINGS")
+	panel.fields = [text("LANG"),text("DISPLAY"),text("MUSIC"),text("SFX")]
+	var s: Vector2i = modes[resolution]
+	panel.values = [NAMES[LANGS.find(locale)],text("FULL") if resolution==0 else "%d x %d"%[s.x,s.y],str(music*10)+"%",str(effects*10)+"%"]
+	panel.meters = [music,effects]
+	var button = panel.get_node("BACK")
+	button.caption = text("BACK")
+	button.queue_redraw()
+	panel.queue_redraw()
+
+func adjust(row: int, step: int) -> void:
+	match row:
+		0:
+			_select_locale(LANGS[posmod(LANGS.find(locale)+step,LANGS.size())])
+			return
+		1:
+			resolution = posmod(resolution+step,modes.size())
+			_apply_display()
+			config.set_value("video","size",modes[resolution])
+		2,3:
+			if row==2: music = clampi(music+step,0,10)
+			else: effects = clampi(effects+step,0,10)
+			_mix()
+			config.set_value("mix","music",music)
+			config.set_value("mix","effects",effects)
+	_save()
+	_refresh()

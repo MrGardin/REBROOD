@@ -10,7 +10,8 @@ const DOWN = Color("ff897e")
 const ACCENTS = [Color("ff9d72"),Color("ffe18a"),Color("ff8e9e"),Color("93efab")]
 
 static func num(n: float, places := 4) -> String:
-	return String.num(n,places).trim_suffix(".0").replace(".",",")
+	var s := String.num(n,places).trim_suffix(".0")
+	return s.replace(".",",") if TranslationServer.get_locale().begins_with("ru") else s
 
 static func signed_amount(n: float) -> String:
 	return ("+" if n>0 else "") + num(n)

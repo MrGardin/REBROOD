@@ -26,7 +26,7 @@ func _ready() -> void:
 	await offers()
 	await get_tree().create_timer(.75).timeout
 	print("REGRESSION CHECKS ",assertions," failures=",failures)
-	get_tree().quit(1 if failures else 0)
+	Score.shutdown(1 if failures else 0)
 
 func combat() -> void:
 	var arena := preload("res://mutations/Arena.gd").new()

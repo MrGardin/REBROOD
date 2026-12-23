@@ -83,4 +83,4 @@ func _ready() -> void:
 	await get_tree().create_timer(1.2).timeout
 	print("RUN CHECKS failures=",failed)
 	await get_tree().process_frame
-	get_tree().quit(1 if failed>0 else 0)
+	Score.shutdown(1 if failed>0 else 0)

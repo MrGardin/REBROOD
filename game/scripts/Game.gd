@@ -21,6 +21,7 @@ var _queen_state_snapshot: Dictionary = {}
 
 
 func _ready() -> void:
+	Score.start_battle()
 	add_child(preload("res://scripts/ScanlineOverlay.gd").new())
 
 	if not RunSession.run_initialized:
@@ -98,7 +99,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 		if _find_swarm_stats_recursive(unit) == null:
 			_cleanup_unit_fast(unit,true)
 
-	await get_tree().create_timer(CLEANUP_ANIMATION_GRACE).timeout
+	await get_tree().create_timer(CLEANUP_ANIMATION_GRACE, false).timeout
 	# Let every living grublet complete its own three simulation seconds.
 	for unit in units_to_remove:
 		if not is_instance_valid(unit): continue

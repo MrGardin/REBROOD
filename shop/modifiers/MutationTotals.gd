@@ -1,6 +1,7 @@
 class_name MutationTotals
 extends Control
 var labels := {}
+var titles: Array[Label] = []
 var previous := {}
 var anim := {}
 func setup(_font: Font) -> void:
@@ -33,7 +34,8 @@ func setup(_font: Font) -> void:
 			BroodUI.style(l,26 if j else 15)
 			if j: labels[key] = l
 			else:
-				l.text = MutationSockets.NAMES[i]
+				titles.append(l)
+				l.text = LocaleManager.text("STAT"+str(i))
 				l.modulate = BroodUI.RIM
 	refresh()
 
@@ -60,3 +62,7 @@ func refresh() -> void:
 func reward(_delta: Dictionary) -> void:
 	refresh()
 	Foley.cue("gain")
+
+func _retranslate_interface() -> void:
+	for i in titles.size(): titles[i].text = LocaleManager.text("STAT"+str(i))
+	refresh()

@@ -98,6 +98,7 @@ func setup(
 	shop_button_texture: Texture2D,
 	interaction_guard: Callable
 ) -> void:
+	add_to_group("mutation_drag")
 	_sockets = RunSession.mutation_sockets
 	_orbit_layer = orbit_layer
 	_foreground_layer = foreground_layer
@@ -329,7 +330,7 @@ func _build_upgrade_control() -> void:
 	_foreground_layer.add_child(_upgrade_group)
 	_upgrade_counter = Label.new()
 	_upgrade_counter.name = "MutationSlotCounter"
-	_upgrade_counter.text = "ЯЧЕЙКИ МУТАЦИЙ\n0/3"
+	_upgrade_counter.text = LocaleManager.text("SHOP_SLOT_COUNTER") % [0,3]
 	_upgrade_counter.position = upgrade_counter_position
 	_upgrade_counter.size = upgrade_counter_size
 	_upgrade_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -358,7 +359,7 @@ func _build_upgrade_control() -> void:
 	_track_hover(_upgrade_button)
 	_upgrade_button_label = Label.new()
 	_upgrade_button_label.name = "UpgradeText"
-	_upgrade_button_label.text = "УЛУЧШИТЬ"
+	_upgrade_button_label.text = LocaleManager.text("SHOP_UPGRADE")
 	_upgrade_button_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_upgrade_button_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_upgrade_button_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -442,10 +443,7 @@ func _refresh_visuals() -> void:
 	if is_instance_valid(_upgrade_button):
 		_upgrade_button.disabled = _upgrade_animating or _unlocked_count >= SLOT_COUNT
 		_upgrade_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if _upgrade_button.disabled else Control.CURSOR_POINTING_HAND
-	var occupied := 0
-	for icon in _slot_items:
-		if is_instance_valid(icon): occupied += 1
-	_upgrade_counter.text = "ЯЧЕЙКИ МУТАЦИЙ\n%d/%d" % [occupied, _unlocked_count]
+	_retranslate_interface()
 
 func _on_upgrade_pressed() -> void:
 	if is_busy or _blocked_by_shop() or _unlocked_count >= SLOT_COUNT:
@@ -927,3 +925,11 @@ func inspect_at(point: Vector2) -> Dictionary:
 func _over_icon(icon: Control, point: Vector2) -> bool:
 	var p := icon.get_global_transform().affine_inverse()*point
 	return p.distance_to(icon.size*0.5) <= icon.size.x*0.51
+
+func _retranslate_interface() -> void:
+	if is_instance_valid(_upgrade_button_label):
+		_upgrade_button_label.text = LocaleManager.text("SHOP_UPGRADE")
+		var used := 0
+		for icon in _slot_items:
+			if is_instance_valid(icon): used+=1
+		_upgrade_counter.text = LocaleManager.text("SHOP_SLOT_COUNTER") % [used,_unlocked_count]

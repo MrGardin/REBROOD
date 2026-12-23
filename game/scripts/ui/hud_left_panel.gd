@@ -63,45 +63,10 @@ func _ready() -> void:
 
 
 func _retranslate_interface() -> void:
-	var queen_label := find_child("QueenLabel", true, false) as Label
-	if queen_label != null:
-		queen_label.text = LocaleManager.text("HUD_QUEEN")
-	if is_instance_valid(exp_bar):
-		var current_text := ""
-		if exp_bar.has_method("get_text"):
-			current_text = str(exp_bar.call("get_text"))
-		else:
-			for child in exp_bar.get_children():
-				if child is Label:
-					current_text = (child as Label).text
-					break
-		var level := _extract_level_number(current_text)
-		exp_bar.set_text(LocaleManager.text("HUD_LEVEL_VALUE") % level)
-	if is_instance_valid(coins_row):
-		var title := LocaleManager.text("HUD_COINS")
-		if coins_row.has_method("set_title_text"):
-			coins_row.call("set_title_text", title)
-		elif coins_row.has_method("set_label_text"):
-			coins_row.call("set_label_text", title)
-		else:
-			_update_stat_row_title(coins_row, title)
-
-
-func _extract_level_number(value: String) -> int:
-	var regex := RegEx.new()
-	regex.compile("[0-9]+")
-	var result := regex.search(value)
-	return maxi(int(result.get_string()), 1) if result != null else 1
-
-
-func _update_stat_row_title(row: HUDStatRow, value: String) -> void:
-	if row == null:
-		return
-	for child in row.get_children():
-		if child is Label and child.name.to_lower().contains("title"):
-			(child as Label).text = value
-			return
-
+	var queen := find_child("QueenLabel",true,false) as Label
+	if queen: queen.text = LocaleManager.text("HUD_QUEEN")
+	if exp_bar: exp_bar.set_text(LocaleManager.text("HUD_LEVEL_VALUE") % exp_bar.level_number)
+	if coins_row: coins_row.set_title_text(LocaleManager.text("HUD_COINS"))
 
 func _make_spacer(height: float) -> Control:
 	var spacer := Control.new()

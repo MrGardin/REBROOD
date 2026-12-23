@@ -336,13 +336,6 @@ func _retranslate_interface() -> void:
 		_continue_label.text = LocaleManager.text("SHOP_CONTINUE")
 	if is_instance_valid(_reset_label):
 		_reset_label.text = LocaleManager.text("SHOP_RESET")
-	if is_instance_valid(_shop_hint_container):
-		_populate_animated_glyphs(
-			LocaleManager.text("SHOP_HINT"), _shop_hint_container,
-			_shop_hint_glyphs, "GlyphHolder", "Glyph", SHOP_HINT_FONT_SIZE,
-			SHOP_HINT_OUTLINE_SIZE, 24.0, SHOP_HINT_BOB_HEIGHT,
-			SHOP_HINT_BOB_TIME, SHOP_HINT_STAGGER, true
-		)
 	if is_instance_valid(_pause_text_container):
 		_populate_animated_glyphs(
 			LocaleManager.text("SHOP_PAUSE"), _pause_text_container,
@@ -496,7 +489,9 @@ func _build_shop_headings() -> void:
 func _build_pause_control() -> void:
 	_pause_icon = PauseIconDrawer.new()
 	_pause_icon.name = "PauseIcon"
-	_pause_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_icon.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_icon.gui_input.connect(_pause_input)
+	_pause_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_foreground_layer.add_child(_pause_icon)
 	_track(_pause_icon)
 
@@ -504,7 +499,9 @@ func _build_pause_control() -> void:
 	_pause_text_container.name = "PauseAnimatedText"
 	_pause_text_container.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_pause_text_container.add_theme_constant_override("separation", 0)
-	_pause_text_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_text_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_text_container.gui_input.connect(_pause_input)
+	_pause_text_container.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_foreground_layer.add_child(_pause_text_container)
 	_track(_pause_text_container)
 
@@ -699,7 +696,7 @@ func _roll_modifiers() -> void:
 
 func _refresh_quota() -> void:
 	var n := RunSession.mutation_sockets.reserve.size()
-	_quota.text = "" if n == 0 else "В запасе  %d" % n
+	_quota.text = "" if n == 0 else LocaleManager.text("RESERVE") % n
 	var guide := LocaleManager.text("SHOP_HINT")
 	if guide!=_shop_hint_container.get_meta("guide",""):
 		_shop_hint_container.set_meta("guide",guide)
@@ -1261,3 +1258,8 @@ func _inspect_cursor() -> void:
 				_inspect.show_info(pos,factor,_offered_elements[i],{},-1,true)
 				return
 	_inspect.hide()
+
+func _pause_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		LocaleManager.pause_game()

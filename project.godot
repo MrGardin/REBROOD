@@ -13,7 +13,7 @@ config_version=5
 config/name="Rebrood"
 config/description="Beta Test Build"
 config/version="0.0.13"
-run/main_scene="uid://sr41yc5jma5n"
+run/main_scene="res://menu/Title.tscn"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 Foley="*res://scripts/Foley.gd"
 RunSession="*res://game/scripts/RunSession.gd"
+Score="*res://game/scripts/MusicManager.gd"
 LocaleManager="*res://esc/LocaleManager.gd"
 
 [display]

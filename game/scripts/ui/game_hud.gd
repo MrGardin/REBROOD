@@ -313,6 +313,7 @@ func set_experience(current: float, needed: float, level: int) -> void:
 	needed = maxf(needed, 1.0)
 	current = clampf(current, 0.0, needed)
 	_left_panel.exp_bar.set_ratio(current / needed)
+	_left_panel.exp_bar.level_number = maxi(level,1)
 	_left_panel.exp_bar.set_text(LocaleManager.text("HUD_LEVEL_VALUE") % maxi(level, 1))
 
 

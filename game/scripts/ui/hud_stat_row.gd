@@ -50,6 +50,7 @@ func setup(
 	add_child(col)
 
 	var cap := HUDFactory.make_label(caption, HUDTheme.FS_CAP, HUDTheme.COL_GOLD, 3)
+	cap.name = "RowTitle"
 	col.add_child(cap)
 
 	_value_label = HUDFactory.make_label(value_text, value_font_size, value_color)
@@ -91,3 +92,7 @@ func pop_value(scale_up: float = 1.15) -> void:
 	var tw := create_tween()
 	tw.tween_property(_value_label, "scale", Vector2(scale_up, scale_up), 0.10).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_value_label, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_SINE)
+
+func set_title_text(value: String) -> void:
+	var title := find_child("RowTitle",true,false) as Label
+	if title: title.text = value

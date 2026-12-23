@@ -4,10 +4,8 @@ signal loadout_changed
 const SWARM := preload("res://data/swarms/Grublet.tres")
 const QUEEN := preload("res://data/queens/StarterQueen.tres")
 const PARAMETERS := [&"damage", &"summon_rate", &"max_health", &"health_regen"]
-const NAMES := ["Урон", "Яиц/с", "Здоровье", "Лечение/с"]
 const STEP := [0.08, 0.01, 0.5, 0.01]
 const TINT := [Color("ffe1a1"), Color("54baff"), Color("d08aff"), Color("ffac32")]
-const GRADES := ["Обычный", "Редкий", "Эпический", "Легендарный"]
 var attachments := {}
 var loose := {}
 var reserve: Array[Dictionary] = []

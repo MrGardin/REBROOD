@@ -6,6 +6,7 @@ extends Control
 var _fill: ColorRect
 var _fill_mat: ShaderMaterial
 var _label: Label
+var level_number := 1
 var _particles: GPUParticles2D
 
 var _bar_w: float

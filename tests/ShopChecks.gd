@@ -139,9 +139,9 @@ func _ready() -> void:
 	for k in Foley.bank:
 		var wav: AudioStreamWAV=Foley.bank[k]
 		check(wav!=null and wav.get_length()>0 and wav.loop_mode==0,"sound "+k)
-	check(AudioServer.get_bus_index("Music")==-1 and not DirAccess.dir_exists_absolute("res://audio/music"),"music")
+	check(AudioServer.get_bus_index("Music")>=0 and Score.current=="market","market music")
 	await shop.play_exit()
 	shop.queue_free()
 	await get_tree().create_timer(0.85).timeout
 	print("SHOP CHECKS ",get_viewport().get_visible_rect().size," failures=",failures)
-	get_tree().quit(1 if failures else 0)
+	Score.shutdown(1 if failures else 0)
