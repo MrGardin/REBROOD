@@ -52,7 +52,7 @@ const MUSIC_BUS: StringName = &"Music"
 #  СОСТОЯНИЕ
 # ============================================================
 
-var music_enabled: bool = true
+var music_enabled: bool = false
 var music_volume: float = 0.7
 
 var _player: AudioStreamPlayer = null

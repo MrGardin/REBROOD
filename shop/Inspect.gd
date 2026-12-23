@@ -29,11 +29,11 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 		if not record.is_empty():
 			symbol = ModifierTile.glyph(record)
 			accent = MS.TINT[record.tier]
-			title = MS.GRADES[record.tier] + "  /  " + kind(record)
+			title = MS.GRADES[record.tier] + " · " + kind(record)
 			if record.kind == "gain":
-				line("База +%s   •   Накоплено +%s" % [num(record.value),num(record.growth)])
+				line("Эффект: +%s · растёт на +%s после волны" % [num(record.value),num(record.growth)])
 				var m := 2.0 if record.parameter == &"summon_rate" and &"twins" in sockets.equipped else 1.0
-				line("Сейчас: %s   •   За волну: +%s" % [num(m*MS.current()[record.parameter]),num(m*plan.amounts.get(face,record.value+record.growth))])
+				line("Сейчас: %s · после волны: +%s" % [num(m*MS.current()[record.parameter]),num(m*plan.amounts.get(face,record.value+record.growth))])
 				if m > 1.0: line("С учётом двойного призыва")
 			elif record.kind == "feed":
 				line("В конце волны каждый источник здесь")
@@ -69,7 +69,6 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 					if event[3] == i and r.kind == "feed": amount = "+20%"
 				line("%d   %s   %s" % [i+1,kind(r),amount],r)
 			if ring.is_empty(): line("Вставьте кружок в свободную ячейку")
-		if data and id not in sockets.equipped: line("Бонусы работают только на подиуме")
 		size = Vector2(392,76+rows.size()*36)
 		queue_redraw()
 	show()
@@ -93,8 +92,8 @@ func describe(data: ElementData) -> void:
 	var p := data.parameters
 	match data.element_id:
 		&"curse":
-			line("20%: обычный робот атакует своих")
-			line("Через 3 с исчезает, если нет кокона")
+			line("Шанс 20%: робот атакует ближайшего врага")
+			line("Без защитной оболочки исчезает через 3 с")
 		&"spark":
 			line("Цепь до 3 соседей   •   Радиус 160")
 			line("Урон по цепи: 50%, 32%, 21%")
@@ -130,7 +129,7 @@ func describe(data: ElementData) -> void:
 			line("Волна каждые %s с   •   Радиус 150" % num(t*1.5))
 			line("Урон от центра к краю: %s — %s" % [num(d*1.3),num(d*0.31)])
 		&"vortex":
-			line("Стягивает врагов в радиусе 132")
+			line("Притягивает врагов поблизости")
 			line("Длительность 1,05 с   •   Откат %s с" % num(t*2.6))
 
 func plate(rect: Rect2, bg: String, edge: Color, raised := false) -> void:

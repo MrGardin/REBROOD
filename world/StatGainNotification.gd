@@ -50,7 +50,7 @@ func _build_ui() -> void:
 	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_value_label.add_theme_font_override("font", FONT)
 	_value_label.add_theme_font_size_override("font_size", value_font_size)
-	_value_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.35, 1.0))
+	_value_label.add_theme_color_override("font_color", Color("ffdf90"))
 	_value_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
 	_value_label.add_theme_constant_override("outline_size", outline_size)
 	_row.add_child(_value_label)
@@ -60,8 +60,8 @@ func _build_ui() -> void:
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_label.add_theme_font_override("font", FONT)
 	_name_label.add_theme_font_size_override("font_size", name_font_size)
-	_name_label.add_theme_color_override("font_color", Color.WHITE)
-	_name_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	_name_label.add_theme_color_override("font_color", Color("fff4d6"))
+	_name_label.add_theme_color_override("font_outline_color", Color("342417"))
 	_name_label.add_theme_constant_override("outline_size", outline_size)
 	_row.add_child(_name_label)
 

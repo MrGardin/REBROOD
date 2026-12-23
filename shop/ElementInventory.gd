@@ -32,7 +32,16 @@ static var _catalog: Array[ElementData] = []
 static func get_catalog() -> Array[ElementData]:
 	if _catalog.is_empty():
 		var directory := "res://shop/elements/"
-		var files := ResourceLoader.list_directory(directory)
+		var files: Array[String] = []
+		var dir := DirAccess.open(directory)
+		if dir != null:
+			dir.list_dir_begin()
+			var entry := dir.get_next()
+			while not entry.is_empty():
+				if not dir.current_is_dir():
+					files.append(entry)
+				entry = dir.get_next()
+			dir.list_dir_end()
 		files.sort()
 		var seen := {}
 		for file in files:
