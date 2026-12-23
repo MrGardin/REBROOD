@@ -117,7 +117,8 @@ func _input(e: InputEvent) -> void:
 	if escape or (_menu.visible and right):
 		get_viewport().set_input_as_handled()
 		if _menu.visible: back()
-		elif not _title(): pause_game()
+		elif _title(): get_tree().call_group("title_screen","_close_guide")
+		else: pause_game()
 
 func _open(mode: String, dimensions: Vector2) -> void:
 	if not _menu.visible:
@@ -128,6 +129,7 @@ func _open(mode: String, dimensions: Vector2) -> void:
 		get_tree().call_group("shop_hover","hide")
 		get_tree().paused = true
 		_menu.show()
+		get_tree().call_group("wave_quest","set_overlay",true)
 	if is_instance_valid(panel):
 		panel.hide()
 		panel.queue_free()
@@ -145,7 +147,9 @@ func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var k := minf(screen.x/1390.0,screen.y/850.0)
 	panel.scale = Vector2.ONE*k
-	panel.position = ((screen-panel.size*k)*.5).round()
+	var extent: Vector2 = panel.size
+	if panel.has_node("QuestCard"): extent.x += 664
+	panel.position = ((screen-extent*k)*.5).round()
 
 func _button(area: Rect2,key: String,color: Color,icon: String,action: Callable,fs:=25) -> Button:
 	var b = W.make(panel,area,key,color,fs,icon,action)
@@ -156,6 +160,13 @@ func pause_game() -> void:
 	if _title(): return
 	_open("pause",Vector2(432,384))
 	panel.heading = text("SHOP_PAUSE")
+	var q := get_tree().get_first_node_in_group("wave_quest")
+	if q and (q.visible or (q.finished and q.manager.is_wave_running)) and not RunSession.shop_pending:
+		var card := preload("res://game/quests/QuestCard.gd").new()
+		panel.add_child(card)
+		card.setup(q,false)
+		card.position = Vector2(466,0)
+		_layout()
 	_button(Rect2(40,111,352,68),"RESUME",W.GREEN,"play",resume).grab_focus()
 	_button(Rect2(40,196,352,62),"SETTINGS",W.COPPER,"settings",settings)
 	_button(Rect2(40,275,352,62),"LEAVE",W.BERRY,"quit",_confirm,23)
@@ -173,6 +184,7 @@ func _leave() -> void:
 
 func resume() -> void:
 	_menu.hide()
+	get_tree().call_group("wave_quest","set_overlay",false)
 	page = ""
 	get_tree().paused = was_paused
 	if previous_focus and is_instance_valid(previous_focus.get_ref()):

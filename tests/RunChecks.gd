@@ -16,6 +16,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().root.add_child(game)
 	get_tree().current_scene=game
+	await get_tree().process_frame
+	game.forage.dismiss()
 	await get_tree().create_timer(0.75).timeout
 	var mob = preload("res://units/robots/tierA/TierA.tscn")
 	var ally = mob.instantiate()

@@ -16,6 +16,7 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	var game = get_tree().current_scene
 	await wait(2.9)
+	game.forage.dismiss()
 	LocaleManager.pause_game()
 	await wait(1.5)
 	LocaleManager.panel.get_node("SETTINGS").pressed.emit()

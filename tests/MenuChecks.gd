@@ -69,6 +69,8 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	var game = get_tree().current_scene
 	var wave = game.wave_manager
+	await get_tree().process_frame
+	game.forage.dismiss()
 	await wait(1.17)
 	esc()
 	var at: float = wave.get_wave_time_left()

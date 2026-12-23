@@ -93,8 +93,8 @@ func _appear(t: float) -> void:
 	reveal = t
 	modulate.a = t
 
-func describe(data: ElementData) -> void:
-	var d := float(MS.current().damage)
+func describe(data: ElementData, base_damage := -1.0) -> void:
+	var d := base_damage if base_damage>=0 else float(MS.current().damage)
 	var p := data.parameters
 	var values := {
 		"burn": str(roundi(d*float(p.get("damage_fraction",0)))),

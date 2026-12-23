@@ -7,6 +7,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().root.add_child(game)
 	get_tree().current_scene=game
+	await get_tree().process_frame
+	game.forage.dismiss()
 	get_viewport().warp_mouse(Vector2(9,9))
 	await get_tree().create_timer(0.46).timeout
 	var chain := preload("res://effects/Resonance.gd").new()

@@ -5,12 +5,24 @@ uniform float ratio = 1.77;
 uniform float orbit = 0.263;
 uniform float density : hint_range(0.0,1.0) = 1.0;
 void fragment() {
-    // Leave the clearing visible beneath the wheel, with only a warm vignette.
+    // Slow currents of tinted nectar, with a quiet clearing for the sockets.
     vec2 q = (UV-origin)*vec2(ratio,1.0);
-    float radius = length(q);
-    float shadow = 0.33 + 0.24*smoothstep(0.13,0.64,radius);
-    float ring = 1.0-smoothstep(0.0013,0.0039,abs(radius-orbit));
-    float dash = ring*step(0.52,fract(atan(q.y,q.x+0.0001)*15.279));
-    COLOR = vec4(mix(vec3(0.106,0.046,0.094),vec3(1.0,0.81,0.47),dash),
-                 COLOR.a*density*mix(shadow,0.78,dash));
+    float r = length(q);
+    float a = atan(q.y,q.x+0.00001);
+    float t = TIME * 0.16;
+    float flow = a*5.0 + r*14.0 - t + sin(3.0*a-5.0*r+t)*0.57;
+    float stripe = cos(flow) + 0.30*sin(2.0*flow+r*8.0+t);
+    float wash = sin(21.0*r + 0.8*stripe - t);
+    float pool = stripe*0.71 + wash*0.42;
+    vec3 base = mix(vec3(0.16,0.33,0.32),vec3(0.25,0.47,0.38),smoothstep(-0.82,-0.76,pool));
+    base = mix(base,vec3(0.39,0.55,0.36),smoothstep(0.02,0.07,pool));
+    base = mix(base,vec3(0.62,0.66,0.36),smoothstep(0.77,0.83,pool));
+    float light = 1.0-smoothstep(0.04,0.63,r);
+    vec3 dye = mix(base,vec3(1.0,0.81,0.42),0.77*light);
+    dye = mix(dye,vec3(0.15,0.12,0.21),0.44*smoothstep(0.41,1.22,r));
+    float dist = abs(r-orbit);
+    dye = mix(dye,vec3(0.31,0.20,0.18),0.35*(1.0-smoothstep(0.0,0.035,dist)));
+    float ring = 1.0-smoothstep(0.0013,0.0039,dist);
+    float dash = ring*step(0.52,fract(a*15.27887));
+    COLOR = vec4(mix(dye,vec3(1.0,0.90,0.63),dash), COLOR.a*density);
 }

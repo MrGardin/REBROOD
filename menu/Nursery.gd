@@ -13,6 +13,7 @@ var clock := 0.0
 var cursor := Vector2.ZERO
 var spring := 0.0
 var actors: Array[Dictionary] = []
+var reading := false
 var grab := -1
 var hover := -1
 var press := Vector2.ZERO
@@ -97,13 +98,20 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	for i in 64:
-		var u := fposmod(clock*(.028+.005*(i%5))+i*.617,1)
-		var pos := Vector2(fmod(i*237.9,1240)+18*sin(i+u*7),735-780*u)+cursor*float(i%30)
-		var rad := 1.5+float(i%5)
-		draw_circle(pos,rad*2.1,Color("ff99bb13"))
-		draw_circle(pos,rad,Color(1,.65,.72,.46*sin(PI*u)))
-		if i%7==0: draw_texture_rect(GLINT,Rect2(pos-Vector2.ONE*10,Vector2.ONE*20),false)
+	# Two currents of translucent winged seeds drifting in the eddies.
+	for i in 15:
+		var u := fposmod(i*.618+clock*(.013+.002*(i%4)),1)
+		var a := u*TAU+i*.73
+		var p := Vector2(616,335)+Vector2(702*cos(a),418*sin(a))*(.74+.09*sin(i*7.1+clock*.35))
+		var wave := sin(clock*1.2+i)
+		draw_set_transform(p+cursor*(i%3)*10,a+1.1+wave*.38,Vector2.ONE*(.73+.25*wave))
+		for side in [-1,1]:
+			var h: float = side*(.7+.24*sin(clock*3+i))
+			draw_colored_polygon([Vector2(-2,0),Vector2(-13,-4*h),Vector2(-23,-14*h),Vector2(-12,-14*h),Vector2(-4,-9*h)],Color("ffdb852c"))
+			draw_line(Vector2(-1,0),Vector2(-18,-11*h),Color("ffebaa38"),1.7,true)
+		draw_line(Vector2(-3,0),Vector2(4,0),Color("ffdb8670"),3,true)
+	draw_set_transform(Vector2.ZERO)
+	if reading: return
 	for i in actors.size():
 		if actors[i].depth<0 or _behind_queen(i): _actor(i)
 	var bounce := spring*sin(spring*TAU*1.5)

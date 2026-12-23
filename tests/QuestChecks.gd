@@ -39,6 +39,9 @@ func _ready() -> void:
 	check(MutationSockets.current()=={&"damage":40,&"max_health":200,&"health_regen":25,&"summon_rate":20},"starting stats")
 	var prev := 0.0
 	for wave in range(1,17):
+		check(q.intro!=null,"briefing on each wave")
+		q.dismiss()
+		check(Score.current in Score.WAVES,"field music")
 		var rate := MutationSockets.jackpot_odds(wave)
 		check(rate>prev,"increasing chance")
 		prev = rate
@@ -60,6 +63,7 @@ func _ready() -> void:
 		if wave!=16: wm._finish_wave()
 		while not game._shop_instance or game._shop_instance._busy: await get_tree().process_frame
 		var shop=game._shop_instance
+		check(Score.current==Score.SHOPS[(wave-1)%3],"new shop record")
 		var ctrl: MutationSlotsController=shop._slots_controller
 		check((shop.machine!=null)==success,"eligible shop "+str(wave))
 		if success:

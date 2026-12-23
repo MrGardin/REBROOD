@@ -1,6 +1,13 @@
 extends Node
 ## Each location owns a playhead. Freeze inactive streams after the fade.
-const MARKET := preload("res://audio/score/market.ogg")
+const SHOPS := ["market","bazaar","snacks"]
+const RECORDS := {
+	"market":preload("res://audio/score/market.ogg"),
+	"bazaar":preload("res://audio/score/bazaar.ogg"),
+	"snacks":preload("res://audio/score/snacks.ogg")
+}
+var next_shop := 0
+const FADE := .88
 const WAVES := ["field", "swarm", "rush"]
 var current := ""
 var players := {}
@@ -13,12 +20,17 @@ var quitting := false
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	RunSession.shop_opened.connect(func(_wave): switch("market"))
+	RunSession.shop_opened.connect(func(_wave): _shop_track())
 	RunSession.shop_closed.connect(func(_wave): switch(WAVES[battle_index]))
+
+func _shop_track() -> void:
+	switch(SHOPS[next_shop])
+	next_shop = (next_shop+1)%SHOPS.size()
 
 func start_battle() -> void:
 	battle_index = 0
-	for key in WAVES + ["market"]:
+	next_shop = 0
+	for key in WAVES + SHOPS:
 		if players.has(key):
 			players[key].stop()
 			gains[key] = 0.0
@@ -27,9 +39,9 @@ func start_battle() -> void:
 func switch(key: String) -> void:
 	if quitting: return
 	if not players.has(key):
-		var stream: AudioStreamOggVorbis = MARKET if key=="market" else load("res://audio/score/%s.ogg" % key) as AudioStreamOggVorbis
+		var stream: AudioStreamOggVorbis = RECORDS[key] if key in SHOPS else load("res://audio/score/%s.ogg" % key) as AudioStreamOggVorbis
 		if not stream: return
-		stream.loop = not key in WAVES
+		stream.loop = key=="title"
 		var voice := AudioStreamPlayer.new()
 		voice.stream = stream
 		voice.bus = &"Music"
@@ -44,18 +56,31 @@ func switch(key: String) -> void:
 	if not player.playing: player.play()
 
 func _ended(key: String) -> void:
-	if key != current or not key in WAVES: return
+	if key != current: return
+	if key in SHOPS:
+		_shop_track()
+		return
+	if not key in WAVES: return
 	battle_index = (battle_index+1) % WAVES.size()
 	switch(WAVES[battle_index])
 
 func _process(delta: float) -> void:
+	if quitting: return
+	# Overlap the tail with the next record, even if the shop stays open.
+	if current in SHOPS:
+		var record: AudioStreamPlayer = players[current]
+		if record.playing and record.get_playback_position()>=record.stream.get_length()-FADE:
+			_shop_track()
 	duck = move_toward(duck,0.52 if get_tree().paused else 1.0,delta*2.6)
 	for key in players:
 		var voice: AudioStreamPlayer = players[key]
-		var f := move_toward(float(gains[key]),1.0 if key==current else 0.0,delta/0.88)
+		var f := move_toward(float(gains[key]),1.0 if key==current else 0.0,delta/FADE)
 		gains[key] = f
 		voice.volume_db = linear_to_db(maxf(.0001,sin(f*PI*.5)*duck))
-		if f==0 and voice.playing and not voice.stream_paused: voice.stream_paused=true
+		if f==0 and voice.playing and not voice.stream_paused:
+			if key in SHOPS and voice.get_playback_position()>=voice.stream.get_length()-FADE:
+				voice.stop()
+			else: voice.stream_paused=true
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: shutdown()

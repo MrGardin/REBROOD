@@ -35,6 +35,7 @@ func _ready() -> void:
 	Score.shutdown(1 if failures else 0)
 
 func _begin(_wave: int,_seconds: float) -> void:
+	game.forage.dismiss()
 	time=0
 	route=0
 	finished=false

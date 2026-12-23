@@ -106,9 +106,7 @@ void fragment() {
 	gel += .22*(1.-smoothstep(.0,.25,abs(x-shine_pos*aspect+y*.25)));
 	float bubble = length(vec2(fract(1.6*x+.16*TIME)-.5,y-.64-.085*sin(x*4.+TIME*3.)));
 	gel += .15*(1.-smoothstep(.04,.075,bubble));
-	float seam = abs(fract(UV.x*5.+.5)-.5)*aspect*.2;
 	vec3 pigment = mix(vec3(.16,.09,.16),gel+flash,wet);
-	pigment *= 1.-.20*(1.-smoothstep(.012,.035,seam));
 	COLOR = vec4(pigment,cover);
 }
 """

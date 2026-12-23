@@ -74,6 +74,15 @@ func _draw() -> void:
 func _icon(c: Vector2, w: float, col: Color) -> void:
 	var r := .45*w
 	match symbol:
+		"book":
+			for side in [-1,1]:
+				var d := Vector2(side*r,0)
+				var h := Vector2.DOWN*r
+				draw_colored_polygon([c+.07*d-.60*h,c+.48*d-.79*h,c+d-.73*h,c+d+.57*h,c+.52*d+.51*h,c+.07*d+.73*h],col)
+				draw_polyline([c+1.16*d-.51*h,c+1.16*d+.78*h,c+.5*d+.72*h,c+.08*d+.93*h],col,r*.11,true)
+				if col!=UI.INK:
+					for j in 3:
+						draw_line(c+.25*d+(.26*j-.38)*h,c+.8*d+(.26*j-.46)*h,face,r*.083,true)
 		"steam":
 			draw_texture_rect(preload("res://art/menu/steam.svg"),Rect2(c-Vector2.ONE*w*.5,Vector2.ONE*w),false,col)
 		"play":
@@ -89,3 +98,10 @@ func _icon(c: Vector2, w: float, col: Color) -> void:
 		"left","right","back":
 			var d := Vector2.LEFT if symbol!="right" else Vector2.RIGHT
 			draw_polyline([c-(d*.4+Vector2.UP*.64)*r,c+d*.4*r,c-(d*.4+Vector2.DOWN*.64)*r],col,r*.29,true)
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	var label := Label.new()
+	UI.style(label,20)
+	label.text = for_text
+	label.add_theme_stylebox_override("normal",UI.box(WALNUT,UI.RIM,9,2))
+	return label
