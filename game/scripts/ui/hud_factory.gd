@@ -19,17 +19,8 @@ static func get_font() -> FontFile:
 	return _font
 
 
-static func style_label(lbl: Control, size_px: int, color: Color, outline: int = 5) -> void:
-	var f := get_font()
-	if f != null:
-		lbl.add_theme_font_override("font", f)
-	lbl.add_theme_font_size_override("font_size", size_px)
-	lbl.add_theme_color_override("font_color", color)
-	lbl.add_theme_color_override("font_outline_color", HUDTheme.COL_OUTLINE)
-	lbl.add_theme_constant_override("outline_size", outline)
-	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	lbl.add_theme_constant_override("shadow_offset_x", 2)
-	lbl.add_theme_constant_override("shadow_offset_y", 2)
+static func style_label(lbl: Control, size_px: int, color: Color, _outline: int = 5) -> void:
+	BroodUI.style(lbl,size_px,color)
 
 
 static func make_label(text: String, size_px: int, color: Color, outline: int = 5) -> Label:
@@ -46,26 +37,17 @@ static func make_label(text: String, size_px: int, color: Color, outline: int = 
 
 ## Тёмный фон трека БЕЗ рамки — на нём обрезается заливка.
 static func make_track_style(track_color: Color, h: float) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = track_color
-	s.set_corner_radius_all(int(h * 0.5))
-	s.shadow_color = Color(0, 0, 0, 0.45)
-	s.shadow_size = 3
-	return s
+	return BroodUI.box(track_color,BroodUI.INK,roundi(h*0.33),0)
 
-
-## Чёрная рамка (прозрачный фон) — рисуется ПОВЕРХ заливки.
 static func make_border_style(h: float, border: int = 4) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0, 0, 0, 0)
-	s.border_color = HUDTheme.COL_BORDER
-	s.set_border_width_all(border)
-	s.set_corner_radius_all(int(h * 0.5))
-	s.shadow_color = Color(0, 0, 0, 0.05)
-	s.shadow_size = 6
-	s.shadow_offset = Vector2(0, 3)
-	return s
+	return BroodUI.box(Color.TRANSPARENT,HUDTheme.COL_BORDER,roundi(h*0.33),border)
 
+static func plaque() -> StyleBoxFlat:
+	var style := BroodUI.box(Color("33242aed"),Color("d4aa70"),16,3,6)
+	style.set_content_margin_all(13)
+	style.content_margin_left=18
+	style.content_margin_right=18
+	return style
 
 ## Пустой стиль-обёртка панели (только отступы, без фона/рамки).
 static func make_transparent_style() -> StyleBoxEmpty:

@@ -51,6 +51,7 @@ func closest(p: Vector2, radius: float) -> Array:
 func spawn(kind: String, u, bits: int, p: Vector2, life: float, radius: float) -> Dictionary:
 	var power: float = u.stats.damage if is_instance_valid(u) else 0.0
 	var e := {"kind":kind,"u":u,"bits":bits,"p":p,"start":p,"life":life,"age":0.0,"radius":radius,"power":power,"hits":{}}
+	Foley.cue(kind)
 	events.append(e)
 	return e
 

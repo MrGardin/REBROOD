@@ -76,6 +76,7 @@ func tick(u, dt: float) -> void:
 		windup -= dt
 		u._pose(0,0.22,-0.12)
 		if windup<=0:
+			Foley.cue("dash")
 			dash_time = 0.24
 			origin = p
 			if bits & MINE: field.mine(u,bits,p)

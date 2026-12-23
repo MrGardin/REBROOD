@@ -204,6 +204,7 @@ func _on_died() -> void:
 
 
 func _play_death_animation() -> void:
+	Foley.cue("fall")
 	var duration := maxf(death_duration, 0.1)
 
 	var fade_tween := create_tween()

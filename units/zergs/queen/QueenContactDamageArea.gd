@@ -1,7 +1,6 @@
 extends Area2D
 class_name QueenContactDamageArea
 
-const DAMAGE_NUMBER_FONT = preload("res://luckiestguyrus_bel_ukr_msdf.otf")
 
 ## Перетащи сюда ноду QueenRuntimeStats королевы.
 @export var queen_health: Node
@@ -14,7 +13,6 @@ const DAMAGE_NUMBER_FONT = preload("res://luckiestguyrus_bel_ukr_msdf.otf")
 @export var damage_number_offset: Vector2 = Vector2(0.0, -250.0)
 @export_range(0.1, 3.0, 0.1) var damage_number_duration: float = 0.8
 @export_range(8, 100, 1) var damage_number_font_size: int = 80
-@export_range(1, 30, 1) var damage_number_outline_size: int = 21
 
 var _enemies_in_contact: Array[Node2D] = []
 var _damage_timer: Timer
@@ -143,29 +141,11 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	label.add_theme_font_override("font", DAMAGE_NUMBER_FONT)
-	label.add_theme_font_size_override("font_size", damage_number_font_size)
-
-	if is_healing:
-		label.add_theme_color_override(
-			"font_color",
-			Color(0.2, 1.0, 0.35, 1.0)
-		)
-	else:
-		label.add_theme_color_override(
-			"font_color",
-			Color(1.0, 0.22, 0.18, 1.0)
-		)
-
-	label.add_theme_color_override(
-		"font_outline_color",
-		Color(0.0, 0.0, 0.0, 1.0)
-	)
-	label.add_theme_constant_override(
-		"outline_size",
-		damage_number_outline_size
-	)
-
+	BroodUI.style(label,damage_number_font_size,BroodUI.UP if is_healing else BroodUI.DOWN)
+	Foley.cue("heal" if is_healing else "hurt")
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size = label.get_minimum_size().max(Vector2(100,36))
+	label.position = damage_number_offset-label.size*0.5
 	label.z_as_relative = false
 	label.z_index = 3800
 	add_child(label)
@@ -176,7 +156,7 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 	tween.tween_property(
 		label,
 		"position",
-		label.position + Vector2(randf_range(-12.0, 12.0), -36.0),
+		label.position + Vector2(0, -48),
 		damage_number_duration
 	)
 
@@ -191,5 +171,5 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 
 
 func _format_amount(amount: float) -> String:
-	if not is_equal_approx(amount, roundf(amount)): return String.num(amount,3)
+	if not is_equal_approx(amount, roundf(amount)): return BroodUI.num(amount,3)
 	return str(roundi(amount))

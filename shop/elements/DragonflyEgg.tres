@@ -7,5 +7,5 @@
 script = ExtResource("1")
 category = 1
 element_id = &"dragonfly_egg"
-display_name = "Рывок вперёд"
+display_name = "Рывок"
 icon = ExtResource("2")

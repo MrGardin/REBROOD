@@ -38,23 +38,13 @@ func play(plan: Dictionary, slots: MutationSlotsController, panel: MutationTotal
 						paths.append([a,group[-1],group[j],start+0.025*(count%7),0.3,color,3])
 				count+=1
 				continue
-			if phase==0:
-				var host := slots._slot_items[RunSession.mutation_sockets.equipped.find(e[1])]
-				for tile in host.get_children():
-					if not tile is ModifierTile: continue
-					var face: int = tile.get_meta("face")
-					if face == e[2]:
-						var suction := tile.create_tween().set_parallel()
-						suction.tween_property(tile,"scale",Vector2(0.1,0.1),0.26)
-						suction.tween_property(tile,"global_position",b-tile.pivot_offset,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-					elif face == e[3]:
-						var pop := tile.create_tween()
-						pop.tween_property(tile,"scale",Vector2.ONE*1.4,0.12).set_delay(0.24)
-						pop.tween_property(tile,"scale",Vector2.ONE,0.18)
 			var arc := a.direction_to(b).orthogonal()*minf(145,24+a.distance_to(b)*0.22)*(1 if count%2 else -1)
-			paths.append([a,(a+b)*0.5+arc,b,start+0.025*(count%7),0.6 if phase==2 else 0.3,color,phase])
+			paths.append([a,(a+b)*0.5+arc,b,start+0.025*(count%7),0.6 if phase==2 else 0.3,color,phase,ModifierTile.ICONS[e[3]] if phase==2 else ModifierTile.ICONS[&"double"]])
 			count += 1
-		if count: start += (0.61 if phase==2 else 0.34)+minf(0.15,0.025*(count-1))
+		if count:
+			var sound := create_tween()
+			sound.tween_callback(Foley.cue.bind(["double","feed","open"][phase])).set_delay(start)
+			start += (0.61 if phase==2 else 0.34)+minf(0.15,0.025*(count-1))
 	var tw := create_tween()
 	tw.tween_method(_tick,0.0,start,start)
 	tw.tween_callback(panel.reward.bind(plan.delta))
@@ -70,17 +60,19 @@ func _draw() -> void:
 		var t: float = (clock-f[3])/f[4]
 		if t<0 or t>1.55: continue
 		var col: Color = f[5]
+		var glow := preload("res://art/shop/glint.svg")
 		if t<1:
-			for j in range(5,-1,-1):
-				var x := maxf(0,t-j*0.045)
-				var p: Vector2 = f[0].bezier_interpolate(f[1],f[1],f[2],x*x)
-				var r := (9.0-j*1.4)*(0.8+0.35*sin(PI*x))
-				draw_circle(p,r*1.7,Color(col,0.16),true,-1,true)
-				draw_circle(p,r,col,true,-1,true)
-				draw_circle(p-Vector2.ONE*r*0.25,r*0.47,Color.WHITE,true,-1,true)
-				if f[6]==0 and j==0: draw_string(ModifierTile.FONT,p+Vector2(-10,-9),"×2",0,-1,19,col)
+			var p: Vector2 = f[0].bezier_interpolate(f[1],f[1],f[2],smoothstep(0.0,1.0,t))
+			for j in range(1,4):
+				var x := maxf(0,t-j*0.053)
+				var tail: Vector2 = f[0].bezier_interpolate(f[1],f[1],f[2],smoothstep(0.0,1.0,x))
+				var w := (21.0-4*j)*sin(PI*x)
+				draw_texture_rect(glow,Rect2(tail-Vector2.ONE*w/2,Vector2.ONE*w),false,Color(col,0.87))
+			var span := Vector2.ONE*(15+21*sin(PI*t))
+			BroodUI.stamp(self,f[7] if f.size()>7 else ModifierTile.ICONS[&"feed"],Rect2(p-span*0.5,span))
 		else:
 			var u := (t-1)/0.55
-			for j in (12 if f[6]==1 else 7):
-				var dir := Vector2.from_angle(j*2.4+u*0.45)
-				draw_circle(f[2]+dir*sqrt(u)*(64 if f[6]==1 else 29),5*(1-u),Color(col,1-u),true,-1,true)
+			for j in 3:
+				var dir := Vector2.UP.rotated((j-1)*0.94+u*0.25)
+				var span := Vector2.ONE*21*sin(u*PI)
+				draw_texture_rect(glow,Rect2(f[2]+dir*sqrt(u)*36-span*0.5,span),false)

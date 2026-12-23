@@ -1,164 +1,183 @@
 extends Control
+## Compact, read-only preview. Only RunSession.settle_shop commits per-wave growth.
 const MS = preload("res://shop/modifiers/MutationSockets.gd")
-const FONT = preload("res://AminahsSchoolbookSansSerif-Bold.ttf")
-var rows := []
+const UI = preload("res://scripts/BroodUI.gd")
+const WIDTH := 354
+const GAINS := ["Урон", "Кладка", "Здоровье", "Лечение"]
+const HELP := ["К урону бойцов за каждую волну", "К скорости кладки за каждую волну", "К запасу здоровья королевы за волну", "К лечению королевы за волну"]
+var rows: Array[String] = []
 var title := ""
-var accent := Color("ffdf90")
+var grade := ""
+var accent := UI.RIM
 var symbol: Texture2D
 var last_key := ""
-var refresh_at := 0
+var value := ""
+var tint := UI.UP
+var traits := false
+var target_icon: Texture2D
+var reveal := 1.0
+var entry: Tween
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	z_index = 90
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
 
 func show_info(point: Vector2, factor: float, data: ElementData, record: Dictionary, face: int, stock: bool) -> void:
 	var id := data.element_id if data else &""
-	var key := str(id,face,stock,record,RunSession.mutation_sockets.reserve.size())
-	if key != last_key or Time.get_ticks_msec() >= refresh_at:
+	var sockets := RunSession.mutation_sockets
+	var ring := {} if stock else sockets.faces(id)
+	var key := str(id,face,stock,record,ring,sockets.equipped,RunSession.swarm_profile.get("damage"),RunSession.queen_snapshot.get("spawn_after_time"))
+	if key != last_key or not visible:
 		last_key = key
-		refresh_at = Time.get_ticks_msec()+150
-		var sockets := RunSession.mutation_sockets
-		var ring := {} if stock else sockets.faces(id)
-		var preview := MS.new()
-		preview.equipped.append(id)
-		preview.attachments[id] = ring.duplicate(true)
-		var plan := preview.resolve()
 		rows.clear()
-		if not record.is_empty():
-			symbol = ModifierTile.glyph(record)
-			accent = MS.TINT[record.tier]
-			title = kind(record)
-			if record.kind == "gain":
-				line("+%s сейчас · +%s после каждой волны" % [num(record.value),num(record.growth)])
-				var m := 2.0 if record.parameter == &"summon_rate" and &"twins" in sockets.equipped else 1.0
-				line("%s: %s → %s после волны" % [MS.NAMES[MS.PARAMETERS.find(record.parameter)],num(m*MS.current()[record.parameter]),num(m*plan.amounts.get(face,record.value+record.growth))])
-			elif record.kind == "feed":
-				line("После каждой волны бонусы кольца навсегда +10%")
-			else:
-				line("×2 для первого бонуса по часовой стрелке")
-			if face >= 0:
-				for e in plan.events:
-					if e[0] == 0 and e[2] == face: line("Удваивает бонус в ячейке %d" % (e[3]+1))
-					if e[0] == 0 and e[3] == face: line("Удвоен бонусом из ячейки %d" % (e[2]+1))
-		else:
+		target_icon = null
+		value = ""
+		grade = ""
+		traits = false
+		accent = UI.RIM
+		if record.is_empty():
 			title = data.display_name
 			symbol = data.icon
-			accent = Color("ffdf90")
 			describe(data)
-			line("Бонусы в кольце: %d из 5" % ring.size())
-			for i in MS.COUNT:
-				if not ring.has(i): continue
-				var r: Dictionary = ring[i]
-				var amount := MS.caption(r)
-				if plan.amounts.has(i):
-					var mult := 2.0 if r.parameter == &"summon_rate" and &"twins" in sockets.equipped else 1.0
-					amount = "+"+num(plan.amounts[i]*mult)
-				if r.kind == "double": amount = "нет цели"
-				for event in plan.events:
-					if event[0] != 0: continue
-					if event[2] == i: amount = "×2 для ячейки %d" % (event[3]+1)
-					if event[3] == i and r.kind == "feed": amount = "+20%"
-				line("%s  %s" % [kind(r),amount],r)
-			if ring.is_empty(): line("Перетащите сюда бонус")
-		size = Vector2(392,76+rows.size()*34)
+		else:
+			_modifier(record,face,ring,&"twins" in sockets.equipped)
+		size = Vector2(WIDTH,80+rows.size()*25+(33 if traits else 0)+(30 if grade else 0)+(34 if value else 0))
+		if entry: entry.kill()
+		entry = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		entry.tween_method(_appear,0.0,1.0,0.145)
+		_appear(0.0)
+		Foley.cue("hover")
 		queue_redraw()
 	show()
 	var screen := get_viewport_rect().size
-	scale = Vector2.ONE*minf(factor,minf((screen.x-20)/size.x,(screen.y-20)/size.y))
-	var extent := size*scale
-	var x := point.x + 23*factor
-	if x + extent.x > screen.x: x = point.x - extent.x - 23*factor
-	position = Vector2(clampf(x,9,screen.x-extent.x-10),clampf(point.y-40*factor,8,screen.y-extent.y-12))
+	var k := minf(factor,minf((screen.x-26)/size.x,(screen.y-26)/size.y))
+	scale = Vector2.ONE*k
+	var extent := size*k
+	var gap := (112.0 if face>=0 else 56.0)*k
+	var x := point.x + gap
+	if x + extent.x > screen.x-12: x = point.x - extent.x - gap
+	position = Vector2(clampf(x,12,screen.x-extent.x-12),clampf(point.y-extent.y*0.4+8*(1-reveal)*k,10,screen.y-extent.y-14)).round()
 
-func num(v: float) -> String: return String.num(v,4)
-func kind(r: Dictionary) -> String:
-	if r.kind == "feed": return "Рост"
-	if r.kind == "double": return "Удвоение"
-	return MS.NAMES[MS.PARAMETERS.find(r.parameter)]
-func line(text: String, r := {}) -> void: rows.append([text,r])
+func _appear(t: float) -> void:
+	reveal = t
+	modulate.a = t
 
 func describe(data: ElementData) -> void:
 	var d := float(MS.current().damage)
-	var t := clampf(1.0/maxf(0.1,RunSession.swarm_profile.get("attack_speed",MS.SWARM.attack_speed)),0.35,4.0)
 	var p := data.parameters
 	match data.element_id:
 		&"curse":
-			line("Каждая 5-я атака робота бьёт ближайшего врага")
-			line("Без защитной оболочки исчезает через 3 сек.")
+			rows.assign(["При каждом ударе есть шанс 20%,", "что обычный робот будет 3 с бить", "своих, а затем исчезнет."])
 		&"spark":
-			line("Молния бьёт до 3 врагов: 50%, 32% и 21% урона")
+			rows.assign(["Молния задевает ещё до 3 врагов.", "Первый получает 50% урона удара,", "каждый следующий — на 35% меньше."])
 		&"nectar":
-			line("Помеченный враг усиливает случайный параметр роя после гибели")
+			rows.assign(["Удар ставит метку на 4 с. Если враг", "погибнет с меткой, до конца забега", "вырастет случайный параметр."])
+			traits = true
 		&"web":
-			line("Останавливает обычного робота на 5,5 сек.")
-			line("После исчезновения оставляет яйцо на 1,5 сек.")
+			rows.assign(["Обездвиживает обычного робота.", "Через 5,5 с он превращается в яйцо.", "Из него выходит боец на 1,5 с."])
 		&"fire":
-			line("Поджигает цель на %s с" % num(p.duration))
-			line("%s урона каждые %s с, без сложения" % [num(d*p.damage_fraction),num(p.tick_interval)])
+			rows.assign(["Удар поджигает врага на %s с." % UI.num(p.duration), "Огонь наносит %s урона" % UI.num(d*p.damage_fraction,2), "каждые %s с." % UI.num(p.tick_interval)])
 		&"slime":
-			line("При попадании оставляет лужу и замедляет врагов")
-			line("Замедление %s%%   •   %s с" % [num(100*p.slow_fraction),num(p.duration)])
+			rows.assign(["На месте удара остаётся лужа", "на %s с. В ней враги движутся" % UI.num(p.duration), "на %s%% медленнее." % UI.num(p.slow_fraction*100)])
 		&"dragonfly_egg":
-			line("Рывок сквозь ближайших врагов")
-			line("Урон %s   •   Откат %s с" % [num(d*1.35),num(t*1.55)])
+			rows.assign(["Боец бросается вперёд и наносит", "%s урона каждому врагу на пути." % UI.num(d*1.35,2)])
 		&"twins":
-			line("За один призыв выходят два бойца")
-			line("До %s бойцов/с при свободных местах" % num(2*MS.current().summon_rate))
+			rows.assign(["Королева откладывает по 2 яйца", "вместо одного."])
 		&"spit":
-			line("Плевок каждые %s с   •   Урон %s" % [num(t*0.92),num(d*0.8)])
-			line("С артиллерией выпускает два снаряда")
+			rows.assign(["Боец плюёт в ближайшего врага.", "Первый враг на пути снаряда", "получает %s урона." % UI.num(d*0.8,2)])
 		&"mines":
-			line("Оставляет мину на пути на 3,2 сек.")
-			line("Взрыв наносит %s урона врагам рядом" % num(d*0.52))
+			rows.assign(["Боец оставляет мины на 3,2 с.", "При приближении врага мина", "взрывается и наносит %s урона" % UI.num(d*0.52,2), "всем врагам рядом."])
 		&"artillery":
-			line("Навесной выстрел каждые %s с" % num(t*1.9))
-			line("Взрыв наносит %s урона врагам рядом" % num(d*1.1))
+			rows.assign(["Боец выпускает снаряд по дуге.", "Взрыв наносит %s урона всем" % UI.num(d*1.1,2), "врагам в месте падения."])
 		&"shockwave":
-			line("Волна отбрасывает врагов рядом каждые %s сек." % num(t*1.5))
-			line("Сильнее бьёт врагов ближе к центру")
+			rows.assign(["Волна наносит до %s урона всем" % UI.num(d*1.3,2), "врагам вокруг бойца. Чем ближе", "враг, тем сильнее удар."])
 		&"vortex":
-			line("Притягивает врагов поблизости")
-			line("Длительность 1,05 с   •   Откат %s с" % num(t*2.6))
+			rows.assign(["Стягивает врагов в одну точку", "без урона. Сочетайте с минами", "или артиллерией."])
 
-func plate(rect: Rect2, bg: String, edge: Color, raised := false) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(bg)
-	box.border_color = edge
-	box.set_border_width_all(2 if raised else 1)
-	box.set_corner_radius_all(13 if raised else 8)
-	box.shadow_color = Color("140f17a0")
-	box.shadow_size = 6 if raised else 1
-	box.shadow_offset = Vector2(1,5 if raised else 2)
-	draw_style_box(box,rect)
+func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
+	symbol = ModifierTile.glyph(r)
+	grade = MS.GRADES[r.tier]
+	accent = MS.TINT[r.tier]
+	var links := MS.links(ring)
+	match r.kind:
+		"gain":
+			var i := MS.PARAMETERS.find(r.parameter)
+			title = GAINS[i]
+			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,r.value+r.growth,twins)
+			value = UI.signed_amount(amount)
+			tint = UI.change(amount)
+			value += [""," яйца/с",""," здоровья/с"][i]
+			rows.assign([HELP[i]+"."])
+			if is_zero_approx(amount) and i==1:
+				value = "Предел"
+				rows.assign(["Королева уже откладывает", "максимум яиц в секунду."])
+		"feed":
+			title = "Рост"
+			value = ("+20%" if links.values().has(face) else "+10%") + " за волну"
+			tint = UI.UP
+			rows.assign(["Бонусы характеристик в кольце", "растут на эту долю от начального", "значения до конца забега."])
+		"double":
+			title = "Удвоение"
+			rows.assign(["Удваивает следующий бонус", "по часовой стрелке. Пропускает", "стрелки и уже удвоенные бонусы."])
+			if face>=0:
+				if links.has(face):
+					var target: Dictionary = ring[links[face]]
+					target_icon = ModifierTile.glyph(target)
+					value = "Рост  +20%" if target.kind=="feed" else GAINS[MS.PARAMETERS.find(target.parameter)]+"  ·  "+UI.signed_amount(_preview(ring,links[face],twins))
+					tint = accent
+				else:
+					value = "Нет цели"
+					tint = UI.DOWN
 
 func _draw() -> void:
-	plate(Rect2(Vector2.ZERO,size),"302118",Color("b48b55"),true)
-	plate(Rect2(8,8,size.x-16,50),"59402a",Color("906941"))
-	plate(Rect2(12,10,46,46),"352419",accent)
-	draw_texture_rect(symbol,Rect2(15,12,40,42),false)
-	write(title,70,41,23,accent)
-	for i in rows.size():
-		var y := 64+i*34
-		var r: Dictionary = rows[i][1]
-		var text: String = rows[i][0]
-		var bonus := text.begins_with("Бонусы в кольце")
-		var col: Color = MS.TINT[r.tier] if not r.is_empty() else (Color("ffe09a") if bonus else Color("fff0d2"))
-		plate(Rect2(9,y,374,31),"58412c" if bonus else "402e20",Color("785335"))
-		var icon: Texture2D
-		if not r.is_empty(): icon = ModifierTile.glyph(r)
-		elif "урон" in text.to_lower() or "взрыв" in text.to_lower(): icon = ModifierTile.ICONS.damage
-		elif "призыв" in text.to_lower() or "яйцо" in text.to_lower(): icon = ModifierTile.ICONS.summon_rate
-		elif bonus: icon = ModifierTile.ICONS.feed
-		if icon: draw_texture_rect(icon,Rect2(16,y+3,26,26),false)
-		write(text,50 if icon else 19,y+21,17,col)
+	if not symbol: return
+	var bounds := Rect2(Vector2.ZERO,size)
+	draw_style_box(UI.box(Color("302331"),accent,13,2,6),bounds)
+	var cap := Rect2(5,5,WIDTH-10,49)
+	draw_style_box(UI.box(Color("673b38").lerp(accent,0.12) if not grade else Color("273543").lerp(accent,0.18),Color(accent,0.56),9,1,2),cap)
+	UI.stamp(self,symbol,Rect2(14,8,43,43))
+	UI.text(self,Rect2(60,5,WIDTH-76,48),title,24)
+	var y := 61
+	if grade:
+		var label := Rect2((WIDTH-152)/2.0,y,152,25)
+		draw_style_box(UI.box(accent.darkened(0.61),accent,7,1,2),label)
+		UI.text(self,label,grade,16,accent)
+		y += 30
+	if value:
+		if target_icon:
+			UI.stamp(self,target_icon,Rect2(20,y+2,30,30))
+			UI.text(self,Rect2(54,y,WIDTH-70,34),value,21,tint)
+		else:
+			UI.text(self,Rect2(8,y,WIDTH-16,34),value,24,tint)
+		y+=34
+	var fs := body_size()
+	for line in rows:
+		var x := (WIDTH-UI.FONT.get_string_size(line,0,-1,fs).x)*0.5
+		for word in line.split(" "):
+			var width := UI.FONT.get_string_size(word,0,-1,fs).x
+			var bright := word.left(1).is_valid_int()
+			UI.text(self,Rect2(roundf(x)-1,y,ceilf(width)+2,25),word,fs,Color("ffda87") if bright else UI.PAPER)
+			x += UI.FONT.get_string_size(word+" ",0,-1,fs).x
+		y+=25
+	if traits:
+		for j in 4:
+			UI.stamp(self,ModifierTile.ICONS[MS.PARAMETERS[j]],Rect2(WIDTH*0.5-75+j*40,y+4,30,30))
 
-func write(text: String,x: int,y: int,fs: int,col: Color) -> void:
-	while fs>9 and FONT.get_string_size(text,0,-1,fs).x>size.x-x-16: fs -= 1
-	var pos := Vector2(x,y)
-	draw_string(FONT,pos+Vector2.DOWN*1.5,text,0,-1,fs,Color("210f0b"))
-	for word in text.split(" "):
-		var tint := Color("ffcf66") if word.to_float()!=0.0 or word.begins_with("+") else col
-		draw_string(FONT,pos,word,0,-1,fs,tint)
-		pos.x += FONT.get_string_size(word+" ",0,-1,fs).x
+
+func body_size() -> int:
+	var fs := 18
+	for line in rows:
+		while fs>12 and UI.FONT.get_string_size(line,0,-1,fs).x>WIDTH-28: fs-=1
+	return fs
+
+func _amount(r: Dictionary, raw: float, twins: bool) -> float:
+	if r.parameter!=&"summon_rate": return raw
+	return minf(raw,10.0-MS.current().summon_rate)*(2 if twins else 1)
+
+func _preview(ring: Dictionary, face: int, twins: bool) -> float:
+	var preview := MS.new()
+	preview.equipped.append(&"preview")
+	preview.attachments[&"preview"] = ring.duplicate(true)
+	return _amount(ring[face],preview.resolve().amounts[face],twins)

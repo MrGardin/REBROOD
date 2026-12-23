@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_data")
 element_id = &"slime"
-display_name = "СЛИЗЬ"
+display_name = "Слизь"
 icon = ExtResource("2_ulslp")
 effect_script = ExtResource("2_effect")
 parameters = {

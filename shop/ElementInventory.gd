@@ -39,7 +39,7 @@ static func get_catalog() -> Array[ElementData]:
 			var entry := dir.get_next()
 			while not entry.is_empty():
 				if not dir.current_is_dir():
-					files.append(entry)
+					files.append(entry.trim_suffix(".remap"))
 				entry = dir.get_next()
 			dir.list_dir_end()
 		files.sort()

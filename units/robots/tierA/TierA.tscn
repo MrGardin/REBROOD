@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dfnk1jtull5jm" path="res://units/robots/tierA/RobotRuntimeStats.gd" id="1_07dsd"]
 [ext_resource type="Script" uid="uid://1s3r3rvc68t3" path="res://units/robots/tierA/TierA.gd" id="1_p8kmi"]
 [ext_resource type="Resource" uid="uid://beka4lyl4bfn8" path="res://data/robots/RobotTierA.tres" id="2_vrl3f"]
-[ext_resource type="Texture2D" uid="uid://cydjistypgxit" path="res://art/game/shadow.png" id="3_fo53l"]
+[ext_resource type="Texture2D" path="res://art/game/contact.tres" id="3_fo53l"]
 [ext_resource type="Texture2D" uid="uid://bi3h0vnk1sry7" path="res://art/units/enemies/drone_swarm.png" id="3_vrl3f"]
 [ext_resource type="Script" uid="uid://ifm46iubr7ld" path="res://units/components/y_sort_component.gd" id="5_dhyfq"]
 [ext_resource type="Script" uid="uid://dcvqhhauvkmhs" path="res://units/robots/tierA/Pulse.gd" id="5_eyij7"]
@@ -28,7 +28,7 @@ stats_data = ExtResource("2_vrl3f")
 z_as_relative = false
 z_index = -3200
 position = Vector2(1.9073486e-06, 32)
-scale = Vector2(0.176, 0.1595)
+scale = Vector2(0.18, 0.074)
 texture = ExtResource("3_fo53l")
 
 [node name="Visual" type="Sprite2D" parent="."]

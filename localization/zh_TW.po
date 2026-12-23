@@ -10,29 +10,19 @@ msgstr "音訊"
 msgid "LANGUAGE"
 msgstr "語言"
 
-msgid "MUSIC_VOLUME"
-msgstr "音樂音量"
 
 msgid "SOUND_VOLUME"
 msgstr "音效音量"
 
-msgid "MUTE_MUSIC"
-msgstr "音樂靜音"
 
 msgid "BACK"
 msgstr "返回"
 
-msgid "MUSIC_VOLUME_TOOLTIP"
-msgstr "音樂音量"
 
 msgid "SOUND_VOLUME_TOOLTIP"
 msgstr "稍後將添加聲音設置"
 
-msgid "MUTE_MUSIC_TOOLTIP"
-msgstr "將音樂靜音"
 
-msgid "UNMUTE_MUSIC_TOOLTIP"
-msgstr "啟用音樂"
 
 msgid "RETURN_TO_MAIN_MENU"
 msgstr "返回主選單"

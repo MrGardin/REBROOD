@@ -1,8 +1,7 @@
 extends CharacterBody2D
 
-const DAMAGE_FONT = preload("res://luckiestguyrus_bel_ukr_msdf.otf")
 const JUMP_SOUND = preload("res://audio/units/zerg/jump.wav")
-const JUMP_SOUND_VOLUME_DB := -15.0
+const JUMP_SOUND_VOLUME_DB := -22.0
 const MAX_SIMULTANEOUS_JUMP_SOUNDS := 3
 const JUMP_SOUND_ACTIVE_META := &"_grublet_jump_sounds_active"
 
@@ -12,7 +11,6 @@ const JUMP_SOUND_ACTIVE_META := &"_grublet_jump_sounds_active"
 @export var damage_number_offset := Vector2(0, -60)
 @export var damage_number_duration: float = 0.8
 @export var damage_number_font_size: int = 28
-@export var damage_number_outline_size: int = 21
 @export_range(16.0, 160.0, 1.0) var launch_range: float = 60.0
 @export_range(0.12, 0.6, 0.01) var flight_time: float = 0.32
 @export_range(0.0, 60.0, 1.0) var jump_height: float = 23.0
@@ -76,6 +74,7 @@ func _ready() -> void:
 	_jump_audio = AudioStreamPlayer2D.new()
 	_jump_audio.name = "JumpAudio"
 	_jump_audio.stream = JUMP_SOUND
+	_jump_audio.bus = &"SFX"
 	_jump_audio.volume_db = JUMP_SOUND_VOLUME_DB
 	_jump_audio.max_polyphony = 1
 	add_child(_jump_audio)
@@ -312,7 +311,7 @@ func show_element_damage_number(
 
 func _format_damage(amount: float) -> String:
 	if not is_zero_approx(amount - roundf(amount)):
-		return String.num(amount,3)
+		return BroodUI.num(amount,2)
 
 	return str(roundi(amount))
 
@@ -325,18 +324,8 @@ func _show_number(pos: Vector2, amount: float) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", DAMAGE_FONT)
-	label.add_theme_font_size_override(
-		"font_size",
-		damage_number_font_size
-	)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override(
-		"outline_size",
-		damage_number_outline_size
-	)
-
+	BroodUI.style(label,damage_number_font_size)
+	Foley.cue("hit")
 	get_parent().add_child(label)
 	label.global_position = pos + damage_number_offset - label.size * 0.5
 

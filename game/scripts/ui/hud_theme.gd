@@ -6,7 +6,7 @@ extends RefCounted
 # ------------------------------------------------------------
 #  ШРИФТ
 # ------------------------------------------------------------
-const FONT_PATH: String = "res://luckiestguyrus_bel_ukr.otf"
+const FONT_PATH: String = "res://AminahsSchoolbookSansSerif-Bold.ttf"
 
 # ------------------------------------------------------------
 #  ИКОНКИ (первый найденный путь используется)
@@ -23,14 +23,14 @@ const ICON_SIZE: float = 38.0
 #  ЦВЕТА
 # ------------------------------------------------------------
 const COL_BG:       Color = Color(0.10, 0.10, 0.16, 0.96)
-const COL_GOLD:     Color = Color(1.00, 0.82, 0.32, 1.0)
+const COL_GOLD:     Color = Color("ffdc95")
 const COL_GOLD_HOT: Color = Color(1.00, 0.92, 0.58, 1.0)
-const COL_VALUE:    Color = Color(0.96, 0.97, 1.00, 1.0)
+const COL_VALUE:    Color = BroodUI.PAPER
 const COL_MUTED:    Color = Color(0.60, 0.63, 0.78, 1.0)
 const COL_OUTLINE:  Color = Color(0.06, 0.06, 0.10, 1.0)
 const COL_SHADOW:   Color = Color(0.02, 0.02, 0.05, 0.55)
 const COL_SEP:      Color = Color(1.00, 0.82, 0.32, 0.22)
-const COL_BORDER:   Color = Color(0.03, 0.03, 0.05, 1.0)
+const COL_BORDER:   Color = Color("a58058")
 
 const COL_HP_A:     Color = Color(1.00, 0.42, 0.44, 1.0)
 const COL_HP_B:     Color = Color(0.80, 0.14, 0.20, 1.0)
@@ -38,8 +38,8 @@ const COL_HP_LOW_A: Color = Color(1.00, 0.64, 0.30, 1.0)
 const COL_HP_LOW_B: Color = Color(0.85, 0.20, 0.14, 1.0)
 const COL_HP_TRACK: Color = Color(0.05, 0.05, 0.09, 0.94)
 
-const COL_EXP_A:     Color = Color(0.62, 0.92, 1.00, 1.0)
-const COL_EXP_B:     Color = Color(0.22, 0.52, 0.96, 1.0)
+const COL_EXP_A:     Color = Color("96ebc3")
+const COL_EXP_B:     Color = Color("3d948d")
 const COL_EXP_TRACK: Color = Color(0.05, 0.05, 0.09, 0.94)
 
 const COL_COINS: Color = Color("ffdb73")
@@ -50,14 +50,14 @@ const COL_DANGER:  Color = Color(1.00, 0.20, 0.20, 1.0)   # таймер < 10 с
 # ------------------------------------------------------------
 #  РАЗМЕРЫ ШРИФТОВ
 # ------------------------------------------------------------
-const FS_WAVE:    int = 48
-const FS_TIMER:   int = 46
+const FS_WAVE:    int = 27
+const FS_TIMER:   int = 39
 const FS_HP:      int = 22
 const FS_EXP:     int = 14
 const FS_NAME:    int = 17
 const FS_COINS: int = 30
 const FS_POP:     int = 30
-const FS_CAP:     int = 12   # подпись COINS / UNITS
+const FS_CAP:     int = 15   # подпись COINS / UNITS
 
 # ------------------------------------------------------------
 #  ГРУППЫ ПОПУЛЯЦИИ (должны совпадать со SpawnBrood!)

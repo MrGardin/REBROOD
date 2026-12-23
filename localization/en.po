@@ -12,29 +12,19 @@ msgstr "AUDIO"
 msgid "LANGUAGE"
 msgstr "LANGUAGE"
 
-msgid "MUSIC_VOLUME"
-msgstr "MUSIC VOLUME"
 
 msgid "SOUND_VOLUME"
 msgstr "SOUND VOLUME"
 
-msgid "MUTE_MUSIC"
-msgstr "MUTE MUSIC"
 
 msgid "BACK"
 msgstr "BACK"
 
-msgid "MUSIC_VOLUME_TOOLTIP"
-msgstr "Music volume"
 
 msgid "SOUND_VOLUME_TOOLTIP"
 msgstr "Sound settings will be added later"
 
-msgid "MUTE_MUSIC_TOOLTIP"
-msgstr "Mute music"
 
-msgid "UNMUTE_MUSIC_TOOLTIP"
-msgstr "Enable music"
 
 msgid "RETURN_TO_MAIN_MENU"
 msgstr "Return to main menu"

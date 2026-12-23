@@ -35,10 +35,10 @@ class CircleDropHighlight extends Control:
 		draw_circle(size*0.5,short_side*0.47,Color(tint,0.15),true,-1,true)
 		draw_circle(size*0.5,short_side*0.46,tint,false,short_side*0.05,true)
 
-@export var orbit_radii := Vector2(216.0, 216.0)
+@export var orbit_radii := Vector2(202.0, 202.0)
 @export var slot_size := Vector2(90.0, 90.0)
-@export var inventory_origin := Vector2(30.0, 146.0) # Панель сдвинута влево на 25 px: держим содержимое по центру ячеек.
-@export var inventory_slot_size := Vector2(56.0, 56.0)
+@export var inventory_origin := Vector2(36.0, 153.0) # Панель сдвинута влево на 25 px: держим содержимое по центру ячеек.
+@export var inventory_slot_size := Vector2(48.0, 48.0)
 @export var inventory_step := 80.0
 @export var upgrade_position := Vector2(735.0, 510.0)
 @export var upgrade_group_size := Vector2(555.0, 116.0)
@@ -60,9 +60,6 @@ var _purchase_animating := false
 var _font: Font
 var _upgrade_texture: Texture2D
 var _shop_button_texture: Texture2D
-var _shadow_apply: Callable
-var _shadow_sync: Callable
-var _shadow_free: Callable
 var _interaction_guard: Callable
 var _slots: Array[TextureRect] = []
 var _slot_items: Array[TextureRect] = []
@@ -76,7 +73,6 @@ var _upgrade_button: TextureButton
 var _upgrade_counter: Label
 var _upgrade_button_label: Label
 var _upgrade_price_plaque: TextureRect
-var _upgrade_price_label: Label
 var _unlocked_count := INITIAL_UNLOCKED_GAME_SLOTS
 var _upgrade_animating := false
 var _drop_animating := false
@@ -100,9 +96,6 @@ func setup(
 	font: Font,
 	upgrade_button_texture: Texture2D,
 	shop_button_texture: Texture2D,
-	shadow_apply: Callable,
-	shadow_sync: Callable,
-	shadow_free: Callable,
 	interaction_guard: Callable
 ) -> void:
 	_sockets = RunSession.mutation_sockets
@@ -111,9 +104,6 @@ func setup(
 	_font = font
 	_upgrade_texture = upgrade_button_texture
 	_shop_button_texture = shop_button_texture
-	_shadow_apply = shadow_apply
-	_shadow_sync = shadow_sync
-	_shadow_free = shadow_free
 	_interaction_guard = interaction_guard
 	_build_slots()
 	_build_upgrade_control()
@@ -124,7 +114,6 @@ func refresh() -> void:
 		return
 	for icon in _slot_items + _inventory_items:
 		if is_instance_valid(icon):
-			_free_shadow(icon)
 			icon.queue_free()
 	_slot_items.fill(null)
 	_inventory_items.fill(null)
@@ -183,6 +172,7 @@ func create_item_icon(data: ElementData) -> TextureRect:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.z_index = 2
+	ShopRelief.mount(icon)
 	icon.set_meta("idle_phase", randf_range(0.0, TAU))
 	ModifierTile.add_faces(icon, _sockets.faces(data.element_id), 1.0)
 	return icon
@@ -243,8 +233,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _drag_active and is_instance_valid(_drag_icon):
 		_drag_icon.position = _mouse_canvas_position() - _drag_icon.pivot_offset
-		_sync_shadow(_drag_icon)
 	_update_highlight()
+	for slot in _slots+_inventory_slots:
+		var u := (1.0+sin(1.4*_time+slot.get_index()*0.62))*0.5
+		slot.self_modulate = Color(1+u*0.09,1+u*0.06,1+u*0.03)
 	for items in [_inventory_items, _slot_items]:
 		for item in items:
 			if not is_instance_valid(item) or item == _drag_icon or item == _drag_source_item:
@@ -255,7 +247,6 @@ func _process(delta: float) -> void:
 			var phase := _time * 1.65 + float(item.get_meta("idle_phase", 0.0))
 			item.rotation = sin(phase * 0.72) * 0.018
 			item.position = Vector2(0.0, sin(phase) * 1.5)
-			_sync_shadow(item)
 
 func cancel_drag() -> void:
 	if _drag_active:
@@ -264,7 +255,7 @@ func cancel_drag() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
-		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed and not is_busy and not _blocked_by_shop():
+		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed and not LocaleManager._menu.visible and not is_busy and not _blocked_by_shop():
 			var hit := inspect_at(mouse.position)
 			if hit.has("tile") and hit.has("face"):
 				get_viewport().set_input_as_handled()
@@ -279,6 +270,7 @@ func _input(event: InputEvent) -> void:
 				_drag_icon.position = mouse.position - _drag_icon.pivot_offset
 				_drag_icon.z_index = 20
 				_drag_source_item.modulate.a = 0.25
+				Foley.cue("lift")
 				_drag_active = true
 		if mouse.button_index == MOUSE_BUTTON_LEFT and not mouse.pressed and _drag_active:
 			get_viewport().set_input_as_handled()
@@ -337,7 +329,7 @@ func _build_upgrade_control() -> void:
 	_foreground_layer.add_child(_upgrade_group)
 	_upgrade_counter = Label.new()
 	_upgrade_counter.name = "MutationSlotCounter"
-	_upgrade_counter.text = "МАКСИМУМ\nЯЧЕЕК МУТАЦИЙ\n0/3"
+	_upgrade_counter.text = "ЯЧЕЙКИ МУТАЦИЙ\n0/3"
 	_upgrade_counter.position = upgrade_counter_position
 	_upgrade_counter.size = upgrade_counter_size
 	_upgrade_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -385,25 +377,8 @@ func _build_upgrade_control() -> void:
 	_upgrade_price_plaque.position = Vector2((upgrade_button_size.x-upgrade_price_size.x)*0.5, upgrade_price_y-upgrade_button_position.y)
 	_upgrade_price_plaque.size = upgrade_price_size
 	_upgrade_price_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_upgrade_button.add_child(preload("res://shop/Relief.gd").new())
 	_upgrade_button.add_child(_upgrade_price_plaque)
-	_upgrade_price_label = Label.new()
-	_upgrade_price_label.name = "UpgradePrice"
-	_upgrade_price_label.text = "$0"
-	_upgrade_price_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_upgrade_price_label.offset_top = 2.0
-	_upgrade_price_label.offset_bottom = 2.0
-	_upgrade_price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_upgrade_price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_upgrade_price_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_upgrade_price_label.add_theme_font_override("font", _font)
-	_upgrade_price_label.add_theme_font_size_override("font_size", 16)
-	_upgrade_price_label.add_theme_color_override("font_color", Color.WHITE)
-	_upgrade_price_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_upgrade_price_label.add_theme_constant_override("outline_size", 10)
-	_upgrade_price_plaque.add_child(_upgrade_price_label)
-	_upgrade_price_label.self_modulate.a = 0.0
-	_upgrade_price_label.add_child(preload("res://shop/CoinTag.gd").new())
+	_upgrade_price_plaque.add_child(preload("res://shop/CoinTag.gd").new())
 
 func _restore_state() -> void:
 	_unlocked_count = ElementInventory.get_unlocked_game_slot_count()
@@ -470,11 +445,12 @@ func _refresh_visuals() -> void:
 	var occupied := 0
 	for icon in _slot_items:
 		if is_instance_valid(icon): occupied += 1
-	_upgrade_counter.text = "МАКСИМУМ\nЯЧЕЕК МУТАЦИЙ\n%d/%d" % [occupied, _unlocked_count]
+	_upgrade_counter.text = "ЯЧЕЙКИ МУТАЦИЙ\n%d/%d" % [occupied, _unlocked_count]
 
 func _on_upgrade_pressed() -> void:
 	if is_busy or _blocked_by_shop() or _unlocked_count >= SLOT_COUNT:
 		return
+	Foley.cue("unlock")
 	_upgrade_animating = true
 	upgrade_requested.emit()
 	_refresh_visuals()
@@ -512,12 +488,9 @@ func _layout_upgrade(scale_factor: float) -> void:
 	_upgrade_group.scale = Vector2.ONE*scale_factor
 	_upgrade_group.pivot_offset = Vector2.ZERO
 	_upgrade_button.set_meta("hover_base_scale", Vector2.ONE)
-	_upgrade_counter.add_theme_font_size_override("font_size", maxi(1,roundi(18.0*scale_factor)))
-	_upgrade_counter.add_theme_constant_override("outline_size", maxi(1,roundi(10.0*scale_factor)))
-	_upgrade_button_label.add_theme_font_size_override("font_size", maxi(1,roundi(24.0*scale_factor)))
-	_upgrade_button_label.add_theme_constant_override("outline_size", maxi(1,roundi(12.0*scale_factor)))
-	_upgrade_price_label.add_theme_font_size_override("font_size", maxi(1,roundi(16.0*scale_factor)))
-	_upgrade_price_label.add_theme_constant_override("outline_size", maxi(1,roundi(10.0*scale_factor)))
+	BroodUI.style(_upgrade_counter,19)
+	BroodUI.style(_upgrade_button_label,24)
+	_upgrade_button_label.position.y = -5
 
 func _layout_orbit(scale_factor: float, podium_position: Vector2, podium_size: Vector2) -> void:
 	if _slots.is_empty(): return
@@ -525,7 +498,7 @@ func _layout_orbit(scale_factor: float, podium_position: Vector2, podium_size: V
 	var size := (podium_size*scale_factor).round()
 	var center := position+size*0.5
 	var radii := orbit_radii*scale_factor
-	var dimensions := (slot_size*1.16*scale_factor).round()
+	var dimensions := (slot_size*0.986*scale_factor).round()
 	for i in range(SLOT_COUNT):
 		var slot_center: Vector2 = center+radii * Vector2.UP.rotated(i*TAU/SLOT_COUNT)
 		_slots[i].size = dimensions
@@ -540,6 +513,7 @@ func _on_slot_input(event: InputEvent, index: int, inventory: bool) -> void:
 	if inventory and mouse.button_index == MOUSE_BUTTON_RIGHT and _inventory_items[index] is ModifierTile:
 		var loose := _inventory_items[index]
 		if not _sockets.reserve.is_empty():
+			Foley.cue("deal")
 			_sockets.reserve.append(loose.get_meta("modifier"))
 			loose.hide()
 			loose.queue_free()
@@ -562,6 +536,7 @@ func _start_drag(index: int, inventory: bool) -> void:
 	_drag_source_item = items[index]
 	_drag_source_slot = index
 	_drag_source_inventory = inventory
+	Foley.cue("lift")
 	_drag_active = true
 	var grab := _drag_source_item.size * 0.5
 	var basis := _drag_source_item.get_global_transform()
@@ -590,11 +565,10 @@ func _start_drag(index: int, inventory: bool) -> void:
 	_drag_icon.rotation = basis.get_rotation()
 	_drag_icon.z_index = 20
 	_orbit_layer.add_child(_drag_icon)
+	ShopRelief.mount(_drag_icon)
 	_drag_icon.position = _mouse_canvas_position()-grab
-	_apply_shadow(_drag_icon)
 	_drag_source_item.modulate.a = 0.26
 	_refresh_faces(true)
-	_sync_shadow(_drag_source_item)
 	_drag_lift = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_drag_lift.tween_property(_drag_icon,"scale",_drag_icon.scale*1.07,0.12)
 	_drag_lift.tween_property(_drag_icon,"rotation",0.0,0.12)
@@ -621,9 +595,9 @@ func _finish_drag(cancelled: bool, point: Vector2 = Vector2.ZERO) -> void:
 	_hide_highlights()
 	var target := {} if cancelled else _drop_target(point)
 	if _moving_face >= 0:
-		_drag_source_item.modulate.a = 1.0
 		if target.has("face") and not _blocked_target(target) and target.face != _moving_face:
 			var owner_icon := _inventory_items[_drag_source_slot] if _drag_source_inventory else _slot_items[_drag_source_slot]
+			await _glide(owner_icon,target.face)
 			var ring := _sockets.faces(_icon_id(owner_icon))
 			var old: Dictionary = ring[_moving_face]
 			if ring.has(target.face): ring[_moving_face] = ring[target.face]
@@ -631,6 +605,9 @@ func _finish_drag(cancelled: bool, point: Vector2 = Vector2.ZERO) -> void:
 			ring[target.face] = old
 			ModifierTile.add_faces(owner_icon,ring,1.0 if _drag_source_inventory else 1.0/GAME_SLOT_ICON_SCALE,target.face)
 			_persist()
+		else:
+			_drag_source_item.modulate.a = 1.0
+			Foley.cue("return")
 		_moving_face = -1
 		_clear_drag()
 		return
@@ -648,20 +625,14 @@ func _finish_drag(cancelled: bool, point: Vector2 = Vector2.ZERO) -> void:
 		_inventory_items[_drag_source_slot] = null
 		_persist()
 		_drag_source_item.hide()
-		var endpoint := _face_center(host,target.face)
-		var flight := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		flight.tween_property(_drag_icon,"position",endpoint-_drag_icon.pivot_offset,0.15)
-		flight.tween_property(_drag_icon,"scale",Vector2.ONE*slot.size.x*0.38/_drag_icon.size.x,0.15)
-		await flight.finished
+		await _glide(host,target.face)
 		ModifierTile.add_faces(host, faces, 1.0 if inventory else 1.0 / GAME_SLOT_ICON_SCALE, target.face)
-		_free_shadow(_drag_source_item)
 		_drag_source_item.queue_free()
 		_clear_drag()
 		return
 	_move_or_swap(_drag_source_slot, _drag_source_inventory, index, inventory)
 	_drag_source_item.modulate.a = 1.0
 	_drag_source_item.hide()
-	_sync_shadow(_drag_source_item)
 	_persist()
 	var start := _drag_icon.get_global_transform()*(_drag_icon.size*0.5)
 	var start_size := _drag_icon.size*_drag_icon.scale
@@ -671,10 +642,26 @@ func _finish_drag(cancelled: bool, point: Vector2 = Vector2.ZERO) -> void:
 	_update_drop_flight(0.0,slot,start,start_size,angle)
 	tween.tween_method(_update_drop_flight.bind(slot,start,start_size,angle),0.0,1.0,0.16)
 	await tween.finished
+	Foley.cue("return" if index==_drag_source_slot and inventory==_drag_source_inventory else "drop")
 	_drag_source_item.show()
-	_sync_shadow(_drag_source_item)
 	_clear_drag()
 
+
+func _glide(host: Control, face: int) -> void:
+	var start := _drag_icon.position+_drag_icon.pivot_offset
+	var initial := _drag_icon.scale
+	var target := _face_center(host,face)
+	var height := clampf(start.distance_to(target)*0.24,6,28)*_layout_scale
+	var flight := create_tween()
+	flight.tween_method(func(t: float):
+		var end := _face_center(host,face)
+		var p := start.lerp(end,t)+Vector2.UP*(4*t*(1-t)*height)
+		_drag_icon.position=p-_drag_icon.pivot_offset
+		var diameter: float = host.size.x*host.get_parent().get_global_transform().get_scale().x*0.38
+		_drag_icon.scale=initial.lerp(Vector2.ONE*diameter/_drag_icon.size.x,t)*(1+0.09*sin(PI*t))
+		_drag_icon.rotation=0.12*sin(PI*t)
+	,0.0,1.0,0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await flight.finished
 
 func can_stock() -> bool:
 	return free_inventory_count() > (1 if ElementInventory.get_owned_ids().is_empty() else 0)
@@ -688,7 +675,6 @@ func _refill() -> void:
 func _clear_drag() -> void:
 	_refill()
 	if is_instance_valid(_drag_icon):
-		_free_shadow(_drag_icon)
 		_drag_icon.queue_free()
 	_drag_icon = null
 	_drag_source_item = null
@@ -707,7 +693,6 @@ func _update_drop_flight(t: float, slot: Control, start: Vector2, start_size: Ve
 	var target_size := slot.size * xf.get_scale() * target_icon_scale
 	_drag_icon.scale = start_size.lerp(target_size,t)/_drag_icon.size
 	_drag_icon.rotation = lerp_angle(angle,xf.get_rotation(),t)
-	_sync_shadow(_drag_icon)
 
 func _contains(slot: Control, point: Vector2) -> bool:
 	var local := slot.get_global_transform().affine_inverse()*point
@@ -738,8 +723,8 @@ func _drop_target(point: Vector2) -> Dictionary:
 			var host: TextureRect = items[i]
 			var local := host.get_global_transform().affine_inverse()*point
 			var distance := local.distance_to(host.size*0.5)*host.scale.x/slot.size.x
-			if distance > 0.72: continue
-			if distance < 0.19 and _moving_face < 0:
+			if distance > 0.75*slot.scale.x: continue
+			if distance < 0.19*slot.scale.x and _moving_face < 0:
 				for j in MutationSockets.COUNT:
 					if not _sockets.faces(id).has(j): return {"inventory":inventory,"index":i,"face":j}
 			for j in MutationSockets.COUNT:
@@ -801,8 +786,9 @@ func _drop_style(tint: Color) -> StyleBoxFlat:
 	style.anti_aliasing = true
 	style.bg_color = Color(tint,0.085)
 	style.border_color = tint.lightened(0.16)
-	style.shadow_color = Color(tint,0.38)
-	style.shadow_size = 7
+	style.shadow_color = BroodUI.CAST
+	style.shadow_size = 2
+	style.shadow_offset = Vector2(0,2)
 	return style
 
 func _update_highlight() -> void:
@@ -816,7 +802,7 @@ func _update_highlight() -> void:
 		if _active_highlight != null: _hide_highlights()
 		var slot: Control = _inventory_slots[i] if bool(target.inventory) else _slots[i]
 		var center := _face_center(_inventory_items[i] if target.inventory else _slot_items[i],target.face)
-		_face_marker.size = slot.size * 0.38
+		_face_marker.size = slot.size * slot.scale * 0.38
 		_face_marker.position = center - _face_marker.size * 0.5
 		var blocked := _blocked_target(target)
 		if not _face_marker.visible or _face_marker.get_meta("blocked", not blocked) != blocked:
@@ -867,14 +853,12 @@ func _attach(icon: TextureRect,index: int,inventory: bool) -> void:
 	icon.visible=true
 	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	icon.z_index=2
-	_apply_shadow(icon)
 	if inventory: _inventory_items[index]=icon
 	else: _slot_items[index]=icon
 	_refresh_visuals()
 
 func _animate_purchased_icon(icon: TextureRect,source_card: Control,index: int) -> void:
 	if index<0 or index>=_inventory_slots.size():
-		_free_shadow(icon)
 		icon.queue_free()
 		return
 	var target:=_inventory_slots[index]
@@ -882,7 +866,6 @@ func _animate_purchased_icon(icon: TextureRect,source_card: Control,index: int) 
 	var finish:=target.get_global_transform()*(target.size*0.5)
 	var control: Vector2=(start+finish)*0.5+Vector2((finish.x-start.x)*0.48,-70.0*_layout_scale)
 	_orbit_layer.add_child(icon)
-	_apply_shadow(icon)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	icon.size=target.size
 	icon.pivot_offset=icon.size*0.5
@@ -896,6 +879,7 @@ func _animate_purchased_icon(icon: TextureRect,source_card: Control,index: int) 
 	tween.tween_property(icon,"scale",Vector2.ONE,UPGRADE_FLIGHT_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(icon,"modulate:a",1.0,UPGRADE_FLIGHT_TIME*0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await tween.finished
+	Foley.cue("drop")
 	if is_instance_valid(icon): _attach(icon,index,true)
 	_persist()
 
@@ -904,7 +888,6 @@ func _purchase_flight(progress: float,icon: TextureRect,start: Vector2,control: 
 	var inv:=1.0-progress
 	var point:=inv*inv*start+2.0*inv*progress*control+progress*progress*finish
 	icon.position=point-icon.size*0.5
-	_sync_shadow(icon)
 
 func _on_window_focus_out() -> void:
 	cancel_drag()
@@ -914,15 +897,6 @@ func _notification(what: int) -> void:
 
 func _track_hover(control: Control) -> void:
 	hover_target_created.emit(control)
-
-func _apply_shadow(icon: TextureRect) -> void:
-	if _shadow_apply.is_valid(): _shadow_apply.call(icon)
-
-func _sync_shadow(icon: TextureRect) -> void:
-	if _shadow_sync.is_valid(): _shadow_sync.call(icon)
-
-func _free_shadow(icon: TextureRect) -> void:
-	if _shadow_free.is_valid(): _shadow_free.call(icon)
 
 func _blocked_by_shop() -> bool:
 	return _interaction_guard.is_valid() and bool(_interaction_guard.call())

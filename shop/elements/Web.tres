@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_data")
 element_id = &"web"
-display_name = "Порабощение"
+display_name = "Паутина"
 icon = ExtResource("2_icon")
 effect_script = ExtResource("3_fx")

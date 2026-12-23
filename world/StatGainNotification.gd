@@ -1,65 +1,65 @@
-extends Control
 class_name StatGainNotification
+extends Control
+## Show matching shop glyphs in screen space, even when the world camera zooms.
+var amount := 0.0
+var param: StringName
+var flight: Tween
+var origin: Vector2
 
-const FONT: Font = preload("res://luckiestguyrus_bel_ukr.otf")
-@export_group("Timing")
-@export var lifetime := 2.7
-@export var appear_duration := 0.22
-@export var fade_duration := 0.8
-@export_group("Position")
-@export var move_distance := 30.0
-@export var vertical_offset := 42.0
-@export_group("Visual")
-@export var icon_size := 28.0
-@export var value_font_size := 18
-@export var outline_size := 4
-var _row: HBoxContainer
-var _icon: TextureRect
-var _value_label: Label
-var _start_position := Vector2.ZERO
+static func spawn(world: Node, at: Vector2, key: StringName, gain: float) -> void:
+	var layer := world.get_node_or_null("StatRewards") as CanvasLayer
+	if not layer:
+		layer = CanvasLayer.new()
+		layer.name = "StatRewards"
+		layer.layer = 9
+		world.add_child(layer)
+	var screen := world.get_viewport().get_visible_rect().size
+	var point := world.get_viewport().get_canvas_transform()*at
+	var k := clampf(minf(screen.x/1360,screen.y/768),0.82,1.4)
+	var box := Vector2(104,36)*k
+	var spot := point-Vector2(box.x*0.5,88*k)
+	spot = spot.clamp(Vector2(8,44),screen-box-Vector2.ONE*8)
+	for item in layer.get_children():
+		if item.param==key and item.origin.distance_to(spot)<125*k:
+			item.flash(gain)
+			return
+	for step in 8:
+		var taken := false
+		for item in layer.get_children():
+			if Rect2(item.origin,box).grow(3).intersects(Rect2(spot,box)):
+				taken = true
+				break
+		if not taken: break
+		spot.y-=box.y+6
+		if spot.y<44:
+			spot.y = clampf(point.y+26,44,screen.y-box.y-8)
+			spot.x = clampf(spot.x+box.x+6,8,screen.x-box.x-8)
+	var badge := StatGainNotification.new()
+	badge.param = key
+	badge.origin = spot.round()
+	badge.mouse_filter = MOUSE_FILTER_IGNORE
+	badge.size = Vector2(104,36)
+	badge.scale = Vector2.ONE*k
+	badge.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	layer.add_child(badge)
+	badge.flash(gain)
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	z_index = 3800
-	_build_ui()
+func flash(gain: float) -> void:
+	if flight: flight.kill()
+	amount+=gain
+	Foley.cue("gain")
+	position = origin
+	modulate.a = 0.0
+	queue_redraw()
+	flight = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	flight.tween_property(self,"modulate:a",1.0,0.12)
+	flight.tween_property(self,"position:y",origin.y-7,0.21).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	flight.tween_property(self,"position:y",origin.y-31,0.38).set_delay(0.98)
+	flight.tween_property(self,"modulate:a",0.0,0.33).set_delay(1.03)
+	flight.chain().tween_callback(queue_free)
 
-func _build_ui() -> void:
-	_row = HBoxContainer.new()
-	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 6)
-	add_child(_row)
-	_icon = TextureRect.new()
-	_icon.custom_minimum_size = Vector2(icon_size, icon_size)
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.add_child(_icon)
-	_value_label = Label.new()
-	_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_value_label.add_theme_font_override("font", FONT)
-	_value_label.add_theme_font_size_override("font_size", value_font_size)
-	_value_label.add_theme_color_override("font_color", Color("ffdf90"))
-	_value_label.add_theme_color_override("font_outline_color", Color("342417"))
-	_value_label.add_theme_constant_override("outline_size", outline_size)
-	_row.add_child(_value_label)
-
-func show_gain(stat_name: String, amount: float, icon_texture: Texture2D, world_position: Vector2) -> void:
-	if _row == null: _build_ui()
-	_icon.texture = icon_texture
-	var value_text := "+%d" % int(round(amount)) if is_equal_approx(amount, round(amount)) else "+%.2f" % amount
-	_value_label.text = "%s  %s" % [value_text, stat_name]
-	position = world_position + Vector2(0.0, -vertical_offset)
-	_start_position = position
-	modulate = Color(1,1,1,0)
-	scale = Vector2(0.82,0.82)
-	visible = true
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(self,"modulate",Color.WHITE,appear_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self,"scale",Vector2.ONE,appear_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_interval(lifetime)
-	tween.set_parallel(true)
-	tween.tween_property(self,"position",_start_position-Vector2(0,move_distance),fade_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self,"modulate",Color(1,1,1,0),fade_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.chain().tween_callback(queue_free)
+func _draw() -> void:
+	var accent: Color = BroodUI.ACCENTS[MutationSockets.PARAMETERS.find(param)]
+	draw_style_box(BroodUI.box(Color("30222bf8"),accent,10,2,3),Rect2(Vector2.ZERO,size))
+	BroodUI.stamp(self,ModifierTile.ICONS[param],Rect2(5,4,28,28))
+	BroodUI.text(self,Rect2(33,0,65,36),BroodUI.signed_amount(amount),19,BroodUI.change(amount))

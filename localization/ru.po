@@ -12,29 +12,19 @@ msgstr "ЗВУК"
 msgid "LANGUAGE"
 msgstr "ЯЗЫК"
 
-msgid "MUSIC_VOLUME"
-msgstr "ГРОМКОСТЬ МУЗЫКИ"
 
 msgid "SOUND_VOLUME"
 msgstr "ГРОМКОСТЬ ЗВУКОВ"
 
-msgid "MUTE_MUSIC"
-msgstr "ОТКЛЮЧИТЬ МУЗЫКУ"
 
 msgid "BACK"
 msgstr "НАЗАД"
 
-msgid "MUSIC_VOLUME_TOOLTIP"
-msgstr "Громкость музыки"
 
 msgid "SOUND_VOLUME_TOOLTIP"
 msgstr "Настройки звука будут добавлены позже"
 
-msgid "MUTE_MUSIC_TOOLTIP"
-msgstr "Выключить музыку"
 
-msgid "UNMUTE_MUSIC_TOOLTIP"
-msgstr "Включить музыку"
 
 msgid "RETURN_TO_MAIN_MENU"
 msgstr "Вернуться в главное меню"

@@ -10,7 +10,7 @@ var coins_row: HUDStatRow
 func _ready() -> void:
 	name = "LeftPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override("panel", HUDFactory.make_transparent_style())
+	add_theme_stylebox_override("panel", HUDFactory.plaque())
 	set_anchors_preset(Control.PRESET_TOP_LEFT, true)
 	offset_left = HUDTheme.LEFT_MARGIN
 	offset_top = HUDTheme.LEFT_TOP
@@ -29,8 +29,6 @@ func _ready() -> void:
 	)
 	name_lbl.name = "QueenLabel"
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_constant_override("shadow_offset_x", 2)
-	name_lbl.add_theme_constant_override("shadow_offset_y", 3)
 	box.add_child(name_lbl)
 
 	hp_bar = HUDFillBar.new()
@@ -116,8 +114,8 @@ func _make_spacer(height: float) -> Control:
 func shake() -> void:
 	var base := position
 	var tween := create_tween()
-	tween.tween_property(self, "position", base + Vector2(-5.0, 0.0), 0.05)
-	tween.tween_property(self, "position", base + Vector2(4.0, 0.0), 0.05)
+	tween.tween_property(self, "position", base + Vector2(-2.0, 0.0), 0.05)
+	tween.tween_property(self, "position", base + Vector2(1.5, 0.0), 0.05)
 	tween.tween_property(self, "position", base, 0.08).set_trans(Tween.TRANS_SINE)
 
 

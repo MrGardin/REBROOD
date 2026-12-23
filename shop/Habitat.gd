@@ -20,6 +20,6 @@ func _draw() -> void:
 	var pulse := sin(time*3.4)
 	if bits&1: draw_texture_rect(FLAMES,Rect2(6,30+4*pulse,188,108-4*pulse),false)
 	if bits&32: draw_texture_rect(RUBY,Rect2(16,79,60,58),false,Color(1,1,1,.86))
-	draw_texture_rect(preload("res://art/game/shadow.png"),Rect2(30,94,140,70),false,Color(0.16,0.06,0.11,.67))
+	draw_texture_rect(preload("res://art/game/contact.tres"),Rect2(24,107,152,45),false,Color(0.16,0.06,0.11,.67))
 	if bits&2: draw_texture_rect(POOL,Rect2(12,95+2*pulse,175,55),false)
 	if bits&16: draw_texture_rect(preload("res://art/shop/violet.svg"),Rect2(59 if bits&2 else 16,100-2*pulse,126 if bits&2 else 168,54),false)

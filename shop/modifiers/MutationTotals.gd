@@ -1,60 +1,62 @@
 class_name MutationTotals
 extends Control
 var labels := {}
-func setup(font: Font) -> void:
+var previous := {}
+var anim := {}
+func setup(_font: Font) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size = Vector2(400,148)
 	for i in 4:
 		var key: StringName = MutationSockets.PARAMETERS[i]
-		var p := Vector2(15+190*(i%2),13+61*floori(i/2.0))
+		var p := Vector2(16+190*(i%2),11+63*floori(i/2.0))
 		var icon := TextureRect.new()
 		icon.texture = ModifierTile.ICONS[key]
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.position = p+Vector2(0,6)
-		icon.size = Vector2.ONE*47
+		icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		icon.position = p+Vector2(2,10)
+		icon.size = Vector2.ONE*41
+		icon.pivot_offset = icon.size*0.5
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(icon)
-		for j in 1:
+		var idle := icon.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		idle.tween_property(icon,"rotation",0.05,1.6+i*0.08)
+		idle.tween_property(icon,"rotation",-0.05,1.6+i*0.08)
+		for j in 2:
 			var l := Label.new()
-			l.add_theme_font_override("font",font)
-			l.add_theme_font_size_override("font_size",27)
-			l.add_theme_color_override("font_color",Color("fff5da"))
-			l.add_theme_constant_override("outline_size",4)
-			l.position = p + Vector2(47,7)
-			l.size = Vector2(129,39)
+			l.position = p+Vector2(45,21 if j else 2)
+			l.size = Vector2(126,37 if j else 21)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			l.pivot_offset = l.size*0.5
 			l.mouse_filter = MOUSE_FILTER_IGNORE
 			add_child(l)
-			labels[key] = l
+			BroodUI.style(l,26 if j else 15)
+			if j: labels[key] = l
+			else:
+				l.text = MutationSockets.NAMES[i]
+				l.modulate = BroodUI.RIM
 	refresh()
 
 func refresh() -> void:
 	var v := MutationSockets.current()
-	var twins: bool = &"twins" in ElementInventory.get_game_slot_ids()
+	if &"twins" in ElementInventory.get_game_slot_ids(): v.summon_rate*=2
 	for k in labels:
-		var rate: bool = k==&"summon_rate" and twins
-		labels[k].text = String.num(v[k]*(2.0 if rate else 1.0),3)
-		labels[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-func reward(delta: Dictionary) -> void:
-	refresh()
-	for k in delta:
 		var l: Label = labels[k]
-		l.scale = Vector2.ONE*1.28
-		l.modulate = Color("acff76")
-		var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(l,"scale",Vector2.ONE,0.43)
-		tw.tween_property(l,"modulate",Color.WHITE,0.43)
-		var gain := l.duplicate() as Label
-		add_child(gain)
-		gain.position = l.position
-		var twins: bool = k==&"summon_rate" and &"twins" in ElementInventory.get_game_slot_ids()
-		gain.text = "+"+String.num(delta[k]*(2.0 if twins else 1.0),3)
-		gain.add_theme_font_size_override("font_size",20)
-		gain.z_index = 8
-		gain.position.y -= 22
-		tw.tween_property(gain,"position:y",gain.position.y-22,0.63)
-		tw.tween_property(gain,"modulate:a",0.0,0.25).set_delay(0.38)
-		tw.chain().tween_callback(gain.queue_free)
+		l.text = BroodUI.num(v[k],3)
+		var fs := 26
+		while fs>13 and BroodUI.FONT.get_string_size(l.text,0,-1,fs).x>117: fs-=1
+		BroodUI.style(l,fs)
+		var diff := float(v[k])-float(previous.get(k,v[k]))
+		if is_zero_approx(diff): continue
+		if anim.has(k): anim[k].kill()
+		l.modulate = BroodUI.change(diff)
+		var tw := l.create_tween()
+		anim[k] = tw
+		tw.tween_property(l,"scale",Vector2.ONE*1.1,0.11)
+		tw.tween_property(l,"scale",Vector2.ONE,0.25).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(l,"modulate",Color.WHITE,0.35).set_delay(0.82)
+	previous=v
+
+func reward(_delta: Dictionary) -> void:
+	refresh()
+	Foley.cue("gain")

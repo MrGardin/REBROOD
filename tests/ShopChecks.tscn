@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/ShopChecks.gd" id="1"]
+[node name="ShopChecks" type="Node"]
+script = ExtResource("1")

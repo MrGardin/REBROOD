@@ -22,6 +22,7 @@ var _queen_state_snapshot: Dictionary = {}
 
 func _ready() -> void:
 	add_child(preload("res://scripts/ScanlineOverlay.gd").new())
+	add_child(preload("res://scripts/Pollen.gd").new())
 
 	if not RunSession.run_initialized:
 		RunSession.start_new_run()

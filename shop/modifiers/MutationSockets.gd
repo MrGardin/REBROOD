@@ -4,7 +4,7 @@ signal loadout_changed
 const SWARM := preload("res://data/swarms/Grublet.tres")
 const QUEEN := preload("res://data/queens/StarterQueen.tres")
 const PARAMETERS := [&"damage", &"summon_rate", &"max_health", &"health_regen"]
-const NAMES := ["Урон", "Яиц/с", "Здоровье", "HP/с"]
+const NAMES := ["Урон", "Яиц/с", "Здоровье", "Лечение/с"]
 const STEP := [0.08, 0.01, 0.5, 0.01]
 const TINT := [Color("ffe1a1"), Color("54baff"), Color("d08aff"), Color("ffac32")]
 const GRADES := ["Обычный", "Редкий", "Эпический", "Легендарный"]
@@ -39,16 +39,17 @@ static func roll(wave: int, guaranteed := false) -> Dictionary:
 	return {"kind":kind, "tier":tier, "parameter":PARAMETERS[index],
 		"value":STEP[index]*[1,1,2,4][tier], "growth":0.0}
 
-static func caption(r: Dictionary) -> String:
-	if r.kind == "double": return "×2"
-	if r.kind == "feed": return "+10%"
-	return "+" + String.num(r.value+r.growth,3)
-
-static func hint(r: Dictionary) -> String:
-	var text: String = NAMES[PARAMETERS.find(r.parameter)] + " " + caption(r) + " за каждый магазин"
-	if r.kind == "feed": text = "Навсегда добавляет 10% базы каждому источнику в этой мутации за магазин"
-	if r.kind == "double": text = "×2 к одному источнику по часовой стрелке, включая усилитель. Не складывается на одной цели."
-	return GRADES[r.tier] + " • " + text
+# Keep previews, arrows and settlement on the same clockwise ordering.
+static func links(ring: Dictionary) -> Dictionary:
+	var result := {}
+	for i in COUNT:
+		if not ring.has(i) or ring[i].kind != "double": continue
+		for step in range(1,COUNT):
+			var j := (i+step)%COUNT
+			if not ring.has(j) or ring[j].kind=="double" or j in result.values(): continue
+			result[i]=j
+			break
+	return result
 
 # Custom handlers classify records into local resolution phases.
 func register_kind(id: String, handler: Callable) -> void:
@@ -66,13 +67,10 @@ func resolve() -> Dictionary:
 		for i in COUNT:
 			if ring.has(i): handlers[ring[i].kind].call(i,ctx)
 		var paired := {}
-		for i in ctx.doubles:
-			for step in range(1,COUNT):
-				var j := (int(i)+step)%COUNT
-				if not ring.has(j) or j in ctx.doubles or paired.has(j): continue
-				paired[j] = true
-				out.events.append([0,id,i,j])
-				break
+		var pairs := links(ring)
+		for i in pairs:
+			paired[pairs[i]] = true
+			out.events.append([0,id,i,pairs[i]])
 		var boost := 0.0
 		for i in ctx.feeds:
 			boost += 0.2 if paired.has(i) else 0.1

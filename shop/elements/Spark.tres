@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_data")
 element_id = &"spark"
-display_name = "Электричество"
+display_name = "Цепная молния"
 icon = ExtResource("2_icon")
 effect_script = ExtResource("3_fx")

@@ -30,4 +30,5 @@ func on_hit(
 	var duration := float(data.parameters.get("duration", 3.0))
 	var interval := float(data.parameters.get("tick_interval", 0.5))
 	var tint: Color = data.parameters.get("burn_color", Color(1.0, 0.31, 0.025, 0.92))
+	Foley.cue("fire")
 	BURN_SCRIPT.apply_to(victim, attacker, attack_damage * fraction, duration, interval, tint)

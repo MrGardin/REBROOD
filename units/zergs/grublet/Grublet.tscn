@@ -1,7 +1,7 @@
 [gd_scene load_steps=10 format=3 uid="uid://e33afgtkxq72"]
 
 [ext_resource type="Script" uid="uid://uh63syvycpdd" path="res://units/zergs/grublet/grublet.gd" id="1_dsw8c"]
-[ext_resource type="Texture2D" uid="uid://cydjistypgxit" path="res://art/game/shadow.png" id="1_nsqrp"]
+[ext_resource type="Texture2D" path="res://art/game/contact.tres" id="1_nsqrp"]
 [ext_resource type="Texture2D" uid="uid://damrnl1ssv1yd" path="res://art/units/zergs/grublet.png" id="1_sbcf0"]
 [ext_resource type="Script" uid="uid://dxdc8qjeywn7a" path="res://units/zergs/grublet/shadow.gd" id="3_hhcja"]
 [ext_resource type="Script" uid="uid://24rm856kheqg" path="res://units/zergs/grublet/SwarmRuntimeStats.gd" id="3_q11hg"]
@@ -18,7 +18,7 @@ script = ExtResource("1_dsw8c")
 z_as_relative = false
 z_index = -3200
 position = Vector2(5.0000005, 63.000004)
-scale = Vector2(0.45700002, 0.37099996)
+scale = Vector2(0.47, 0.17)
 texture = ExtResource("1_nsqrp")
 script = ExtResource("3_hhcja")
 

@@ -7,5 +7,5 @@
 script = ExtResource("1")
 category = 1
 element_id = &"twins"
-display_name = "Двойной спавн"
+display_name = "Двойная кладка"
 icon = ExtResource("2")

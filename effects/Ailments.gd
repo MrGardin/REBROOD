@@ -21,6 +21,7 @@ func bind(unit: CharacterBody2D) -> void:
 func apply(id: StringName) -> void:
 	if spent: return
 	var normal: bool = host.rank == 0 and not host.is_in_group("boss") and not host.is_in_group("elite") and not host.is_in_group("bosses") and not host.is_in_group("elites")
+	Foley.cue(String(id))
 	match id:
 		&"nectar": nectar = 4.0
 		&"spark": shock = 0.31
@@ -136,23 +137,5 @@ func on_kill() -> void:
 			stats.set_spawn_after_time(1.0/(rate+value))
 		2: stats.set_max_health(stats.max_health+value)
 		3: stats.set_health_regen(stats.health_regen+value)
-	var badge := Label.new()
-	badge.text = MutationSockets.NAMES[index]+" +"+String.num(value,2)
-	badge.add_theme_font_override("font",preload("res://AminahsSchoolbookSansSerif-Bold.ttf"))
-	badge.add_theme_font_size_override("font_size",17)
-	badge.add_theme_color_override("font_color",Color("f7d5ff"))
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("402349ef")
-	box.border_color = Color("c77add")
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(9)
-	box.set_content_margin_all(5)
-	badge.add_theme_stylebox_override("normal",box)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.z_index = 3810
-	get_tree().current_scene.add_child(badge)
-	badge.global_position = host.global_position - Vector2(badge.get_minimum_size().x*0.5,77)
-	var tw := badge.create_tween().set_parallel()
-	tw.tween_property(badge,"position:y",badge.position.y-40,1.0)
-	tw.tween_property(badge,"modulate:a",0.0,0.38).set_delay(0.62)
-	tw.finished.connect(badge.queue_free)
+	if index==1 and &"twins" in RunSession.mutation_sockets.equipped: value*=2
+	StatGainNotification.spawn(get_tree().current_scene,host.global_position,MutationSockets.PARAMETERS[index],value)

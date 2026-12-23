@@ -4,7 +4,7 @@ class_name GrubletBirthEffect
 
 @export_group("Resources")
 @export var egg_texture: Texture2D = preload("res://art/units/zergs/egg.png")
-@export var shadow_texture: Texture2D = preload("res://art/game/shadow.png")
+@export var shadow_texture: Texture2D = preload("res://art/game/contact.tres")
 @export var hatch_sound: AudioStream = preload("res://audio/unbox.mp3")
 
 
@@ -34,7 +34,7 @@ class_name GrubletBirthEffect
 
 @export_group("Shadow")
 @export var shadow_color: Color = Color(0.0, 0.0, 0.0, 1.00)
-@export var shadow_display_size_px: Vector2 = Vector2(80.0, 80.0)
+@export var shadow_display_size_px: Vector2 = Vector2(80.0, 32.0)
 @export_range(0.0, 1.0, 0.05) var shadow_max_alpha: float = 0.48
 @export_range(0.0, 1.0, 0.05) var shadow_air_alpha: float = 0.22
 @export_range(0.1, 1.0, 0.05) var shadow_air_scale: float = 0.72
@@ -80,7 +80,7 @@ class_name GrubletBirthEffect
 
 
 @export_group("Audio")
-@export_range(-40.0, 12.0, 0.5) var volume_db: float = -10.0
+@export_range(-40.0, 12.0, 0.5) var volume_db: float = -18.0
 @export_range(0.5, 2.0, 0.01) var pitch_min: float = 0.94
 @export_range(0.5, 2.0, 0.01) var pitch_max: float = 1.06
 @export var audio_bus: StringName = &"SFX"
@@ -220,6 +220,17 @@ func _get_projected_ground_position(egg_ground_center: Vector2) -> Vector2:
 	return egg_ground_center + Vector2(0.0, foot_offset)
 
 
+# Wave cleanup can remove an egg mid-incubation. Keep every pending
+# timeout under that egg so its callbacks die with it.
+func _egg_delay(seconds: float) -> Timer:
+	var timer := Timer.new()
+	timer.one_shot = true
+	add_child(timer)
+	timer.timeout.connect(timer.queue_free)
+	timer.start(seconds)
+	return timer
+
+
 func _run_birth_sequence() -> void:
 
 	if not is_instance_valid(self) or not is_instance_valid(_egg_sprite):
@@ -229,7 +240,7 @@ func _run_birth_sequence() -> void:
 	_run_idle_motion()
 
 	if incubation_time > 0.0:
-		await get_tree().create_timer(incubation_time).timeout
+		await _egg_delay(incubation_time).timeout
 
 	if not is_instance_valid(self) or not is_instance_valid(_egg_sprite):
 		return
@@ -413,7 +424,7 @@ func _update_shadow_y_sort() -> void:
 
 
 func _play_landing_sound_effect() -> void:
-	# Небольшой процедурный толчок анимации без дополнительной аудио-зависимости.
+	Foley.cue("mine")
 	if is_instance_valid(_shadow_sprite):
 		_shadow_sprite.modulate.a = shadow_max_alpha
 
@@ -429,7 +440,7 @@ func _run_idle_motion() -> void:
 			idle_jerk_interval_max
 		)
 
-		await get_tree().create_timer(randf_range(wait_min, wait_max)).timeout
+		await _egg_delay(randf_range(wait_min, wait_max)).timeout
 		if not _idle_active or not is_instance_valid(_egg_sprite):
 			return
 
@@ -500,7 +511,7 @@ func _finish_cracking() -> void:
 
 	_hatch_now()
 	if cleanup_delay > 0.0:
-		await get_tree().create_timer(cleanup_delay).timeout
+		await _egg_delay(cleanup_delay).timeout
 	if is_instance_valid(self):
 		queue_free()
 

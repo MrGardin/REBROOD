@@ -32,6 +32,7 @@ func _ready() -> void:
 		push_warning("DeathEffect: не найден сигнал expired по пути %s" % stats_path)
 
 func play_death() -> void:
+	Foley.cue("fall")
 	if _spent:
 		return
 	_spent = true

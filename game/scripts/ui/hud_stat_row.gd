@@ -40,6 +40,7 @@ func setup(
 		tex = HUDFactory.make_fallback_gem(64) if fallback_kind == &"gem" \
 			else HUDFactory.make_fallback_bug(64)
 	_icon.texture = tex
+	ShopRelief.mount(_icon)
 
 	# Подпись + значение.
 	var col := VBoxContainer.new()
@@ -49,8 +50,6 @@ func setup(
 	add_child(col)
 
 	var cap := HUDFactory.make_label(caption, HUDTheme.FS_CAP, HUDTheme.COL_GOLD, 3)
-	cap.add_theme_constant_override("shadow_offset_x", 1)
-	cap.add_theme_constant_override("shadow_offset_y", 2)
 	col.add_child(cap)
 
 	_value_label = HUDFactory.make_label(value_text, value_font_size, value_color)

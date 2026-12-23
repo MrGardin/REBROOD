@@ -16,7 +16,7 @@ var _buttons: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 100
+	layer = 150
 	_load_saved_locale()
 	_load_dictionary()
 	_build_menu()
@@ -32,6 +32,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
+			Foley.cue("deal")
 			_menu.visible = not _menu.visible
 			get_viewport().set_input_as_handled()
 			return
@@ -92,7 +93,11 @@ func _add_language_button(parent: VBoxContainer, code: String, label_key: String
 	button.custom_minimum_size = Vector2(340.0, 76.0)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 28)
+	BroodUI.style(button,28)
+	button.add_theme_stylebox_override("normal",BroodUI.box(Color("412f2c"),BroodUI.RIM,12,2,5))
+	button.add_theme_stylebox_override("hover",BroodUI.box(Color("295055"),Color("95dfce"),12,2,5))
+	button.add_theme_stylebox_override("pressed",BroodUI.box(BroodUI.INK,BroodUI.RIM,12))
+	button.mouse_entered.connect(Foley.cue.bind("hover"))
 	button.pressed.connect(_select_locale.bind(code))
 	parent.add_child(button)
 	_buttons[code] = {"button": button, "key": label_key}
@@ -108,6 +113,7 @@ func _apply_button_labels() -> void:
 func _select_locale(code: String) -> void:
 	if not LOCALE_FILES.has(code):
 		return
+	Foley.cue("drop")
 	locale = code
 	_load_dictionary()
 	var config := ConfigFile.new()

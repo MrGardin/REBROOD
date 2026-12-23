@@ -1,5 +1,6 @@
 [gd_scene load_steps=168 format=3 uid="uid://bdnxyjoehevaq"]
 
+[ext_resource type="Texture2D" path="res://art/game/contact.tres" id="cast"]
 [ext_resource type="Script" uid="uid://dud6eeohdipda" path="res://units/zergs/queen/Queen.gd" id="1_jgxvy"]
 [ext_resource type="Script" uid="uid://dbo4nasktwd2x" path="res://units/zergs/queen/QueenWASD.gd" id="2_6tlpo"]
 [ext_resource type="Texture2D" uid="uid://culyfxhpebmqb" path="res://art/queen_anim/0.png" id="3_mdroq"]
@@ -164,8 +165,6 @@
 [ext_resource type="Script" uid="uid://i0j5wlmii1d5" path="res://units/zergs/queen/SwarmSpawner.gd" id="163_llypr"]
 [ext_resource type="Script" uid="uid://b3d8dkeefssit" path="res://units/zergs/queen/QueenContactDamageArea.gd" id="164_62uny"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_llypr"]
-load_path = "res://.godot/imported/shadow.png-725386d258bd6f3805db4e941eb4db47.ctex"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ai7o7"]
 animations = [{
@@ -665,8 +664,8 @@ script = ExtResource("1_jgxvy")
 z_index = -3200
 z_as_relative = false
 position = Vector2(0, 73.44)
-scale = Vector2(0.795, 0.795)
-texture = SubResource("CompressedTexture2D_llypr")
+scale = Vector2(0.93, 0.36)
+texture = ExtResource("cast")
 
 [node name="QueenRuntimeStats" type="Node" parent="."]
 script = ExtResource("160_6ch53")

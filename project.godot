@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Foley="*res://scripts/Foley.gd"
 RunSession="*res://game/scripts/RunSession.gd"
 LocaleManager="*res://esc/LocaleManager.gd"
 

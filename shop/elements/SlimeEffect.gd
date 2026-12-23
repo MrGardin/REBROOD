@@ -24,6 +24,7 @@ func _spawn(attacker: Node2D, hit_position: Vector2) -> void:
 		root = attacker.get_parent()
 	if root == null or root.is_queued_for_deletion():
 		return
+	Foley.cue("slime")
 	var puddle := PUDDLE_SCRIPT.new()
 	root.add_child(puddle)
 	var slime_color: Color = data.parameters.get("color", Color("76d64b"))

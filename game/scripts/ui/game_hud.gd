@@ -149,6 +149,7 @@ func animate_for_shop(show_hud: bool) -> void:
 	if panels.is_empty():
 		return
 
+	Foley.cue("open" if show_hud else "close")
 	_shop_transition_running = true
 	var tween := create_tween().set_parallel(true)
 	_shop_transition_tween = tween
@@ -185,6 +186,7 @@ func animate_for_shop(show_hud: bool) -> void:
 
 func set_wave(wave: int) -> void:
 	if _wave_timer != null:
+		Foley.cue("wave")
 		_wave_timer.set_wave(wave)
 
 
@@ -200,7 +202,7 @@ func set_queen_hp(current: float, maximum: float) -> void:
 	current = clampf(current, 0.0, maximum)
 	var ratio: float = current / maximum
 	_left_panel.hp_bar.set_ratio(ratio)
-	_left_panel.hp_bar.set_text("%d / %d" % [int(round(current)), int(round(maximum))])
+	_left_panel.hp_bar.set_text("%s / %s" % [BroodUI.num(current,2),BroodUI.num(maximum,2)])
 	if _hp_last_value >= 0.0 and current < _hp_last_value:
 		_play_damage_flash()
 	elif _hp_last_value >= 0.0 and current > _hp_last_value:
@@ -219,7 +221,7 @@ func _sync_queen_health_from_stats(silent: bool = true) -> void:
 	current_health = clampf(current_health, 0.0, maximum_health)
 	if silent:
 		_hp_last_value = current_health
-		_left_panel.hp_bar.set_text("%d / %d" % [int(round(current_health)), int(round(maximum_health))])
+		_left_panel.hp_bar.set_text("%s / %s" % [BroodUI.num(current_health,2),BroodUI.num(maximum_health,2)])
 		_left_panel.hp_bar.snap_ratio(current_health / maximum_health)
 	else:
 		set_queen_hp(current_health, maximum_health)
@@ -311,13 +313,14 @@ func set_experience(current: float, needed: float, level: int) -> void:
 	needed = maxf(needed, 1.0)
 	current = clampf(current, 0.0, needed)
 	_left_panel.exp_bar.set_ratio(current / needed)
-	_left_panel.exp_bar.set_text("LEVEL %d" % maxi(level, 1))
+	_left_panel.exp_bar.set_text(LocaleManager.text("HUD_LEVEL_VALUE") % maxi(level, 1))
 
 
 func flash_level_up(_new_level: int) -> void:
 	if _left_panel == null:
 		return
-	_left_panel.exp_bar.flash(0.9)
+	Foley.cue("gain")
+	_left_panel.exp_bar.flash(0.65)
 	_left_panel.exp_bar.tween_colors(HUDTheme.COL_EXP_A, HUDTheme.COL_EXP_B, HUDTheme.COL_GOLD_HOT, HUDTheme.COL_GOLD, 0.55)
 	_left_panel.exp_bar.pop_label_elastic(1.4)
 	_spawn_levelup_burst()
@@ -353,7 +356,8 @@ func set_coins(amount: int) -> void:
 		float(_coins_target),
 		0.42
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_left_panel.coins_row.pop_icon(1.28)
+	Foley.cue("coin")
+	_left_panel.coins_row.pop_icon(1.15)
 	_left_panel.coins_row.pop_value(1.15)
 
 
