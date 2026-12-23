@@ -29,32 +29,25 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 		if not record.is_empty():
 			symbol = ModifierTile.glyph(record)
 			accent = MS.TINT[record.tier]
-			title = MS.GRADES[record.tier] + " · " + kind(record)
+			title = kind(record)
 			if record.kind == "gain":
-				line("Эффект: +%s · растёт на +%s после волны" % [num(record.value),num(record.growth)])
+				line("+%s сейчас · +%s после каждой волны" % [num(record.value),num(record.growth)])
 				var m := 2.0 if record.parameter == &"summon_rate" and &"twins" in sockets.equipped else 1.0
-				line("Сейчас: %s · после волны: +%s" % [num(m*MS.current()[record.parameter]),num(m*plan.amounts.get(face,record.value+record.growth))])
-				if m > 1.0: line("С учётом двойного призыва")
+				line("%s: %s → %s после волны" % [MS.NAMES[MS.PARAMETERS.find(record.parameter)],num(m*MS.current()[record.parameter]),num(m*plan.amounts.get(face,record.value+record.growth))])
 			elif record.kind == "feed":
-				line("В конце волны каждый источник здесь")
-				line("навсегда получает +10% своей базы.")
+				line("После каждой волны бонусы кольца навсегда +10%")
 			else:
-				line("Удваивает первый свободный эффект")
-				line("по часовой стрелке, кроме удвоителей.")
+				line("×2 для первого бонуса по часовой стрелке")
 			if face >= 0:
-				line("%s   •   Ячейка %d / 5" % [data.display_name,face+1])
 				for e in plan.events:
-					if e[0] == 0 and e[2] == face: line("Цель: ячейка %d" % (e[3]+1))
-					if e[0] == 0 and e[3] == face: line("Удвоено ячейкой %d" % (e[2]+1))
-			else:
-				line("Прикрепите к активной мутации")
-				if not stock and not sockets.reserve.is_empty(): line("ПКМ: обменять на следующий из запаса")
+					if e[0] == 0 and e[2] == face: line("Удваивает бонус в ячейке %d" % (e[3]+1))
+					if e[0] == 0 and e[3] == face: line("Удвоен бонусом из ячейки %d" % (e[2]+1))
 		else:
 			title = data.display_name
 			symbol = data.icon
 			accent = Color("ffdf90")
 			describe(data)
-			line("Бонусы после волны    %d / 5" % ring.size())
+			line("Бонусы в кольце: %d из 5" % ring.size())
 			for i in MS.COUNT:
 				if not ring.has(i): continue
 				var r: Dictionary = ring[i]
@@ -67,9 +60,9 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 					if event[0] != 0: continue
 					if event[2] == i: amount = "×2 для ячейки %d" % (event[3]+1)
 					if event[3] == i and r.kind == "feed": amount = "+20%"
-				line("%d   %s   %s" % [i+1,kind(r),amount],r)
-			if ring.is_empty(): line("Вставьте кружок в свободную ячейку")
-		size = Vector2(392,76+rows.size()*36)
+				line("%s  %s" % [kind(r),amount],r)
+			if ring.is_empty(): line("Перетащите сюда бонус")
+		size = Vector2(392,76+rows.size()*34)
 		queue_redraw()
 	show()
 	var screen := get_viewport_rect().size
@@ -92,26 +85,23 @@ func describe(data: ElementData) -> void:
 	var p := data.parameters
 	match data.element_id:
 		&"curse":
-			line("Шанс 20%: робот атакует ближайшего врага")
-			line("Без защитной оболочки исчезает через 3 с")
+			line("Каждая 5-я атака робота бьёт ближайшего врага")
+			line("Без защитной оболочки исчезает через 3 сек.")
 		&"spark":
-			line("Цепь до 3 соседей   •   Радиус 160")
-			line("Урон по цепи: 50%, 32%, 21%")
+			line("Молния бьёт до 3 врагов: 50%, 32% и 21% урона")
 		&"nectar":
-			line("Метка на 4 с   •   При гибели цели")
-			line("Растёт один из 4 параметров роя")
+			line("Помеченный враг усиливает случайный параметр роя после гибели")
 		&"web":
-			line("Обычный робот замирает на 5,5 с")
-			line("Бессмертен и опасен при касании")
-			line("Затем яйцо и грублет на 1,5 с")
+			line("Останавливает обычного робота на 5,5 сек.")
+			line("После исчезновения оставляет яйцо на 1,5 сек.")
 		&"fire":
 			line("Поджигает цель на %s с" % num(p.duration))
 			line("%s урона каждые %s с, без сложения" % [num(d*p.damage_fraction),num(p.tick_interval)])
 		&"slime":
-			line("Лужа при ударе   •   Радиус %s" % num(p.radius))
+			line("При попадании оставляет лужу и замедляет врагов")
 			line("Замедление %s%%   •   %s с" % [num(100*p.slow_fraction),num(p.duration)])
 		&"dragonfly_egg":
-			line("Рывок сквозь врагов в пределах 245")
+			line("Рывок сквозь ближайших врагов")
 			line("Урон %s   •   Откат %s с" % [num(d*1.35),num(t*1.55)])
 		&"twins":
 			line("За один призыв выходят два бойца")
@@ -120,14 +110,14 @@ func describe(data: ElementData) -> void:
 			line("Плевок каждые %s с   •   Урон %s" % [num(t*0.92),num(d*0.8)])
 			line("С артиллерией выпускает два снаряда")
 		&"mines":
-			line("Мина каждые 82 пикселя пути на 3,2 с")
-			line("Взрыв: урон %s   •   Радиус 66" % num(d*0.52))
+			line("Оставляет мину на пути на 3,2 сек.")
+			line("Взрыв наносит %s урона врагам рядом" % num(d*0.52))
 		&"artillery":
 			line("Навесной выстрел каждые %s с" % num(t*1.9))
-			line("Взрыв: урон %s   •   Радиус 90" % num(d*1.1))
+			line("Взрыв наносит %s урона врагам рядом" % num(d*1.1))
 		&"shockwave":
-			line("Волна каждые %s с   •   Радиус 150" % num(t*1.5))
-			line("Урон от центра к краю: %s — %s" % [num(d*1.3),num(d*0.31)])
+			line("Волна отбрасывает врагов рядом каждые %s сек." % num(t*1.5))
+			line("Сильнее бьёт врагов ближе к центру")
 		&"vortex":
 			line("Притягивает врагов поблизости")
 			line("Длительность 1,05 с   •   Откат %s с" % num(t*2.6))
@@ -150,19 +140,19 @@ func _draw() -> void:
 	draw_texture_rect(symbol,Rect2(15,12,40,42),false)
 	write(title,70,41,23,accent)
 	for i in rows.size():
-		var y := 64+i*36
+		var y := 64+i*34
 		var r: Dictionary = rows[i][1]
 		var text: String = rows[i][0]
-		var bonus := text.begins_with("Бонусы после")
+		var bonus := text.begins_with("Бонусы в кольце")
 		var col: Color = MS.TINT[r.tier] if not r.is_empty() else (Color("ffe09a") if bonus else Color("fff0d2"))
-		plate(Rect2(9,y,374,32),"58412c" if bonus else "402e20",Color("785335"))
+		plate(Rect2(9,y,374,31),"58412c" if bonus else "402e20",Color("785335"))
 		var icon: Texture2D
 		if not r.is_empty(): icon = ModifierTile.glyph(r)
 		elif "урон" in text.to_lower() or "взрыв" in text.to_lower(): icon = ModifierTile.ICONS.damage
 		elif "призыв" in text.to_lower() or "яйцо" in text.to_lower(): icon = ModifierTile.ICONS.summon_rate
 		elif bonus: icon = ModifierTile.ICONS.feed
 		if icon: draw_texture_rect(icon,Rect2(16,y+3,26,26),false)
-		write(text,50 if icon else 19,y+22,18,col)
+		write(text,50 if icon else 19,y+21,17,col)
 
 func write(text: String,x: int,y: int,fs: int,col: Color) -> void:
 	while fs>9 and FONT.get_string_size(text,0,-1,fs).x>size.x-x-16: fs -= 1

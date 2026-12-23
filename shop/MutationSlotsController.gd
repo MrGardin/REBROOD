@@ -17,6 +17,7 @@ const DROP_HIGHLIGHT_PULSE_SPEED := 5.0
 const SLOT_UNLOCK_TIME := 0.42
 const UPGRADE_FLIGHT_TIME := 0.42
 const GAME_SLOT_ICON_SCALE := 0.80
+const SOCKET_DIAMETER_SCALE := 0.88
 
 class CircleDropHighlight extends Control:
 	var tint := Color("ff8278")
@@ -35,7 +36,7 @@ class CircleDropHighlight extends Control:
 		draw_circle(size*0.5,short_side*0.46,tint,false,short_side*0.05,true)
 
 @export var orbit_radii := Vector2(216.0, 216.0)
-@export var slot_size := Vector2(90.0, 90.0) # Увеличено на 25%, исходно 90 x 82
+@export var slot_size := Vector2(90.0, 90.0)
 @export var inventory_origin := Vector2(30.0, 146.0) # Панель сдвинута влево на 25 px: держим содержимое по центру ячеек.
 @export var inventory_slot_size := Vector2(56.0, 56.0)
 @export var inventory_step := 80.0
@@ -524,7 +525,7 @@ func _layout_orbit(scale_factor: float, podium_position: Vector2, podium_size: V
 	var size := (podium_size*scale_factor).round()
 	var center := position+size*0.5
 	var radii := orbit_radii*scale_factor
-	var dimensions := (slot_size*1.33*scale_factor).round()
+	var dimensions := (slot_size*1.16*scale_factor).round()
 	for i in range(SLOT_COUNT):
 		var slot_center: Vector2 = center+radii * Vector2.UP.rotated(i*TAU/SLOT_COUNT)
 		_slots[i].size = dimensions

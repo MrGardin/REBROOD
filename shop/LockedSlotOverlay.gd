@@ -1,6 +1,6 @@
 extends Control
 
-@export_range(0.50, 1.0, 0.01) var icon_size_ratio := 0.70
+@export_range(0.50, 1.0, 0.01) var icon_size_ratio := 0.36
 @export var icon_tint := Color.WHITE
 @export var lock_icon: Texture2D = preload("res://art/shop/icon_lock.png")
 

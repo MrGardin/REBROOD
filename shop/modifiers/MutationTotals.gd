@@ -14,21 +14,20 @@ func setup(font: Font) -> void:
 		icon.size = Vector2.ONE*47
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(icon)
-		for j in 2:
+		for j in 1:
 			var l := Label.new()
 			l.add_theme_font_override("font",font)
-			l.add_theme_font_size_override("font_size",16 if j==0 else 27)
-			l.add_theme_color_override("font_color",Color("e2bc81") if j==0 else Color("fff5da"))
+			l.add_theme_font_size_override("font_size",27)
+			l.add_theme_color_override("font_color",Color("fff5da"))
 			l.add_theme_constant_override("outline_size",4)
-			l.position = p + Vector2(47,0 if j==0 else 19)
-			l.size = Vector2(129,21 if j==0 else 35)
+			l.position = p + Vector2(47,7)
+			l.size = Vector2(129,39)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			l.pivot_offset = l.size*0.5
 			l.mouse_filter = MOUSE_FILTER_IGNORE
 			add_child(l)
-			if j==0: l.text = MutationSockets.NAMES[i]
-			else: labels[key] = l
+			labels[key] = l
 	refresh()
 
 func refresh() -> void:
@@ -37,6 +36,7 @@ func refresh() -> void:
 	for k in labels:
 		var rate: bool = k==&"summon_rate" and twins
 		labels[k].text = String.num(v[k]*(2.0 if rate else 1.0),3)
+		labels[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func reward(delta: Dictionary) -> void:
 	refresh()
