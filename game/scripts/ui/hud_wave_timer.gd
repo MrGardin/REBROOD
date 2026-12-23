@@ -24,7 +24,7 @@ func _ready() -> void:
 	panel = PanelContainer.new()
 	panel.name = "WaveTimerPanel"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", HUDFactory.plaque())
+	panel.add_theme_stylebox_override("panel", HUDFactory.make_transparent_style())
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(panel)
 

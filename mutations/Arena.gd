@@ -16,7 +16,7 @@ func _ready() -> void:
 	add_child(fx)
 
 func valid(r) -> bool:
-	return is_instance_valid(r) and not r.is_queued_for_deletion() and is_instance_valid(r.runtime_stats) and r.runtime_stats.health>0
+	return RobotChaser.targetable(r)
 
 func nearby(p: Vector2, radius: float) -> Array:
 	if frame!=Engine.get_physics_frames():
@@ -100,11 +100,12 @@ func hurt(e,r,scale_factor: float) -> void:
 			effects.append(effect)
 		var before: float = victim.health
 		victim.take_damage(amount,false)
+		var impact: float = maxf(0.0,amount-victim.armor) if victim.webbed or victim.allied else before-victim.health
 		for effect in effects:
 			if effect is FireEffect:
 				var p: Dictionary = effect.data.parameters
 				if victim.health>0: FireBurn.apply_to(victim,self,e.power*p.damage_fraction,p.duration,p.tick_interval,p.burn_color)
-			else: effect.on_hit(self,victim,r.global_position,before-victim.health,false)
+			else: effect.on_hit(self,victim,r.global_position,impact,false)
 
 func burst(e, radius: float, power: float) -> void:
 	fx.flash(e.p,radius,e.kind)
@@ -179,5 +180,5 @@ func _physics_process(dt: float) -> void:
 	for e in active:
 		if advance(e,dt,pulls): events.append(e)
 	for r in pulls:
-		if valid(r) and not r.runtime_stats.webbed: r.global_position += pulls[r].limit_length(PULL*dt)
+		if valid(r): r.global_position += pulls[r].limit_length(PULL*dt)
 	fx.render(events,dt)

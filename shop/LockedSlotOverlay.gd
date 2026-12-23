@@ -1,5 +1,5 @@
 extends Control
-@export_range(0.1,1.0,0.01) var icon_size_ratio := 0.38
+@export_range(0.1,1.0,0.01) var icon_size_ratio := 0.437
 @export var lock_icon: Texture2D = preload("res://art/shop/icon_lock.png")
 var phase := 0.0
 func _ready() -> void:

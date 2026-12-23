@@ -30,7 +30,7 @@ static func apply_to(
 	while enemy_root != null and not enemy_root.is_in_group(&"enemies"):
 		enemy_root = enemy_root.get_parent()
 
-	if enemy_root == null or enemy_root.is_queued_for_deletion():
+	if not RobotChaser.targetable(enemy_root):
 		return
 
 	var burn := enemy_root.get_node_or_null("FireBurn") as FireBurn
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 
 	if (
 		stats == null
-		or not stats.has_method("take_damage")
+		or not RobotChaser.targetable(get_parent())
 		or float(stats.get("health")) <= 0.0
 	):
 		_finish()

@@ -32,6 +32,12 @@ var _flash_tween: Tween
 var _shake_tween: Tween
 
 
+# Called at selection and again on impact. A cached target may turn friendly mid-frame.
+static func targetable(unit) -> bool:
+	return (is_instance_valid(unit) and unit is RobotChaser
+		and not unit.is_queued_for_deletion() and unit.is_in_group(&"enemies")
+		and is_instance_valid(unit.runtime_stats) and unit.runtime_stats.hostile())
+
 func _ready() -> void:
 	add_to_group("enemies")
 

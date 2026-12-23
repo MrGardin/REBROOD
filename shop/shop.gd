@@ -701,10 +701,6 @@ func _refresh_quota() -> void:
 	var n := RunSession.mutation_sockets.reserve.size()
 	_quota.text = "" if n == 0 else "В запасе  %d" % n
 	var guide := LocaleManager.text("SHOP_HINT")
-	if LocaleManager.locale=="ru":
-		if not RunSession.mutation_sockets.loose.is_empty(): guide="ПЕРЕНЕСИТЕ БОНУС НА МУТАЦИЮ"
-		elif ElementInventory.get_inventory_elements().size()>0: guide="ПЕРЕНЕСИТЕ МУТАЦИЮ В КОЛЬЦО"
-		elif not ElementInventory.get_equipped_elements().is_empty(): guide="ВЫБЕРИТЕ БОНУС"
 	if guide!=_shop_hint_container.get_meta("guide",""):
 		_shop_hint_container.set_meta("guide",guide)
 		_populate_animated_glyphs(guide,_shop_hint_container,_shop_hint_glyphs,"Hint","Letter",13 if guide.length()>22 else SHOP_HINT_FONT_SIZE,SHOP_HINT_OUTLINE_SIZE,24.0,SHOP_HINT_BOB_HEIGHT,SHOP_HINT_BOB_TIME,SHOP_HINT_STAGGER,true)
@@ -715,15 +711,21 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 		return
 	if _interaction_locked(): return
 	var card := _modifier_cards[index]
-	if not card.visible:
+	if not card.visible or _modifier_stock[index].is_empty():
 		return
 	get_viewport().set_input_as_handled()
 	Foley.cue("buy")
 	_purchasing = true
 	_reset_hover_scale(card)
-	var record := _modifier_stock[index].duplicate(true)
+	# Reserve this offer before the first await. The price and tile share the same handler.
+	var record := _modifier_stock[index]
+	_modifier_stock[index] = {}
+	card.hide()
+	_inspect.hide()
 	if _slots_controller.can_stock():
-		await _slots_controller.add_purchased_modifier(record, card)
+		if not await _slots_controller.add_purchased_modifier(record, card):
+			_modifier_stock[index] = record
+			card.show()
 	else:
 		RunSession.mutation_sockets.reserve.append(record)
 		_refresh_quota()
@@ -925,8 +927,6 @@ func _process(delta: float) -> void:
 		for part in [_continue_label,_reset_label,_slots_controller._upgrade_button_label,_pause_icon,_art_layer.get_node("Wallet"),_art_layer.get_node("ShopPanel"),_totals.get_parent(),_art_layer.get_node("LeftSixSlotPanel"),_art_layer.get_node("Podium")]:
 			var u := (1+sin(t_idle*1.22+part.get_index()*0.8))*0.5
 			part.self_modulate = Color(1.0+u*0.047,1.0+u*0.033,1.0+u*0.018)
-		if fmod(t_idle,8.4)<delta: Foley.cue("idle")
-		if fmod(t_idle+3,11.0)<delta: Foley.cue("glint")
 	for i in _modifier_cards.size():
 		var card := _modifier_cards[i]
 		if card.visible:
@@ -1252,7 +1252,7 @@ func _inspect_cursor() -> void:
 			return
 		for i in _modifier_stock.size():
 			var card := _modifier_cards[i]
-			if card.visible and card.get_global_rect().has_point(pos):
+			if card.visible and not _modifier_stock[i].is_empty() and card.get_global_rect().has_point(pos):
 				_inspect.show_info(pos,factor,null,_modifier_stock[i],-1,true)
 				return
 		for i in _offered_elements.size():

@@ -5,7 +5,7 @@ class_name GrubletBirthEffect
 @export_group("Resources")
 @export var egg_texture: Texture2D = preload("res://art/units/zergs/egg.png")
 @export var shadow_texture: Texture2D = preload("res://art/game/contact.tres")
-@export var hatch_sound: AudioStream = preload("res://audio/unbox.mp3")
+
 
 
 @export_group("Timing")
@@ -77,13 +77,6 @@ class_name GrubletBirthEffect
 
 @export_group("Grublet")
 @export var grublet_offset: Vector2 = Vector2.ZERO
-
-
-@export_group("Audio")
-@export_range(-40.0, 12.0, 0.5) var volume_db: float = -18.0
-@export_range(0.5, 2.0, 0.01) var pitch_min: float = 0.94
-@export_range(0.5, 2.0, 0.01) var pitch_max: float = 1.06
-@export var audio_bus: StringName = &"SFX"
 
 
 var short_lived := false
@@ -424,7 +417,7 @@ func _update_shadow_y_sort() -> void:
 
 
 func _play_landing_sound_effect() -> void:
-	Foley.cue("mine")
+	Foley.cue("land")
 	if is_instance_valid(_shadow_sprite):
 		_shadow_sprite.modulate.a = shadow_max_alpha
 
@@ -621,7 +614,7 @@ func _hatch_now() -> void:
 		return
 
 	var hatch_position: Vector2 = _egg_sprite.global_position
-	_play_hatch_sound(hatch_position)
+	Foley.cue("hatch")
 	_spawn_hatch_particles(hatch_position)
 	_spawn_hatch_flash()
 	_spawn_shell_pieces()
@@ -824,26 +817,3 @@ func _spawn_hatch_flash() -> void:
 	tween.tween_property(flash, "scale", target_scale, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(flash, "modulate:a", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(flash.queue_free)
-
-
-func _play_hatch_sound(world_position: Vector2) -> void:
-	if hatch_sound == null:
-		return
-	var world: Node = get_tree().current_scene
-	if world == null:
-		return
-
-	var player := AudioStreamPlayer2D.new()
-	player.name = "GrubletHatchSound"
-	player.stream = hatch_sound
-	player.volume_db = volume_db
-	player.pitch_scale = randf_range(minf(pitch_min, pitch_max), maxf(pitch_min, pitch_max))
-	player.max_distance = 2000.0
-	if AudioServer.get_bus_index(audio_bus) >= 0:
-		player.bus = audio_bus
-	else:
-		player.bus = &"Master"
-	world.add_child(player)
-	player.global_position = world_position
-	player.finished.connect(player.queue_free)
-	player.play()

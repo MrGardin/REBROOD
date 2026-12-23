@@ -134,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	var seen := {}
 	var covered := {}
 	for enemy in get_tree().get_nodes_in_group(&"enemies"):
-		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+		if not RobotChaser.targetable(enemy):
 			continue
 		var center := enemy.get_node_or_null("CollisionShape2D") as Node2D
 		if center == null:

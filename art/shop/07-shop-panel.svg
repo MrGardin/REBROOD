@@ -11,8 +11,6 @@
 <rect x="112" y="2" width="445" height="88" rx="14" fill="url(#brass)"/>
 <rect x="120" y="10" width="429" height="72" rx="8" fill="url(#rose)"/>
 </g>
-<path d="M127 16H542M21 74H101M567 74H644" stroke="#ffd795" stroke-opacity=".55" fill="none" stroke-width="2"/>
-<path d="M144 31Q144 45 160 45Q144 46 144 60Q143 46 129 45Q143 44 144 31M524 31Q524 45 540 45Q524 46 524 60Q523 46 509 45Q523 44 524 31" fill="#ffde9b"/>
 <g fill="url(#velvet)" stroke="#94664d" stroke-width="1.5">
 <rect x="180" y="104" width="306" height="33" rx="10"/>
 <rect x="30" y="147" width="606" height="150" rx="16"/>
@@ -23,7 +21,4 @@
 <circle cx="250" cy="213" r="43"/><circle cx="364" cy="213" r="43"/><circle cx="478" cy="213" r="43"/>
 <circle cx="227" cy="365" r="31"/><circle cx="333" cy="365" r="31"/><circle cx="439" cy="365" r="31"/>
 </g>
-<path d="M176 173V267M277 463V537" stroke="#795340" stroke-width="2"/>
-<path d="M42 369Q93 369 129 369M538 369H625" stroke="#b78653" fill="none" stroke-width="2"/>
-<path d="M128 369Q111 369 111 353Q125 353 128 369M128 370Q111 370 111 386Q125 386 128 370M538 369Q555 369 555 353Q541 353 538 369M538 370Q555 370 555 386Q541 386 538 370" fill="#c99a65"/>
 </svg>

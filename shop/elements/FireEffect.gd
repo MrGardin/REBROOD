@@ -14,7 +14,7 @@ func on_hit(
 		or data == null
 	):
 		return
-	if not victim.has_method("take_damage") or float(victim.get("health")) <= 0.0:
+	if not RobotChaser.targetable(victim.get_parent()) or not victim.has_method("take_damage") or float(victim.get("health")) <= 0.0:
 		return
 
 	# Both Grublet and Dragonfly expose the same SwarmRuntimeStats as `stats`.

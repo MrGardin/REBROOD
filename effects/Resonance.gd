@@ -14,7 +14,8 @@ func modify_damage(_unit: Node2D,victim: Node,amount: float,_critical: bool) -> 
 	return amount
 
 func on_hit(attacker: Node2D, victim: Node, _p: Vector2, damage: float, _crit: bool) -> void:
-	if data.element_id != &"spark": return
+	var id := data.element_id
+	if id != &"spark": return
 	if damage<=0.0: return
 	var origin := victim.get_parent() as Node2D
 	var seen := [origin]
@@ -25,7 +26,7 @@ func on_hit(attacker: Node2D, victim: Node, _p: Vector2, damage: float, _crit: b
 		var distance := 160.0*160.0
 		var next: Node2D
 		for other in near:
-			if other in seen or not other is RobotChaser: continue
+			if other in seen or not RobotChaser.targetable(other): continue
 			var d := origin.global_position.distance_squared_to(other.global_position)
 			if d<distance:
 				distance = d
@@ -33,28 +34,14 @@ func on_hit(attacker: Node2D, victim: Node, _p: Vector2, damage: float, _crit: b
 		if not next: break
 		seen.append(next)
 		tag(next,&"spark")
-		arc(attacker.get_tree().current_scene,origin.global_position,next.global_position)
+		arc(attacker.get_tree().current_scene,origin.global_position,next.global_position,hop)
 		next.runtime_stats.take_damage(power)
 		power *= 0.65
 		origin = next
 
-static func arc(root: Node, a: Vector2,b: Vector2) -> void:
-	if root.get_tree().get_node_count_in_group("spark_links") >= 32: return
-	var bolt := Line2D.new()
+static func arc(root: Node, a: Vector2,b: Vector2, hop := 0) -> void:
+	if root.get_tree().get_node_count_in_group("spark_links") >= 32 or a.distance_squared_to(b)<1: return
+	var bolt := preload("res://effects/ChainBolt.gd").new()
 	root.add_child(bolt)
 	bolt.add_to_group("spark_links")
-	bolt.z_index = 3340
-	bolt.width = 5.0
-	bolt.antialiased = true
-	bolt.default_color = Color("348eb8af")
-	var perp := a.direction_to(b).orthogonal()
-	for i in 7:
-		bolt.add_point(a.lerp(b,float(i)/6)+perp*(randf_range(-8,8) if i>0 and i<6 else 0.0))
-	var core := Line2D.new()
-	bolt.add_child(core)
-	core.points = bolt.points
-	core.width = 2
-	core.default_color = Color("c1ffff")
-	var tw := bolt.create_tween()
-	tw.tween_property(bolt,"modulate:a",0.0,0.18)
-	tw.tween_callback(bolt.queue_free)
+	bolt.strike(a,b,hop)

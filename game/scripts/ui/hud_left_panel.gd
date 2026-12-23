@@ -10,7 +10,7 @@ var coins_row: HUDStatRow
 func _ready() -> void:
 	name = "LeftPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override("panel", HUDFactory.plaque())
+	add_theme_stylebox_override("panel", HUDFactory.make_transparent_style())
 	set_anchors_preset(Control.PRESET_TOP_LEFT, true)
 	offset_left = HUDTheme.LEFT_MARGIN
 	offset_top = HUDTheme.LEFT_TOP

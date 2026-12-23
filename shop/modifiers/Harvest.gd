@@ -43,7 +43,7 @@ func play(plan: Dictionary, slots: MutationSlotsController, panel: MutationTotal
 			count += 1
 		if count:
 			var sound := create_tween()
-			sound.tween_callback(Foley.cue.bind(["double","feed","open"][phase])).set_delay(start)
+			sound.tween_callback(Foley.cue.bind(["double","feed","collect"][phase])).set_delay(start)
 			start += (0.61 if phase==2 else 0.34)+minf(0.15,0.025*(count-1))
 	var tw := create_tween()
 	tw.tween_method(_tick,0.0,start,start)

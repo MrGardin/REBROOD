@@ -3,7 +3,6 @@ extends Control
 var pairs: Dictionary
 var clock := 0.0
 var ratio: float
-const GLINT = preload("res://art/shop/glint.svg")
 
 func _process(dt: float) -> void:
 	clock+=dt
@@ -34,5 +33,12 @@ func _draw() -> void:
 		draw_polyline(arrow,BroodUI.INK,2.8,true)
 		draw_polyline(points,Color("74e1ff"),w,true)
 		draw_colored_polygon(arrow,Color("ffe195"))
-		var p := points[floori(n*fposmod(clock*0.58,1.0))]
-		draw_texture_rect(GLINT,Rect2(p-Vector2.ONE*w*2,Vector2.ONE*w*4),false)
+		# Five small pixels travel along the actual curve. Leave a pause at the tip.
+		var travel := fposmod(clock*0.53+lane*0.25,1.0)*1.45
+		if travel < 1.0:
+			var p := points[roundi(n*travel)].round()
+			var dot := maxf(1.0,roundf(w*0.48))
+			var light := Color("fff6c4")
+			light.a = smoothstep(0.0,0.12,travel)*smoothstep(0.0,0.12,1.0-travel)
+			for side in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.ZERO]:
+				draw_rect(Rect2(p+(side-Vector2.ONE*0.5)*dot,Vector2.ONE*dot),light)

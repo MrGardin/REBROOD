@@ -42,13 +42,6 @@ static func make_track_style(track_color: Color, h: float) -> StyleBoxFlat:
 static func make_border_style(h: float, border: int = 4) -> StyleBoxFlat:
 	return BroodUI.box(Color.TRANSPARENT,HUDTheme.COL_BORDER,roundi(h*0.33),border)
 
-static func plaque() -> StyleBoxFlat:
-	var style := BroodUI.box(Color("33242aed"),Color("d4aa70"),16,3,6)
-	style.set_content_margin_all(13)
-	style.content_margin_left=18
-	style.content_margin_right=18
-	return style
-
 ## Пустой стиль-обёртка панели (только отступы, без фона/рамки).
 static func make_transparent_style() -> StyleBoxEmpty:
 	var s := StyleBoxEmpty.new()

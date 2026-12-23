@@ -34,7 +34,7 @@ func apply(id: StringName) -> void:
 		&"curse":
 			if normal and curse<=0:
 				curse = 3.0
-				host.set_meta(&"shadow_ally",true)
+				host.runtime_stats.allied = true
 	refresh()
 
 func refresh() -> void:
@@ -81,13 +81,13 @@ func advance(dt: float) -> bool:
 		target = null
 		var best := INF
 		for other in get_tree().get_nodes_in_group("enemies"):
-			if other==host or other.has_meta(&"shadow_ally") or not other is RobotChaser: continue
+			if other==host or not RobotChaser.targetable(other): continue
 			var d := host.global_position.distance_squared_to(other.global_position)
 			if d<best:
 				best = d
 				target = other
 	host.velocity = Vector2.ZERO
-	if is_instance_valid(target) and target.is_in_group("enemies") and not target.has_meta(&"shadow_ally"):
+	if RobotChaser.targetable(target):
 		var offset := target.global_position-host.global_position
 		host._update_facing(offset)
 		if offset.length()>52.0:

@@ -103,7 +103,7 @@ func _damage_enemy(enemy: Node2D) -> void:
 		push_warning("QueenContactDamageArea: у queen_health нет метода take_damage(amount).")
 		return
 
-	if enemy.has_meta(&"shadow_ally") and not stats.webbed: return
+	if not RobotChaser.targetable(enemy): return
 	var damage_amount: float = stats.damage
 	var actual_damage: float = damage_amount
 
