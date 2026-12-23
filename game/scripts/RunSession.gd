@@ -19,6 +19,13 @@ const SWARM_PROFILE_LIMITS: Dictionary = {
 	"move_speed": Vector2(0.0, 100000.0)
 }
 
+var defeated := false
+var quests_completed := 0
+var robots_destroyed := 0
+# Owned elements are already tracked by ElementInventory. Keep shop orbs separate
+# from wheel rewards and from the modifiers bundled with an element.
+var purchased_orbs: Array[Dictionary] = []
+
 var prize_wave := 0
 var claimed_wave := 0
 var final_stop := false
@@ -44,7 +51,20 @@ var mutation_sockets := MutationSockets.new()
 var _last_completed_wave: int = 0
 
 
+func finish_defeat() -> void:
+	if run_completed: return
+	defeated = true
+	run_completed = true
+	shop_pending = false
+	final_stop = false
+	run_finished.emit()
+
+
 func start_new_run() -> void:
+	defeated = false
+	quests_completed = 0
+	robots_destroyed = 0
+	purchased_orbs.clear()
 	coins = 0
 	prize_wave = 0
 	claimed_wave = 0

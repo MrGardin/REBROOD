@@ -33,6 +33,7 @@ var rot: int = 0
 
 var _regen_timer: Timer = null
 var _dead: bool = false
+var fatal_hit := {}
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func load_starting_stats() -> void:
 	rot = maxi(stats_data.starting_rot, 0)
 
 	_dead = false
+	fatal_hit = {}
 
 	_update_regen_timer()
 	health_changed.emit(health, max_health)
@@ -88,6 +90,7 @@ func apply_starting_data(data: QueenStatsData, refill_health: bool = true) -> vo
 		health = clampf(health, 0.0, max_health)
 
 	_dead = false
+	fatal_hit = {}
 	_update_regen_timer()
 	health_changed.emit(health, max_health)
 	stats_changed.emit()
@@ -129,11 +132,12 @@ func apply_run_snapshot(snapshot: Dictionary) -> void:
 	_update_regen_timer()
 	health_changed.emit(health, max_health)
 	stats_changed.emit()
+	fatal_hit = {}
 	if _dead:
 		died.emit()
 
 
-func set_health(value: float) -> void:
+func set_health(value: float, hit := {}) -> void:
 	var was_dead: bool = _dead
 
 	health = clampf(value, 0.0, max_health)
@@ -144,10 +148,11 @@ func set_health(value: float) -> void:
 	stats_changed.emit()
 
 	if _dead and not was_dead:
+		fatal_hit = hit
 		died.emit()
 
 
-func take_damage(incoming_damage: float) -> float:
+func take_damage(incoming_damage: float, attacker: RobotChaser = null) -> float:
 	if _dead or incoming_damage <= 0.0:
 		return 0.0
 
@@ -155,7 +160,13 @@ func take_damage(incoming_damage: float) -> float:
 	if damage_taken <= 0.0:
 		return 0.0
 
-	set_health(health - damage_taken)
+	# Copy only the lethal hit. The attacker may despawn before the results open.
+	if damage_taken >= health and is_instance_valid(attacker):
+		var sprite := attacker.visual as Sprite2D
+		set_health(0, {"rank": attacker.rank, "damage": damage_taken,
+			"portrait": sprite.texture if sprite else null})
+	else:
+		set_health(health - damage_taken)
 	return damage_taken
 
 

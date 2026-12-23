@@ -16,7 +16,6 @@ var back: Button
 var page := 0
 var clock := 0.0
 var flip := 0.0
-var direction := 1
 
 func _ready() -> void:
 	size = Vector2(1232,706)
@@ -70,10 +69,8 @@ func _chapter(n: int) -> void:
 func turn(step: int) -> void:
 	var next := posmod(page+step,entries.size())
 	select(next)
-	direction = step
 
 func select(n: int) -> void:
-	direction = 1 if n>page else -1
 	page=n
 	flip=1
 	var chapter: int = entries[n].tab
@@ -163,7 +160,3 @@ func _draw() -> void:
 		_type(Rect2(-211,475,422,36),LocaleManager.text("GRADE1")+"   ·   "+amount,22,SEAL)
 	draw_set_transform(Vector2.ZERO)
 	_type(Rect2(760,536,210,45),"%02d   /   %02d"%[page+1,entries.size()],23)
-	if flip>0:
-		var edge := 616.0+direction*466*cos(PI*flip)
-		var width := 23*sin(PI*flip)
-		draw_colored_polygon([Vector2(edge-width,136),Vector2(edge+width,136),Vector2(edge+width,597),Vector2(edge-width,597)],Color(.60,.32,.18,.14))

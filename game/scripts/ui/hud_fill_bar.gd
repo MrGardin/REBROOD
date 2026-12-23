@@ -54,7 +54,7 @@ func setup(
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(bar_w, bar_h)
 
-	# Leave room for the crowned heart / hatchling badge on the leading edge.
+	# Leave room for the crowned heart / experience star on the leading edge.
 	var inset := 21.0
 	var frame := Panel.new()
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
@@ -71,12 +71,16 @@ func setup(
 	_fill.material = _fill_mat
 	frame.add_child(_fill)
 	var badge := TextureRect.new()
-	badge.texture = preload("res://art/shop/max_health.tres") if shine_enabled else preload("res://art/units/zergs/egg.png")
+	badge.texture = preload("res://art/shop/max_health.tres") if shine_enabled else preload("res://art/game/experience.png")
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	badge.mouse_filter = MOUSE_FILTER_IGNORE
+	badge.name = "Badge"
+	badge.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	badge.size = Vector2.ONE*(bar_h+11)
-	badge.position = Vector2(23,bar_h*.5)-badge.size*.5
+	# Align the heart itself with the bar. Its crown extends above the centre.
+	var center_y := bar_h * 0.5 - (5.0 if shine_enabled else 0.0)
+	badge.position = (Vector2(23, center_y) - badge.size * 0.5).round()
 	add_child(badge)
 
 	# Частицы (только HP).

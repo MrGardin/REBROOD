@@ -719,8 +719,10 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 	_modifier_stock[index] = {}
 	card.hide()
 	_inspect.hide()
+	var purchased := true
 	if _slots_controller.can_stock():
-		if not await _slots_controller.add_purchased_modifier(record, card):
+		purchased = await _slots_controller.add_purchased_modifier(record, card)
+		if not purchased:
 			_modifier_stock[index] = record
 			card.show()
 	else:
@@ -729,6 +731,8 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 		var ping := _quota.create_tween()
 		_quota.modulate = Color("89ffcb")
 		ping.tween_property(_quota,"modulate",Color("ffdd98"),0.25)
+	if purchased:
+		RunSession.purchased_orbs.append(record.duplicate(true))
 	_purchasing = false
 	_refresh_all_element_cards()
 	_refresh_reset_button_state()

@@ -98,19 +98,6 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	# Two currents of translucent winged seeds drifting in the eddies.
-	for i in 15:
-		var u := fposmod(i*.618+clock*(.013+.002*(i%4)),1)
-		var a := u*TAU+i*.73
-		var p := Vector2(616,335)+Vector2(702*cos(a),418*sin(a))*(.74+.09*sin(i*7.1+clock*.35))
-		var wave := sin(clock*1.2+i)
-		draw_set_transform(p+cursor*(i%3)*10,a+1.1+wave*.38,Vector2.ONE*(.73+.25*wave))
-		for side in [-1,1]:
-			var h: float = side*(.7+.24*sin(clock*3+i))
-			draw_colored_polygon([Vector2(-2,0),Vector2(-13,-4*h),Vector2(-23,-14*h),Vector2(-12,-14*h),Vector2(-4,-9*h)],Color("ffdb852c"))
-			draw_line(Vector2(-1,0),Vector2(-18,-11*h),Color("ffebaa38"),1.7,true)
-		draw_line(Vector2(-3,0),Vector2(4,0),Color("ffdb8670"),3,true)
-	draw_set_transform(Vector2.ZERO)
 	if reading: return
 	for i in actors.size():
 		if actors[i].depth<0 or _behind_queen(i): _actor(i)

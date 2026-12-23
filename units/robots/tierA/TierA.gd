@@ -186,7 +186,9 @@ func _on_died() -> void:
 		var queen := get_tree().get_first_node_in_group("queen")
 		if queen:
 			var stats := queen.get_node_or_null("QueenRuntimeStats") as QueenRuntimeStats
-			if stats and not stats.is_dead(): stats.add_experience(runtime_stats.experience_reward)
+			if stats and not stats.is_dead():
+				RunSession.robots_destroyed += 1
+				stats.add_experience(runtime_stats.experience_reward)
 	velocity = Vector2.ZERO
 	set_physics_process(false)
 

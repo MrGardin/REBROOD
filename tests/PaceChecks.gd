@@ -14,6 +14,8 @@ func _ready() -> void:
 	game = preload("res://game/scenes/Game.tscn").instantiate()
 	get_tree().root.add_child(game)
 	get_tree().current_scene=game
+	# Measure travel time without dodging. DefeatChecks covers lethal contact.
+	game.queen.get_node("ContactDamageArea").monitoring = false
 	game.forage.rng.seed=73299
 	game.forage.completed.connect(_done)
 	game.wave_manager.wave_started.connect(_begin)

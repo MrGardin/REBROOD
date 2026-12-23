@@ -108,7 +108,11 @@ func _damage_enemy(enemy: Node2D) -> void:
 	var actual_damage: float = damage_amount
 
 	# QueenRuntimeStats.take_damage() возвращает урон после брони.
-	var result: Variant = queen_health.call("take_damage", damage_amount)
+	var result: Variant
+	if queen_health is QueenRuntimeStats:
+		result = queen_health.take_damage(damage_amount, enemy)
+	else:
+		result = queen_health.call("take_damage", damage_amount)
 	if result is float or result is int:
 		actual_damage = float(result)
 

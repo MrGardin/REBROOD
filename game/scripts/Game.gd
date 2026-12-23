@@ -39,6 +39,7 @@ func _ready() -> void:
 	if not RunSession.run_initialized:
 		RunSession.start_new_run()
 
+	_get_queen_stats().died.connect(_on_queen_died)
 	_restore_queen_state()
 
 	if wave_manager != null and not wave_manager.wave_started.is_connected(_on_wave_started):
@@ -115,6 +116,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 			_cleanup_unit_fast(unit,true)
 
 	await get_tree().create_timer(CLEANUP_ANIMATION_GRACE, false).timeout
+	if RunSession.defeated: return
 	# A disappearing or disabled combat node may never emit expired. Use a
 	# bounded wait measured in unpaused physics frames instead of a signal.
 	var grace := SwarmRuntimeStats.LIFETIME-CLEANUP_ANIMATION_GRACE+.1
@@ -128,6 +130,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 				break
 		if not live: break
 		await get_tree().physics_frame
+		if RunSession.defeated: return
 		if not get_tree().paused: grace -= get_physics_process_delta_time()
 
 	# Safety net for any unit whose death/despawn effect did not free itself.
@@ -296,6 +299,8 @@ func _find_swarm_stats_recursive(node: Node) -> SwarmRuntimeStats:
 
 func _forage_done() -> void:
 	if _cleanup_in_progress or not wave_manager.is_wave_running: return
+	if RunSession.prize_wave == RunSession.current_wave: return
+	RunSession.quests_completed += 1
 	RunSession.prize_wave = RunSession.current_wave
 	if RunSession.current_wave == RunSession.TOTAL_WAVES:
 		RunSession.final_stop = true
@@ -517,6 +522,33 @@ func _suppress_drops_recursive(node: Node) -> bool:
 		if _suppress_drops_recursive(child):
 			return true
 	return false
+
+func _on_queen_died() -> void:
+	if RunSession.run_completed or RunSession.shop_pending: return
+	wave_manager.is_wave_running = false
+	wave_manager.set_process(false)
+	enemy_spawner.set_process(false)
+	$Queen/QueenWASD.input_enabled = false
+	RunSession.finish_defeat()
+	get_tree().paused = true
+	# Contact damage can arrive during a physics query.
+	_show_defeat.call_deferred()
+
+
+func _show_defeat() -> void:
+	if not RunSession.defeated: return
+	game_hud._responsive_root.hide()
+	var shade := ColorRect.new()
+	shade.name = "Results"
+	shade.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	shade.color = Color("180c20ac")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	game_hud.add_child(shade)
+	var stats := _get_queen_stats()
+	var screen := preload("res://game/scripts/ui/Defeat.gd").new()
+	screen.setup(stats.level, stats.fatal_hit)
+	shade.add_child(screen)
+
 
 func _victory() -> void:
 	var layer := game_hud._responsive_root
