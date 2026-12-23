@@ -5,8 +5,8 @@ signal wave_started(wave_number: int, duration: float)
 signal wave_time_changed(time_left: float)
 signal wave_finished(wave_number: int)
 
-const FIRST_WAVE_DURATION: float = 25.0
-const LAST_WAVE_DURATION: float = 90.0
+const FIRST_WAVE_DURATION: float = 37.0
+const LAST_WAVE_DURATION: float = 102.0
 const TOTAL_WAVES: int = RunSession.TOTAL_WAVES
 
 @export var auto_start: bool = false
@@ -15,6 +15,12 @@ var is_wave_running: bool = false
 var _wave_number: int = 1
 var _time_left: float = 0.0
 var _finished: bool = false
+
+func resume_final() -> void:
+	if _finished or is_wave_running or RunSession.shop_pending: return
+	is_wave_running = true
+	set_process(true)
+	wave_time_changed.emit(_time_left)
 
 
 func _ready() -> void:

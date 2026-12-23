@@ -33,10 +33,10 @@ var _col_low_b: Color
 func setup(
 	bar_w: float,
 	bar_h: float,
-	border: int,
+	_border: int,
 	col_a: Color,
 	col_b: Color,
-	track_col: Color,
+	_track_col: Color,
 	label_font_size: int,
 	label_outline: int,
 	start_fill: float,
@@ -54,34 +54,30 @@ func setup(
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(bar_w, bar_h)
 
-	# Трек (вжат внутрь на толщину рамки).
-	var track := Panel.new()
-	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	track.set_anchors_preset(Control.PRESET_FULL_RECT, true)
-	track.offset_left = border
-	track.offset_top = border
-	track.offset_right = -border
-	track.offset_bottom = -border
-	track.add_theme_stylebox_override(
-		"panel", HUDFactory.make_track_style(track_col, bar_h - border * 2))
-	track.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	add_child(track)
-
-	# Заливка.
-	_fill = ColorRect.new()
-	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fill.set_anchors_preset(Control.PRESET_FULL_RECT, true)
-	_fill_mat = HUDFactory.make_fill_mat(col_a, col_b, bar_w / bar_h)
-	_fill_mat.set_shader_parameter("fill", start_fill)
-	_fill.material = _fill_mat
-	track.add_child(_fill)
-
-	# Рамка поверх.
+	# Leave room for the crowned heart / hatchling badge on the leading edge.
+	var inset := 21.0
 	var frame := Panel.new()
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT, true)
-	frame.add_theme_stylebox_override("panel", HUDFactory.make_border_style(bar_h, border))
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.position = Vector2(inset,0)
+	frame.size = Vector2(bar_w-inset,bar_h)
+	frame.add_theme_stylebox_override("panel",BroodUI.box(Color("f4c182") if shine_enabled else Color("9cddc8"),BroodUI.INK,ceili(bar_h/2),3,4))
 	add_child(frame)
+	_fill = ColorRect.new()
+	_fill.mouse_filter = MOUSE_FILTER_IGNORE
+	_fill.position = Vector2.ONE*5
+	_fill.size = frame.size-Vector2.ONE*10
+	_fill_mat = HUDFactory.make_fill_mat(col_a,col_b,_fill.size.x/_fill.size.y)
+	_fill_mat.set_shader_parameter("fill",start_fill)
+	_fill.material = _fill_mat
+	frame.add_child(_fill)
+	var badge := TextureRect.new()
+	badge.texture = preload("res://art/shop/max_health.tres") if shine_enabled else preload("res://art/units/zergs/egg.png")
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.mouse_filter = MOUSE_FILTER_IGNORE
+	badge.size = Vector2.ONE*(bar_h+11)
+	badge.position = Vector2(23,bar_h*.5)-badge.size*.5
+	add_child(badge)
 
 	# Частицы (только HP).
 	if with_particles:
@@ -95,6 +91,8 @@ func setup(
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT, true)
 	add_child(_label)
+	_label.offset_left = 42
+	_label.add_theme_constant_override("outline_size",label_outline)
 
 
 func enable_low_color(threshold: float, low_a: Color, low_b: Color) -> void:

@@ -14,6 +14,8 @@ const ALLIES_GROUP: StringName = &"allies"
 const CLEANUP_ANIMATION_GRACE: float = 1.0
 
 @onready var _first_spawn := queen.global_position
+var forage := preload("res://game/quests/Forage.gd").new()
+var _packed_shop: PackedScene
 var _cleanup_in_progress: bool = false
 var _shop_transition_in_progress: bool = false
 var _shop_instance: Control
@@ -21,6 +23,16 @@ var _queen_state_snapshot: Dictionary = {}
 
 
 func _ready() -> void:
+	# Keep all dependencies alive between visits, including the mutation catalogue.
+	if ResourceLoader.exists(shop_scene_path):
+		_packed_shop = load(shop_scene_path) as PackedScene
+	if not _packed_shop or not _packed_shop.can_instantiate():
+		shop_scene_path = "res://shop/Shop.tscn"
+		_packed_shop = preload("res://shop/Shop.tscn")
+	ElementInventory.get_catalog()
+	game_hud._responsive_root.add_child(forage)
+	forage.setup(self,queen,wave_manager)
+	forage.completed.connect(_forage_done)
 	Score.start_battle()
 	add_child(preload("res://scripts/ScanlineOverlay.gd").new())
 
@@ -69,7 +81,10 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 		return
 
 	_cleanup_in_progress = true
+	forage.stop(wave_number)
 	_stop_queen_logic()
+	$Queen/QueenWASD.input_enabled = false
+	queen.velocity = Vector2.ZERO
 	$Queen/SwarmSpawner.suspended = true
 	$Queen/SwarmSpawner._stop_spawning()
 	# Prevent the spawner from replenishing units during their short despawn window.
@@ -100,11 +115,20 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 			_cleanup_unit_fast(unit,true)
 
 	await get_tree().create_timer(CLEANUP_ANIMATION_GRACE, false).timeout
-	# Let every living grublet complete its own three simulation seconds.
-	for unit in units_to_remove:
-		if not is_instance_valid(unit): continue
-		var swarm := _find_swarm_stats_recursive(unit)
-		if swarm and not swarm._expiration_emitted: await swarm.expired
+	# A disappearing or disabled combat node may never emit expired. Use a
+	# bounded wait measured in unpaused physics frames instead of a signal.
+	var grace := SwarmRuntimeStats.LIFETIME-CLEANUP_ANIMATION_GRACE+.1
+	while grace>0:
+		var live := false
+		for unit in units_to_remove:
+			if not is_instance_valid(unit) or unit.is_queued_for_deletion(): continue
+			var swarm := _find_swarm_stats_recursive(unit)
+			if swarm and not swarm._expiration_emitted:
+				live = true
+				break
+		if not live: break
+		await get_tree().physics_frame
+		if not get_tree().paused: grace -= get_physics_process_delta_time()
 
 	# Safety net for any unit whose death/despawn effect did not free itself.
 	for unit in units_to_remove:
@@ -115,7 +139,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 	_cleanup_units_in_group_instant(ENEMIES_GROUP, true)
 	_cleanup_units_in_group_instant(ALLIES_GROUP, true)
 
-	_heal_queen_to_full()
+	if not RunSession.final_stop: _heal_queen_to_full()
 	var queen_snapshot: Dictionary = {}
 	var stats: QueenRuntimeStats = _get_queen_stats()
 	if stats != null:
@@ -125,7 +149,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 	if has_next_wave:
 		await _open_shop_overlay()
 	else:
-		# Final wave: retain the existing game-over flow; do not open the shop.
+		if RunSession.run_completed: _victory()
 		_cleanup_in_progress = false
 
 
@@ -149,7 +173,7 @@ func _open_shop_overlay() -> void:
 	if game_hud != null and is_instance_valid(game_hud):
 		await game_hud.animate_for_shop(false)
 
-	var packed_shop := load(shop_scene_path) as PackedScene
+	var packed_shop := _packed_shop
 	if packed_shop == null:
 		push_error("Game: не удалось загрузить магазин '%s'." % shop_scene_path)
 		_restore_queen_runtime_state()
@@ -200,7 +224,7 @@ func close_shop_overlay(shop: Node) -> void:
 	await get_tree().process_frame
 
 	# Reposition before the camera samples its destination, with input still suspended.
-	queen.global_position = _first_spawn
+	if not RunSession.final_stop: queen.global_position = _first_spawn
 	if queen is CharacterBody2D: queen.velocity = Vector2.ZERO
 	queen.reset_physics_interpolation()
 	if game_camera != null and is_instance_valid(game_camera):
@@ -216,7 +240,13 @@ func close_shop_overlay(shop: Node) -> void:
 	$Queen/SwarmSpawner.suspended = false
 	_shop_transition_in_progress = false
 	_cleanup_in_progress = false
-	if wave_manager != null:
+	$Queen/QueenWASD.input_enabled = true
+	if RunSession.final_stop:
+		RunSession.final_stop = false
+		wave_manager.resume_final()
+		enemy_spawner.start_wave(RunSession.current_wave)
+		enemy_spawner._elapsed = enemy_spawner.ramp_duration
+	elif wave_manager != null:
 		wave_manager.start_wave()
 
 
@@ -264,7 +294,17 @@ func _find_swarm_stats_recursive(node: Node) -> SwarmRuntimeStats:
 	return null
 
 
+func _forage_done() -> void:
+	if _cleanup_in_progress or not wave_manager.is_wave_running: return
+	RunSession.prize_wave = RunSession.current_wave
+	if RunSession.current_wave == RunSession.TOTAL_WAVES:
+		RunSession.final_stop = true
+		wave_manager.is_wave_running = false
+		wave_manager.set_process(false)
+		run_wave_end_cleanup(RunSession.current_wave)
+
 func _on_wave_started(wave_number: int, _duration: float) -> void:
+	forage.start(wave_number,_duration)
 	if enemy_spawner != null:
 		enemy_spawner.start_wave(wave_number)
 
@@ -354,6 +394,7 @@ func _restore_queen_runtime_state() -> void:
 	if queen == null or not is_instance_valid(queen):
 		return
 	for node_variant in _queen_state_snapshot.keys():
+		if not is_instance_valid(node_variant): continue
 		var node := node_variant as Node
 		if node == null or not is_instance_valid(node):
 			continue
@@ -476,3 +517,19 @@ func _suppress_drops_recursive(node: Node) -> bool:
 		if _suppress_drops_recursive(child):
 			return true
 	return false
+
+func _victory() -> void:
+	var layer := game_hud._responsive_root
+	var end := ColorRect.new()
+	end.color = Color("1c0f23a8")
+	end.size = Vector2(1920,1080)
+	layer.add_child(end)
+	var heading := HUDFactory.make_label(LocaleManager.text("VICTORY"),60,BroodUI.PAPER)
+	heading.position = Vector2(360,312)
+	heading.size = Vector2(1200,104)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end.add_child(heading)
+	var button := preload("res://menu/Widgets.gd").make(end,Rect2(690,681,540,82),"Home",Color("297468"),34,"play",func(): get_tree().change_scene_to_file("res://menu/Title.tscn"))
+	button.caption = LocaleManager.text("HOME")
+	button.grab_focus()
+	Foley.cue("unlock")

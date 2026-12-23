@@ -1,5 +1,6 @@
 extends Node
 ## Each location owns a playhead. Freeze inactive streams after the fade.
+const MARKET := preload("res://audio/score/market.ogg")
 const WAVES := ["field", "swarm", "rush"]
 var current := ""
 var players := {}
@@ -26,7 +27,7 @@ func start_battle() -> void:
 func switch(key: String) -> void:
 	if quitting: return
 	if not players.has(key):
-		var stream := load("res://audio/score/%s.ogg" % key) as AudioStreamOggVorbis
+		var stream: AudioStreamOggVorbis = MARKET if key=="market" else load("res://audio/score/%s.ogg" % key) as AudioStreamOggVorbis
 		if not stream: return
 		stream.loop = not key in WAVES
 		var voice := AudioStreamPlayer.new()
@@ -69,5 +70,10 @@ func shutdown(status := 0) -> void:
 		voice.stop()
 		voice.stream = null
 	players.clear()
-	await get_tree().create_timer(.18,true,false,true).timeout
+	for voice in Foley.voices:
+		voice.stop()
+		voice.stream = null
+	var deadline := Time.get_ticks_msec()+260
+	while Time.get_ticks_msec()<deadline:
+		await get_tree().process_frame
 	get_tree().quit(status)

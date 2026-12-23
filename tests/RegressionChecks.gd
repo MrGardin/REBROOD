@@ -87,7 +87,7 @@ func combat() -> void:
 	var origin := mob(-50)
 	var before := enemy.runtime_stats.health
 	shock.on_hit(u,origin.runtime_stats,origin.position,10,false)
-	check(is_equal_approx(enemy.runtime_stats.health,before-5.0) and is_equal_approx(next.runtime_stats.health,996.75),"chain skips allies")
+	check(is_equal_approx(enemy.runtime_stats.health,before-5.0) and is_equal_approx(next.runtime_stats.health,997.0),"chain skips allies")
 	check(get_tree().get_node_count_in_group("spark_links")==2,"two discharges")
 	var elite := mob(390)
 	elite.rank=1
@@ -139,8 +139,8 @@ func offers() -> void:
 			shop._modifier_input(press,i)
 			shop._layout_shop_ui()
 			check(not card.visible and sockets.loose.size()+sockets.reserve.size()==count+1,"no duplicate")
-			check((sockets.loose[count] if count<5 else sockets.reserve[0])==item,"exact purchase")
+			check((sockets.loose[count])==item,"exact purchase")
 			check(shop._shop_hint_container.get_meta("guide")=="УЛУЧШИТЕ СВОЙ ЗАБЕГ!","persistent heading")
 		if turn==0: await shop._on_reset_pressed()
-	check(sockets.loose.size()==5 and sockets.reserve.size()==1,"reserve when full")
+	check(sockets.loose.size()==6 and sockets.reserve.is_empty(),"all six slots usable")
 	shop.queue_free()

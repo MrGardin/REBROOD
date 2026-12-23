@@ -44,7 +44,7 @@ func refresh() -> void:
 	if &"twins" in ElementInventory.get_game_slot_ids(): v.summon_rate*=2
 	for k in labels:
 		var l: Label = labels[k]
-		l.text = BroodUI.num(v[k],3)
+		l.text = str(v[k])
 		var fs := 26
 		while fs>13 and BroodUI.FONT.get_string_size(l.text,0,-1,fs).x>117: fs-=1
 		BroodUI.style(l,fs)

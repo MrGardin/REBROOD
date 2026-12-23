@@ -4,4 +4,6 @@
 
 [resource]
 script = ExtResource("1_ll5n3")
-max_health = 15.0
+max_health = 150.0
+damage = 100.0
+experience_reward = 1

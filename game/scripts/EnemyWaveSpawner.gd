@@ -137,7 +137,7 @@ func _spawn_enemy(entry: EnemySpawnEntry, entry_index: int, recovery: bool) -> b
 	if enemy is RobotChaser and enemy.runtime_stats != null:
 		var depth := maxf(0,RunSession.current_wave-3)
 		var hp := float(enemy.runtime_stats.max_health)
-		enemy.runtime_stats.set_max_health(hp*(1.0+0.032*depth*depth),true)
+		enemy.runtime_stats.set_max_health(roundf(hp*(1.0+0.032*depth*depth)),true)
 	return true
 
 

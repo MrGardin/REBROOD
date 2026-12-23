@@ -119,6 +119,7 @@ func refresh() -> void:
 	_slot_items.fill(null)
 	_inventory_items.fill(null)
 	_restore_state()
+	_refill()
 	_refresh_visuals()
 
 func set_unlocked_count(count: int) -> void:
@@ -662,12 +663,35 @@ func _glide(host: Control, face: int) -> void:
 	await flight.finished
 
 func can_stock() -> bool:
-	return free_inventory_count() > (1 if ElementInventory.get_owned_ids().is_empty() else 0)
+	return free_inventory_count()>0
+
+func can_buy_mutation() -> bool:
+	# A full bag of orbs must never prevent obtaining the first host.
+	return can_stock() or _inventory_items.any(func(item): return item is ModifierTile)
+
+func make_room_for_mutation() -> void:
+	if can_stock(): return
+	for i in range(_inventory_items.size()-1,-1,-1):
+		var item := _inventory_items[i]
+		if item is ModifierTile:
+			_sockets.reserve.push_front(item.get_meta("modifier"))
+			item.hide()
+			item.queue_free()
+			_inventory_items[i] = null
+			return
+
+func receive_prizes(records: Array[Dictionary]) -> void:
+	_sockets.reserve.append_array(records)
+	if not is_busy: _refill()
+	slots_changed.emit()
 
 func _refill() -> void:
 	if _sockets.reserve.is_empty(): return
 	while not _sockets.reserve.is_empty() and can_stock():
-		_attach(_make_loose(_sockets.reserve.pop_front()),get_first_free_inventory_slot(),true)
+		var tile := _make_loose(_sockets.reserve.pop_front())
+		_attach(tile,get_first_free_inventory_slot(),true)
+		tile.bloom = 0
+		tile.create_tween().tween_property(tile,"bloom",1.0,.46)
 	_persist()
 
 func _clear_drag() -> void:

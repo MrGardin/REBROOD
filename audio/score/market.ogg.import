@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/market.ogg-c506f1eea87e95209a369f87df145a4b.o
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
+bpm=120
 beat_count=0
 bar_beats=4

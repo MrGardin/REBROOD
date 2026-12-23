@@ -21,7 +21,7 @@ func _ready() -> void:
 		idx+=1
 	var legendary := MutationSockets.roll(10,true)
 	legendary.parameter=&"damage"
-	legendary.value=0.32
+	legendary.value=4
 	add_card(idx,null,legendary)
 	await get_tree().create_timer(0.26).timeout
 	await RenderingServer.frame_post_draw

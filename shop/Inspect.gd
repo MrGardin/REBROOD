@@ -97,12 +97,12 @@ func describe(data: ElementData) -> void:
 	var d := float(MS.current().damage)
 	var p := data.parameters
 	var values := {
-		"burn": UI.num(d*float(p.get("damage_fraction",0)),2),
+		"burn": str(roundi(d*float(p.get("damage_fraction",0)))),
 		"duration": UI.num(p.get("duration",0)),
 		"interval": UI.num(p.get("tick_interval",0)),
 		"slow": UI.num(float(p.get("slow_fraction",0))*100)+"%",
-		"dash": UI.num(d*1.35,2), "spit": UI.num(d*.8,2), "mine": UI.num(d*.52,2),
-		"shell": UI.num(d*1.1,2), "shock": UI.num(d*1.3,2)
+		"dash": str(roundi(d*1.35)), "spit": str(roundi(d*.8)), "mine": str(roundi(d*.52)),
+		"shell": str(roundi(d*1.1)), "shock": str(roundi(d*1.3))
 	}
 	title = LocaleManager.text("TITLE_"+data.element_id)
 	_copy(data.element_id,values)
@@ -124,12 +124,12 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 		"gain":
 			var i := MS.PARAMETERS.find(r.parameter)
 			title = LocaleManager.text("GAIN"+str(i))
-			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,r.value+r.growth,twins)
+			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,int(r.value)+floori(r.growth/10.0),twins)
 			value = UI.signed_amount(amount)
 			tint = UI.change(amount)
 			if i==1: value += LocaleManager.text("EGG_UNIT")
 			if i==3: value += LocaleManager.text("HP_UNIT")
-			if is_zero_approx(amount) and i==1:
+			if is_zero_approx(amount):
 				value = LocaleManager.text("LIMIT")
 				_copy("limit")
 			else: _copy("gain"+str(i))
@@ -222,8 +222,8 @@ func _draw() -> void:
 	UI.text(self,Rect2(54,1,WIDTH-71,51),title,24)
 
 func _amount(r: Dictionary, raw: float, twins: bool) -> float:
-	if r.parameter!=&"summon_rate": return raw
-	return minf(raw,10.0-MS.current().summon_rate)*(2 if twins else 1)
+	var gain := MS.room(r.parameter,MS.current()[r.parameter],roundi(raw))
+	return gain*2 if twins and r.parameter==&"summon_rate" else gain
 
 func _preview(ring: Dictionary, face: int, twins: bool) -> float:
 	var preview := MS.new()

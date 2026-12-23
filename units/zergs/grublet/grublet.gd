@@ -263,9 +263,6 @@ func show_element_damage_number(
 
 
 func _format_damage(amount: float) -> String:
-	if not is_zero_approx(amount - roundf(amount)):
-		return BroodUI.num(amount,2)
-
 	return str(roundi(amount))
 
 

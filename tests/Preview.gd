@@ -35,7 +35,7 @@ func _ready() -> void:
 	ElementInventory.set_mutation_slot_state([],board,3)
 	var a := MutationSockets.roll(1)
 	a.parameter=&"damage"
-	a.value=0.08
+	a.value=1
 	var b := a.duplicate()
 	b.kind="double"
 	b.tier=1

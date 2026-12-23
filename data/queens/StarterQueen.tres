@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_05708")
-max_health = 20.0
-health_regen = 0.25
-armor = 1.0
+max_health = 200.0
+health_regen = 25.0
+armor = 10.0
 move_speed = 220.0
 spawn_after_time = 3.0
 luck = 3.0

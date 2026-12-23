@@ -8,6 +8,14 @@ signal healed(amount: float)
 
 const STARTER_STATS: QueenStatsData = preload("res://data/queens/StarterQueen.tres")
 const REGEN_TICK_SECONDS := 1.0
+# Healing is measured over ten ticks. Carry incomplete HP between ticks.
+var regen_credit := 0
+signal experience_changed(level: int, points: int, needed: int)
+signal level_up(level: int)
+
+func experience_required_for_level(n: int) -> int:
+	return 4 + 2 * n
+
 
 @export var stats_data: QueenStatsData = STARTER_STATS
 
@@ -143,7 +151,7 @@ func take_damage(incoming_damage: float) -> float:
 	if _dead or incoming_damage <= 0.0:
 		return 0.0
 
-	var damage_taken: float = maxf(incoming_damage - armor, 0.0)
+	var damage_taken := maxi(roundi(incoming_damage - armor), 0)
 	if damage_taken <= 0.0:
 		return 0.0
 
@@ -174,6 +182,11 @@ func add_experience(amount: int) -> void:
 		return
 
 	experience += amount
+	while experience >= experience_required_for_level(level):
+		experience -= experience_required_for_level(level)
+		level += 1
+		level_up.emit(level)
+	experience_changed.emit(level,experience,experience_required_for_level(level))
 	stats_changed.emit()
 
 
@@ -267,6 +280,7 @@ func _update_regen_timer() -> void:
 		if _regen_timer.is_stopped():
 			_regen_timer.start()
 	elif not _regen_timer.is_stopped():
+		regen_credit = 0
 		_regen_timer.stop()
 
 
@@ -277,5 +291,7 @@ func _on_regen_timer_timeout() -> void:
 		_update_regen_timer()
 		return
 
-	heal(health_regen * REGEN_TICK_SECONDS)
+	regen_credit += roundi(health_regen)
+	heal(floori(regen_credit / 10.0))
+	regen_credit %= 10
 	_update_regen_timer()

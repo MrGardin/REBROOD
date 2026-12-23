@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_q6m0t")
-damage = 4.0
+damage = 40.0

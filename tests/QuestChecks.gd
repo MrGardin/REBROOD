@@ -1,0 +1,130 @@
+extends Node
+var failures := 0
+var assertions := 0
+var game
+var bag := RunSession.mutation_sockets
+
+func check(ok: bool, reason: String) -> void:
+	assertions += 1
+	if not ok:
+		failures+=1
+		push_error(reason)
+
+func mouse(p: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index=MOUSE_BUTTON_LEFT
+	e.position=p
+	e.pressed=down
+	get_viewport().push_input(e,true)
+
+func _ready() -> void:
+	await get_tree().process_frame
+	seed(350)
+	RunSession.start_new_run()
+	game = preload("res://game/scenes/Game.tscn").instantiate()
+	get_tree().root.add_child(game)
+	get_tree().current_scene=game
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var wm: WaveManager=game.wave_manager
+	var q = game.forage
+	q.rng.seed = 456
+	var stats: QueenRuntimeStats=game._get_queen_stats()
+	stats.set_health(100)
+	for i in 10: stats._on_regen_timer_timeout()
+	check(stats.health==125,"integer regen")
+	stats.set_health(200)
+	stats.add_experience(7)
+	check(game.game_hud._left_panel.exp_bar.level_number==2 and stats.experience==1,"XP level and carry")
+	check(MutationSockets.current()=={&"damage":40,&"max_health":200,&"health_regen":25,&"summon_rate":20},"starting stats")
+	var prev := 0.0
+	for wave in range(1,17):
+		var rate := MutationSockets.jackpot_odds(wave)
+		check(rate>prev,"increasing chance")
+		prev = rate
+		check(wm.duration_for_wave(wave)==roundf(25+65*(wave-1)/15.0)+12,"duration")
+		check(q.count==0 and q.need==5+floori((wave-1)/2.0) and wm.is_wave_running,"fresh quest")
+		var success := wave!=2
+		if success:
+			q.elapsed = q.duration*.72
+			for j in q.need:
+				check(not q.caps.is_empty(),"reachable")
+				var cap = q.caps[0]
+				check(absf(cap.position.x)<=1080 and absf(cap.position.y)<=1080,"in bounds")
+				game.queen.position=cap.global_position
+				q._process(.01)
+			check(q.finished,"complete")
+		else:
+			check(not q.finished,"second quest skipped")
+		var remaining := wm.get_wave_time_left()
+		if wave!=16: wm._finish_wave()
+		while not game._shop_instance or game._shop_instance._busy: await get_tree().process_frame
+		var shop=game._shop_instance
+		var ctrl: MutationSlotsController=shop._slots_controller
+		check((shop.machine!=null)==success,"eligible shop "+str(wave))
+		if success:
+			var machine=shop.machine
+			if wave==1:
+				var close: Vector2=machine.get_global_transform()*machine.MINIMIZE.get_center()
+				mouse(close,true)
+				mouse(close,false)
+				check(not machine.expanded and not shop._interaction_locked(),"defer")
+				var dock: Vector2 = machine.get_global_rect().get_center()
+				mouse(dock,true)
+				mouse(dock,false)
+				check(machine.expanded and RunSession.machine_ready(),"reopen")
+			var p: Vector2=machine.get_global_transform()*machine.KNOB
+			mouse(p,true)
+			var drag := InputEventMouseMotion.new()
+			drag.position=p+Vector2.DOWN*160*machine.scale.y
+			drag.button_mask=MOUSE_BUTTON_MASK_LEFT
+			get_viewport().push_input(drag,true)
+			mouse(drag.position,false)
+			check(machine.results.size()==3 and shop._interaction_locked(),"real lever pull")
+			check(RunSession.claim_spin().is_empty(),"no duplicate spin")
+			if machine.results.is_empty(): break
+			var n := bag.reserve.size()+bag.loose.size()
+			while machine.visible: await get_tree().process_frame
+			check(bag.reserve.size()+bag.loose.size()==n+3,"exactly three orbs")
+			for r in machine.results: check(r.kind=="gain" and r.value is int,"integer prize")
+		if wave==1:
+			await shop._purchase_element(0)
+			var extra: Array[Dictionary]=[]
+			for i in 5: extra.append(MutationSockets.prize(wave))
+			ctrl.receive_prizes(extra)
+			check(ctrl.free_inventory_count()==0 and bag.reserve.size()==3,"overflow")
+			var next: Dictionary=bag.reserve[0]
+			var slot := ElementInventory.unlock_order()[0] as int
+			ctrl._start_drag(3,true)
+			check(bag.reserve.size()==3,"pickup does not refill")
+			await ctrl._finish_drag(true)
+			check(bag.reserve.size()==3 and not bag.loose.has(3),"cancel")
+			ctrl._start_drag(3,true)
+			await ctrl._finish_drag(false,ctrl._slots[slot].get_global_rect().get_center())
+			check(bag.reserve.size()==2 and bag.loose[3]==next,"equip consumes one")
+			next=bag.reserve[0]
+			ctrl._start_drag(0,true)
+			check(bag.reserve.size()==2,"no early refill")
+			await ctrl._finish_drag(false,ctrl._face_center(ctrl._slot_items[slot],0))
+			check(bag.reserve.size()==1 and bag.loose[0]==next,"socket consumes one")
+		if wave==2:
+			check(bag.reserve.size()==1,"queue persistence")
+			await shop._purchase_element(0)
+			check(bag.reserve.size()==2 and ctrl.free_inventory_count()==0,"buy host when full")
+		await shop._on_continue_pressed()
+		while game._shop_transition_in_progress: await get_tree().process_frame
+		check(wm.is_wave_running,"resume")
+		print("WAVE ",wave," OK, inventory=",bag.loose.size()," queue=",bag.reserve.size())
+		if wave==16:
+			check(not q.visible and wm.get_wave_time_left()<=remaining and wm.get_wave_time_left()>remaining-1,"final wave resumes")
+			wm._finish_wave()
+			while not RunSession.run_completed: await get_tree().process_frame
+			check(not RunSession.shop_pending,"finish once")
+	game.queue_free()
+	await get_tree().process_frame
+	RunSession.start_new_run()
+	check(bag.reserve.is_empty() and bag.loose.is_empty() and RunSession.prize_wave==0,"reset")
+	print("QUEST CHECKS ",assertions," failures=",failures)
+	# Even --fixed-fps uses a real-time audio mixer.
+	Engine.max_fps=60
+	Score.shutdown(1 if failures else 0)

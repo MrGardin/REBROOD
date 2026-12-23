@@ -171,5 +171,4 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 
 
 func _format_amount(amount: float) -> String:
-	if not is_equal_approx(amount, roundf(amount)): return BroodUI.num(amount,3)
 	return str(roundi(amount))

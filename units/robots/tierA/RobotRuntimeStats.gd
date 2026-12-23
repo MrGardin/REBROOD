@@ -77,7 +77,7 @@ func take_damage(amount: float, critical: bool = false) -> void:
 	var health_before := health
 
 	# Броня — плоское уменьшение входящего урона.
-	var final_damage := maxf(amount - armor, 0.0)
+	var final_damage := maxi(roundi(amount - armor), 0)
 	health = maxf(health - final_damage, 0.0)
 
 	# Сигнал срабатывает даже при полном поглощении урона бронёй.

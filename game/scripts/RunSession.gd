@@ -19,6 +19,20 @@ const SWARM_PROFILE_LIMITS: Dictionary = {
 	"move_speed": Vector2(0.0, 100000.0)
 }
 
+var prize_wave := 0
+var claimed_wave := 0
+var final_stop := false
+
+func machine_ready() -> bool:
+	return shop_pending and prize_wave>claimed_wave and prize_wave==(current_wave if final_stop else current_wave-1)
+
+func claim_spin() -> Array[Dictionary]:
+	var awards: Array[Dictionary] = []
+	if not machine_ready(): return awards
+	claimed_wave = prize_wave
+	for i in 3: awards.append(MutationSockets.prize(prize_wave))
+	return awards
+
 var settled_wave := 0
 var run_initialized: bool = false
 var run_completed: bool = false
@@ -32,6 +46,9 @@ var _last_completed_wave: int = 0
 
 func start_new_run() -> void:
 	coins = 0
+	prize_wave = 0
+	claimed_wave = 0
+	final_stop = false
 	ElementInventory.reset_for_new_run()
 	settled_wave = 0
 	run_initialized = true
@@ -55,8 +72,14 @@ func finish_wave(wave_number: int, new_queen_snapshot: Dictionary) -> bool:
 	if wave_number != current_wave or wave_number == _last_completed_wave:
 		return false
 
-	_last_completed_wave = wave_number
 	queen_snapshot = new_queen_snapshot.duplicate(true)
+	# The last earned spin can still help with the remaining seconds of wave 16.
+	if final_stop and wave_number==TOTAL_WAVES and prize_wave==wave_number:
+		shop_pending = true
+		settled_wave = 0
+		shop_opened.emit(current_wave)
+		return true
+	_last_completed_wave = wave_number
 
 	if current_wave >= TOTAL_WAVES:
 		run_completed = true
@@ -120,9 +143,11 @@ func settle_shop() -> Dictionary:
 	settled_wave = current_wave
 	var result := mutation_sockets.resolve()
 	var v := MutationSockets.current()
-	for k in result.delta: v[k] += result.delta[k]
+	for k in result.delta:
+		result.delta[k] = MutationSockets.room(k,v[k],result.delta[k])
+		v[k] += result.delta[k]
 	set_swarm_profile({"damage":v.damage})
 	var missing := float(queen_snapshot.get("max_health",v.max_health))-float(queen_snapshot.get("health",v.max_health))
 	queen_snapshot.merge({"health":v.max_health-missing, "max_health":v.max_health,
-		"health_regen":v.health_regen,"spawn_after_time":1.0/minf(10.0,v.summon_rate)},true)
+		"health_regen":v.health_regen,"spawn_after_time":60.0/v.summon_rate},true)
 	return result

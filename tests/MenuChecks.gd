@@ -38,6 +38,17 @@ func _ready() -> void:
 	get_tree().current_scene = title
 	await wait(.23)
 	check(Score.current=="title","title audio")
+	var art=title.art
+	var target: Vector2=art.get_global_transform()*art.actors[0].p
+	var before: int=art.actors[0].stage
+	var tap:=InputEventMouseButton.new()
+	tap.position=target
+	tap.button_index=MOUSE_BUTTON_LEFT
+	tap.pressed=true
+	get_viewport().push_input(tap,true)
+	tap.pressed=false
+	get_viewport().push_input(tap,true)
+	check(art.actors[0].stage!=before,"click a floating egg")
 	click(title.buttons.SETTINGS)
 	await wait(.18)
 	check(m.page=="settings" and get_tree().paused,"title options")

@@ -122,20 +122,23 @@ func on_kill() -> void:
 	if not queen: return
 	var stats := queen.get_node_or_null("QueenRuntimeStats") as QueenRuntimeStats
 	if not stats or stats.is_dead(): return
-	var index := randi_range(0,3)
-	if index==1 and stats.spawn_after_time<=0.100001: index = [0,2,3].pick_random()
-	var value: float = MutationSockets.STEP[index]
+	var base := [roundi(RunSession.swarm_profile.get("damage",MutationSockets.SWARM.damage)),
+		roundi(60.0/maxf(.1,stats.spawn_after_time)),roundi(stats.max_health),roundi(stats.health_regen)]
+	var pool := []
+	for i in 4:
+		if MutationSockets.room(MutationSockets.PARAMETERS[i],base[i],1)>0: pool.append(i)
+	if pool.is_empty(): return
+	var index: int = pool.pick_random()
+	var key: StringName = MutationSockets.PARAMETERS[index]
+	var value := MutationSockets.room(key,base[index],MutationSockets.STEP[index])
+	var total := int(base[index])+value
 	match index:
 		0:
-			var damage := float(RunSession.swarm_profile.get("damage",MutationSockets.SWARM.damage))+value
-			RunSession.set_swarm_profile({"damage":damage})
+			RunSession.set_swarm_profile({"damage":total})
 			for unit in get_tree().get_nodes_in_group("grublets"):
-				if is_instance_valid(unit.stats): unit.stats.set_damage(damage)
-		1:
-			var rate := 1.0/maxf(0.1,stats.spawn_after_time)
-			value = minf(10.0-rate,value)
-			stats.set_spawn_after_time(1.0/(rate+value))
-		2: stats.set_max_health(stats.max_health+value)
-		3: stats.set_health_regen(stats.health_regen+value)
+				if is_instance_valid(unit.stats): unit.stats.set_damage(total)
+		1: stats.set_spawn_after_time(60.0/total)
+		2: stats.set_max_health(total)
+		3: stats.set_health_regen(total)
 	if index==1 and &"twins" in RunSession.mutation_sockets.equipped: value*=2
-	StatGainNotification.spawn(get_tree().current_scene,host.global_position,MutationSockets.PARAMETERS[index],value)
+	StatGainNotification.spawn(get_tree().current_scene,host.global_position,key,value)

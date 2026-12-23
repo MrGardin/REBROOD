@@ -45,6 +45,8 @@ func _draw() -> void:
 	var t := age-delay
 	if t<0: return
 	var intensity := maxf(1.0-smoothstep(.01,.112,t),.84*smoothstep(.094,.12,t)*(1.0-smoothstep(.13,LIFE,t)))
+	# Avoid degenerate polygons at the very end of the fade.
+	if intensity<.02: return
 	var weight := minf(1.0,span/70)*(.54+.46*intensity)
 	var core := Color("fff8cd",intensity)
 	var aqua := Color("77f5ff",intensity)

@@ -202,7 +202,7 @@ func set_queen_hp(current: float, maximum: float) -> void:
 	current = clampf(current, 0.0, maximum)
 	var ratio: float = current / maximum
 	_left_panel.hp_bar.set_ratio(ratio)
-	_left_panel.hp_bar.set_text("%s / %s" % [BroodUI.num(current,2),BroodUI.num(maximum,2)])
+	_left_panel.hp_bar.set_text("%d / %d" % [roundi(current),roundi(maximum)])
 	if _hp_last_value >= 0.0 and current < _hp_last_value:
 		_play_damage_flash()
 	elif _hp_last_value >= 0.0 and current > _hp_last_value:
@@ -221,7 +221,7 @@ func _sync_queen_health_from_stats(silent: bool = true) -> void:
 	current_health = clampf(current_health, 0.0, maximum_health)
 	if silent:
 		_hp_last_value = current_health
-		_left_panel.hp_bar.set_text("%s / %s" % [BroodUI.num(current_health,2),BroodUI.num(maximum_health,2)])
+		_left_panel.hp_bar.set_text("%d / %d" % [roundi(current_health),roundi(maximum_health)])
 		_left_panel.hp_bar.snap_ratio(current_health / maximum_health)
 	else:
 		set_queen_hp(current_health, maximum_health)
@@ -438,7 +438,7 @@ func _connect_queen_stats() -> void:
 func _connect_run_state() -> void:
 	if _run_state != null and is_instance_valid(_run_state):
 		return
-	_run_state = get_node_or_null("/root/RunState")
+	_run_state = _queen_stats
 	if _run_state == null:
 		return
 	if _run_state.has_signal("experience_changed") and not _run_state.experience_changed.is_connected(_on_experience_changed):
@@ -455,27 +455,14 @@ func _connect_run_state() -> void:
 func _pull_experience_from_run_state() -> void:
 	if _run_state == null or not is_instance_valid(_run_state):
 		return
-	if not ("current_level" in _run_state and "current_experience" in _run_state):
-		return
-	var level: int = int(_run_state.get("current_level"))
-	var current_experience: int = int(_run_state.get("current_experience"))
-	var required_experience: int = 1
-	if _run_state.has_method("experience_required_for_level"):
-		required_experience = int(_run_state.call("experience_required_for_level", level))
-	set_experience(float(current_experience), float(required_experience), level)
+	var stats := _run_state as QueenRuntimeStats
+	if stats: set_experience(stats.experience, stats.experience_required_for_level(stats.level), stats.level)
 
 
 func _current_exp_ratio_snapshot() -> float:
-	if _run_state == null or not is_instance_valid(_run_state):
-		return 0.0
-	if not ("current_level" in _run_state and "current_experience" in _run_state):
-		return 0.0
-	var level: int = int(_run_state.get("current_level"))
-	var current_experience: float = float(_run_state.get("current_experience"))
-	var required_experience: float = 1.0
-	if _run_state.has_method("experience_required_for_level"):
-		required_experience = maxf(float(_run_state.call("experience_required_for_level", level)), 1.0)
-	return clampf(current_experience / required_experience, 0.0, 1.0)
+	var stats := _run_state as QueenRuntimeStats
+	if not stats: return 0.0
+	return float(stats.experience) / stats.experience_required_for_level(stats.level)
 
 
 func _on_wave_started(wave_number: int, duration: float) -> void:

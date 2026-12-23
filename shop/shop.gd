@@ -148,6 +148,7 @@ var _offer_offset := 0
 var _embedded := false
 var _quota: Label
 var _busy := false
+var machine: Control
 var _purchasing := false
 var _game: Node
 var _standalone_transition: bool = false
@@ -673,11 +674,10 @@ func _add_price_hitbox(button: Control, callback: Callable) -> void:
 func _roll_modifiers() -> void:
 	_modifier_stock.clear()
 	_offer_faces.clear()
-	var wave := RunSession.current_wave-1
-	var gold := randi_range(0,_modifier_cards.size()-1)
+	var wave := RunSession.current_wave if RunSession.final_stop else RunSession.current_wave-1
 	for i in _modifier_cards.size():
 		_offer_faces.append({})
-		var record := MutationSockets.roll(wave,i==gold)
+		var record := MutationSockets.roll(wave)
 		_modifier_stock.append(record)
 		var card := _modifier_cards[i]
 		card.visible = true
@@ -787,7 +787,7 @@ func _refresh_element_card(index: int, data: ElementData) -> void:
 		icon.material = foil
 	icon.visible = true
 	button.disabled = (
-		ElementInventory.is_owned(data.element_id) or _slots_controller.get_first_free_inventory_slot() < 0
+		ElementInventory.is_owned(data.element_id) or not _slots_controller.can_buy_mutation()
 	)
 	price_label.amount = maxi(data.price, 0)
 	card.mouse_default_cursor_shape = (
@@ -873,7 +873,7 @@ func _fade_offer_cards(showing: bool) -> void:
 
 
 func _interaction_locked() -> bool:
-	return _busy or _purchasing or (_slots_controller != null and _slots_controller.is_busy)
+	return _busy or _purchasing or (machine and machine.expanded) or (_slots_controller != null and _slots_controller.is_busy)
 func _on_element_card_gui_input(event: InputEvent, index: int) -> void:
 	if _purchasing or index < 0 or index >= _offered_elements.size():
 		return
@@ -887,7 +887,7 @@ func _on_element_card_gui_input(event: InputEvent, index: int) -> void:
 func _purchase_element(index: int) -> void:
 	if index < 0 or index >= _offered_elements.size() or _interaction_locked():
 		return
-	if _slots_controller == null or _slots_controller.get_first_free_inventory_slot() < 0:
+	if _slots_controller == null or not _slots_controller.can_buy_mutation():
 		return
 	var data: ElementData = _offered_elements[index]
 	if data == null or ElementInventory.is_owned(data.element_id):
@@ -900,6 +900,7 @@ func _purchase_element(index: int) -> void:
 	_refresh_reset_button_state()
 	var card := _element_cards[index]
 	_reset_hover_scale(card)
+	_slots_controller.make_room_for_mutation()
 	await _slots_controller.add_purchased_element(data, card, _offer_faces[index])
 	_offered_elements[index] = null
 	_purchasing = false
@@ -914,7 +915,7 @@ func _process(delta: float) -> void:
 		pet.pivot_offset = pet.size*Vector2(0.5,0.87)
 		pet.scale = Vector2(1.0-breath*0.65,1.0+breath)
 		pet.rotation = 0.028*sin(t*0.55)
-	_inspect_cursor()
+	if not machine or not machine.expanded: _inspect_cursor()
 	_shop_animation_time += delta
 	var t_idle := _shop_animation_time
 	if not _busy:
@@ -1169,6 +1170,13 @@ func play_entry() -> void:
 	await tween.finished
 	_busy = false
 	_continue_button.disabled = not RunSession.shop_pending
+	if RunSession.machine_ready() and not machine:
+		machine = preload("res://shop/RoyalReels.gd").new()
+		machine.slots = _slots_controller
+		_make_layer(129,"Reels").add_child(machine)
+		machine.modulate.a = 0
+		machine.create_tween().tween_property(machine,"modulate:a",1.0,.24)
+		_inspect.hide()
 
 
 func play_exit() -> void:
@@ -1208,6 +1216,7 @@ func _on_continue_pressed() -> void:
 		return
 
 	_busy = true
+	if machine: machine.hide()
 	_continue_button.disabled = true
 	var effect := preload("res://shop/modifiers/Harvest.gd").new()
 	_podium_grublet_layer.add_child(effect)

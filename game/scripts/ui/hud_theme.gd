@@ -38,8 +38,8 @@ const COL_HP_LOW_A: Color = Color(1.00, 0.64, 0.30, 1.0)
 const COL_HP_LOW_B: Color = Color(0.85, 0.20, 0.14, 1.0)
 const COL_HP_TRACK: Color = Color(0.05, 0.05, 0.09, 0.94)
 
-const COL_EXP_A:     Color = Color("96ebc3")
-const COL_EXP_B:     Color = Color("3d948d")
+const COL_EXP_A:     Color = Color("9dfad1")
+const COL_EXP_B:     Color = Color("228783")
 const COL_EXP_TRACK: Color = Color(0.05, 0.05, 0.09, 0.94)
 
 const COL_COINS: Color = Color("ffdb73")
@@ -53,7 +53,7 @@ const COL_DANGER:  Color = Color(1.00, 0.20, 0.20, 1.0)   # таймер < 10 с
 const FS_WAVE:    int = 27
 const FS_TIMER:   int = 39
 const FS_HP:      int = 22
-const FS_EXP:     int = 14
+const FS_EXP:     int = 17
 const FS_NAME:    int = 17
 const FS_COINS: int = 30
 const FS_POP:     int = 30
@@ -74,8 +74,8 @@ const LEFT_TOP:     float = 40.0
 const LEFT_PANEL_W: float = 350.0
 
 const BAR_W:     float = 350.0
-const HP_BAR_H:  float = 45.0
-const EXP_BAR_H: float = 30.0
+const HP_BAR_H:  float = 48.0
+const EXP_BAR_H: float = 34.0
 const BAR_BORDER:int = 4
 
 const TOP_PANEL_TOP: float = 8.0
@@ -90,17 +90,25 @@ uniform vec4 col_b : source_color = vec4(0.80,0.14,0.20,1.0);
 uniform float fill : hint_range(0.0,1.0) = 1.0;
 uniform float shine_pos = -0.4;
 uniform float flash = 0.0;
-uniform float aspect = 10.0; // не используется, оставлен для совместимости
+uniform float aspect = 8.0;
 
 void fragment() {
-	float f = smoothstep(fill + 0.004, fill - 0.004, UV.x);
-	vec3 c = mix(col_a.rgb, col_b.rgb, smoothstep(0.0, 1.0, UV.y));
-	c += smoothstep(0.5, 0.0, UV.y) * 0.30;
-	c *= 1.0 - smoothstep(0.65, 1.0, UV.y) * 0.25;
-	c += smoothstep(0.025, 0.0, abs(UV.x - fill)) * 0.45 * f;
-	c += smoothstep(0.09, 0.0, abs(UV.x - shine_pos)) * 0.45 * f;
-	c += flash * f;
-	float a = f * col_a.a;
-	COLOR = vec4(c, a);
+	float y = UV.y;
+	float x = UV.x * aspect;
+	float d = length(vec2(x-clamp(x,.5,aspect-.5),y-.5));
+	float cover = 1.-smoothstep(.46,.5,d);
+	float edge = (UV.x-fill)*aspect + .065*sin(y*5.+TIME*3.)*sin(fill*3.14159);
+	float wet = (1.-smoothstep(-.026,.026,edge))*step(.0001,fill);
+	vec3 gel = mix(col_a.rgb,col_b.rgb,smoothstep(.15,.82,y));
+	gel += .18*(1.-smoothstep(.016,.075,abs(y-.22)));
+	gel *= 1.-.31*smoothstep(.74,1.,y);
+	gel += .12*(1.-smoothstep(.025,.10,abs(edge)));
+	gel += .22*(1.-smoothstep(.0,.25,abs(x-shine_pos*aspect+y*.25)));
+	float bubble = length(vec2(fract(1.6*x+.16*TIME)-.5,y-.64-.085*sin(x*4.+TIME*3.)));
+	gel += .15*(1.-smoothstep(.04,.075,bubble));
+	float seam = abs(fract(UV.x*5.+.5)-.5)*aspect*.2;
+	vec3 pigment = mix(vec3(.16,.09,.16),gel+flash,wet);
+	pigment *= 1.-.20*(1.-smoothstep(.012,.035,seam));
+	COLOR = vec4(pigment,cover);
 }
 """

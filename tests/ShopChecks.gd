@@ -50,12 +50,12 @@ func _ready() -> void:
 			var record := MS.roll(1)
 			record.tier=tier
 			record.parameter=MS.PARAMETERS[i]
-			record.value=MS.STEP[i]*[1,1,2,4][tier]
+			record.value=MS.STEP[i]*[1,1,3,4][tier]
 			check_card(null,record)
 			check(panel.value.get_slice(" ",0)==BroodUI.signed_amount(record.value) and panel.tint==BroodUI.UP,"amount")
 	var gain := MS.roll(1)
 	gain.parameter=&"damage"
-	gain.value=0.08
+	gain.value=1
 	var arrow := gain.duplicate()
 	arrow.tier=1
 	arrow.kind="double"
@@ -97,7 +97,7 @@ func _ready() -> void:
 			if ring[j].kind=="feed": factor+=0.2 if j in selected else 0.1
 		for j in ring:
 			if ring[j].kind=="gain":
-				check(is_equal_approx(result.amounts[j],0.08*factor*(2 if j in selected else 1)),"gain "+str(n))
+				check(is_equal_approx(result.amounts[j],floorf(factor*(2 if j in selected else 1)+.00001)),"gain "+str(n))
 	print("128 masks, 1024 socket arrangements")
 	panel.hide()
 	await shop._on_reset_pressed()
@@ -119,7 +119,7 @@ func _ready() -> void:
 	var live := RunSession.mutation_sockets.faces(id)
 	check(live.size()==5,"five faces")
 	check_card(ElementInventory.find_element(id),live[1],1)
-	check(panel.value=="+0,208" and live[1].growth==0.0,"preview "+panel.value)
+	check(panel.value=="+2" and live[1].growth==0.0,"preview "+panel.value)
 	var mouse := InputEventMouseButton.new()
 	mouse.position=ctrl._face_center(host,0)
 	mouse.pressed=true
@@ -135,7 +135,7 @@ func _ready() -> void:
 	add_child(harvest)
 	await harvest.play(plan,ctrl,shop._totals)
 	harvest.queue_free()
-	check(is_equal_approx(MS.current().damage,4+plan.delta.damage),"settlement total")
+	check(is_equal_approx(MS.current().damage,40+plan.delta.damage),"settlement total")
 	for k in Foley.bank:
 		var wav: AudioStreamWAV=Foley.bank[k]
 		check(wav!=null and wav.get_length()>0 and wav.loop_mode==0,"sound "+k)
