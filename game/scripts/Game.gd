@@ -16,6 +16,8 @@ const CLEANUP_ANIMATION_GRACE: float = 1.0
 @onready var _first_spawn := queen.global_position
 var forage := preload("res://game/quests/Forage.gd").new()
 var _packed_shop: PackedScene
+var hatching := false
+var bite := preload("res://game/cinematics/GrubletBite.tscn").instantiate()
 var _cleanup_in_progress: bool = false
 var _shop_transition_in_progress: bool = false
 var _shop_instance: Control
@@ -30,6 +32,7 @@ func _ready() -> void:
 		shop_scene_path = "res://shop/Shop.tscn"
 		_packed_shop = preload("res://shop/Shop.tscn")
 	ElementInventory.get_catalog()
+	add_child(bite)
 	game_hud._responsive_root.add_child(forage)
 	forage.setup(self,queen,wave_manager)
 	forage.completed.connect(_forage_done)
@@ -48,6 +51,13 @@ func _ready() -> void:
 	if RunSession.run_completed or RunSession.shop_pending:
 		return
 
+	if RunSession.current_wave == 1 and wave_manager and not wave_manager.is_wave_running:
+		_royal_hatch()
+	else:
+		_begin_combat()
+
+
+func _begin_combat() -> void:
 	_start_queen_logic()
 	if wave_manager != null:
 		if wave_manager.is_wave_running:
@@ -59,7 +69,29 @@ func _ready() -> void:
 			wave_manager.start_wave.call_deferred()
 
 
+func _royal_hatch() -> void:
+	hatching = true
+	var intro := preload("res://game/cinematics/RoyalHatch.tscn").instantiate()
+	var previous := queen.process_mode
+	queen.process_mode = PROCESS_MODE_DISABLED
+	queen.hide()
+	game_hud.hide()
+	add_child(intro)
+	intro.hatched.connect(_show_queen.bind(previous),CONNECT_ONE_SHOT)
+	intro.play(queen,game_camera)
+
+
+func _show_queen(previous: ProcessMode) -> void:
+	queen.get_node("Visual").play(&"default")
+	queen.show()
+	queen.process_mode = previous
+	game_hud.show()
+	hatching = false
+	_begin_combat()
+
+
 func start_new_run() -> void:
+	if hatching: return
 	RunSession.start_new_run()
 	$Queen/SwarmSpawner.suspended = false
 	_cleanup_in_progress = false
@@ -69,10 +101,7 @@ func start_new_run() -> void:
 	var stats: QueenRuntimeStats = _get_queen_stats()
 	if stats != null:
 		stats.load_starting_stats()
-
-	_start_queen_logic()
-	if wave_manager != null:
-		wave_manager.start_wave()
+	_royal_hatch()
 
 
 ## Called by WaveManager when a wave timer expires. The Game scene stays alive;
@@ -208,7 +237,8 @@ func _open_shop_overlay() -> void:
 
 	# Pull back to show the actual, unchanged Field texture under the shop UI.
 	# The Game/ GroundFog node remains visible and continues its normal shader motion.
-	await game_camera.call("animate_to_shop_view", $Field, 0.85)
+	var duration: float = bite.begin(true,RunSession.current_wave)
+	await game_camera.call("animate_to_shop_view", $Field, duration)
 	if is_instance_valid(_shop_instance) and _shop_instance.has_method("play_entry"):
 		await _shop_instance.call("play_entry")
 
@@ -231,7 +261,8 @@ func close_shop_overlay(shop: Node) -> void:
 	if queen is CharacterBody2D: queen.velocity = Vector2.ZERO
 	queen.reset_physics_interpolation()
 	if game_camera != null and is_instance_valid(game_camera):
-		await game_camera.call("animate_back_to_queen", 0.75)
+		var duration: float = bite.begin(false,RunSession.current_wave)
+		await game_camera.call("animate_back_to_queen", duration)
 
 	_restore_queen_state()
 	RunSession.continue_from_shop()

@@ -26,6 +26,7 @@ func _ready() -> void:
 	get_tree().current_scene=game
 	await get_tree().process_frame
 	await get_tree().process_frame
+	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
 	var wm: WaveManager=game.wave_manager
 	var q = game.forage
 	q.rng.seed = 456

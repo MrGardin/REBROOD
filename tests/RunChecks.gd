@@ -17,6 +17,7 @@ func _ready() -> void:
 	get_tree().root.add_child(game)
 	get_tree().current_scene=game
 	await get_tree().process_frame
+	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
 	game.forage.dismiss()
 	await get_tree().create_timer(0.75).timeout
 	var mob = preload("res://units/robots/tierA/TierA.tscn")

@@ -14,6 +14,10 @@ const WAVE_INDEX_META: StringName = &"wave_spawn_entry_index"
 @export_range(20.0, 2000.0, 10.0) var recovery_spawn_distance: float = 300.0
 @export_range(0.05, 5.0, 0.05) var distance_check_interval: float = 0.5
 
+# The drone sprite is 500 px wide, scaled by .222 × .74, plus its pulse.
+@export_range(0, 200, 1) var wall_clearance := 46.0
+@export var borders_path := ^"../Borders"
+var _spawn_rect := Rect2()
 var _queen: Node2D
 var _active_entries: Array[EnemySpawnEntry] = []
 var _elapsed: float = 0.0
@@ -22,12 +26,17 @@ var _wave_active: bool = false
 
 
 func _ready() -> void:
+	_spawn_rect = _read_bounds()
 	_queen = get_node_or_null(queen_path) as Node2D
 	set_process(false)
 
 
 func start_wave(wave_number: int) -> void:
 	stop_wave()
+	_spawn_rect = _read_bounds()
+	if not _spawn_rect.has_area():
+		push_error("EnemyWaveSpawner: missing or invalid arena walls")
+		return
 	if not is_instance_valid(_queen):
 		_queen = get_node_or_null(queen_path) as Node2D
 	if not is_instance_valid(_queen):
@@ -141,25 +150,43 @@ func _spawn_enemy(entry: EnemySpawnEntry, entry_index: int, recovery: bool) -> b
 	return true
 
 
+func _read_bounds() -> Rect2:
+	# Use the inner faces in world space, including the rotated side walls.
+	var borders := get_node_or_null(borders_path)
+	if not borders: return Rect2()
+	var walls: Array[Rect2] = []
+	for key in ["WallLeft", "WallTop", "WallRight", "WallBottom"]:
+		var wall := borders.get_node_or_null(key) as CollisionShape2D
+		if not wall or not wall.shape is RectangleShape2D: return Rect2()
+		walls.append(wall.global_transform * wall.shape.get_rect())
+	var start := Vector2(walls[0].end.x, walls[1].end.y)
+	var end := Vector2(walls[2].position.x, walls[3].position.y)
+	return Rect2(start, end - start).grow(-wall_clearance)
+
+
 func _get_spawn_position(recovery: bool) -> Vector2:
-	var direction: Vector2 = Vector2.RIGHT.rotated(randf_range(0.0, TAU))
-	if recovery:
-		if _queen is CharacterBody2D:
-			var queen_body: CharacterBody2D = _queen as CharacterBody2D
-			if queen_body.velocity.length_squared() > 25.0:
-				direction = queen_body.velocity.normalized()
-			else:
-				var visual: Sprite2D = _queen.get_node_or_null(^"Visual") as Sprite2D
-				if visual != null:
-					direction = Vector2.LEFT if visual.flip_h else Vector2.RIGHT
-	var radius: float
-	if recovery:
-		radius = recovery_spawn_distance
-	else:
-		var low: float = minf(spawn_radius_min, spawn_radius_max)
-		var high: float = maxf(spawn_radius_min, spawn_radius_max)
-		radius = randf_range(low, high)
-	return _queen.global_position + direction * radius
+	var origin := _queen.global_position
+	var low := minf(spawn_radius_min, spawn_radius_max)
+	var high := maxf(spawn_radius_min, spawn_radius_max)
+	var radius := recovery_spawn_distance if recovery else randf_range(low, high)
+	var direction := Vector2.from_angle(randf() * TAU)
+	if recovery and _queen is CharacterBody2D:
+		var body := _queen as CharacterBody2D
+		if body.velocity.length_squared() > 25.0:
+			direction = body.velocity.normalized()
+		else:
+			var visual := body.get_node_or_null("Visual") as AnimatedSprite2D
+			if visual: direction = Vector2.LEFT if visual.flip_h else Vector2.RIGHT
+
+	# Reject invalid angles instead of stacking enemies along the wall.
+	for attempt in 24:
+		var point := origin + direction * radius
+		if _spawn_rect.has_point(point): return point
+		direction = Vector2.from_angle(randf() * TAU)
+
+	# Even from the very corner, the diagonal towards the centre is safe.
+	var middle := _spawn_rect.get_center()
+	return origin.move_toward(middle, radius).clamp(_spawn_rect.position, _spawn_rect.end - Vector2.ONE * .01)
 
 
 func _remove_distant_enemies() -> void:

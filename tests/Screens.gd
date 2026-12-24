@@ -18,6 +18,7 @@ func _ready() -> void:
 	await shot("zhTitle")
 	t._start()
 	await get_tree().scene_changed
+	while get_tree().current_scene.hatching: await get_tree().process_frame
 	await shot("zhGame")
 	LocaleManager.pause_game()
 	await shot("pause")

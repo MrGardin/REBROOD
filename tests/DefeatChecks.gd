@@ -27,6 +27,7 @@ func _ready() -> void:
 	get_tree().root.add_child(game)
 	get_tree().current_scene = game
 	await get_tree().process_frame
+	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
 	game.forage.dismiss()
 	var hud = game.game_hud._left_panel
 	check(hud.exp_bar.get_node("Badge").texture == preload("res://art/game/experience.png"), "experience star")
@@ -96,6 +97,7 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	game = get_tree().current_scene
 	await get_tree().process_frame
+	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
 	check(not get_tree().paused and not RunSession.defeated and game.wave_manager.is_wave_running, "retry")
 	check(RunSession.quests_completed == 0 and RunSession.robots_destroyed == 0 and RunSession.current_wave == 1, "new counters")
 	check(ElementInventory.get_owned_ids().is_empty() and RunSession.purchased_orbs.is_empty(), "new purchases")

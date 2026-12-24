@@ -78,10 +78,10 @@ func animate_to_shop_view(field: Node2D, duration: float = -1.0) -> void:
 		_transitioning = false
 		return
 
-	# Keeping 6.98 as requested. In Godot, a lower zoom value shows more world.
+	# On wide displays and at 4K, the shop should still pull away.
 	var viewport_size := get_viewport_rect().size
 	var fit_zoom: float = maxf(viewport_size.x / world_size.x, viewport_size.y / world_size.y) * 2.1
-	var target_zoom := Vector2.ONE * fit_zoom
+	var target_zoom := Vector2.ONE * minf(fit_zoom, _combat_zoom.x * .78)
 	var travel_time: float = shop_camera_duration if duration < 0.0 else duration
 
 	_transition_tween = create_tween()
