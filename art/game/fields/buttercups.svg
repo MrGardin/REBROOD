@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 80 56" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="40" cy="47" rx="32" ry="5" fill="#84733f"/><path d="M32 47Q27 24 14 20Q31 19 37 38Q32 14 41 6Q45 21 40 38Q54 18 69 25Q52 29 46 46Z" fill="#89953a" stroke="#675b3e" stroke-width="2.8"/><path d="M37 48Q29 21 20 12 M46 46 Q47 29 58 14" fill="none" stroke="#665839" stroke-width="3"/><g transform="translate(19 12) rotate(-35) scale(0.63 0.63)"><g transform="translate(0 0) rotate(0) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#fff3b4" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(72) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#fff3b4" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(144) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#fff3b4" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(216) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#fff3b4" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(288) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#fff3b4" stroke="#583441" stroke-width="1.7"/></g>
+<ellipse cx="0" cy="0" rx="6" ry="6" fill="#803e37"/><ellipse cx="0" cy="-1" rx="4.6" ry="4.6" fill="#ffc446"/><ellipse cx="-1" cy="-2" rx="2" ry="1.6" fill="#fff5b2"/></g>
+<g transform="translate(58 15) rotate(23) scale(0.63 0.63)"><g transform="translate(0 0) rotate(0) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#f5c654" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(72) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#f5c654" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(144) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#f5c654" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(216) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#f5c654" stroke="#583441" stroke-width="1.7"/></g>
+<g transform="translate(0 0) rotate(288) scale(1 1)"><path d="M0 1Q-14 -9 -5 -14 Q4 -21 8 -10 Q10 -5 0 1" fill="#f5c654" stroke="#583441" stroke-width="1.7"/></g>
+<ellipse cx="0" cy="0" rx="6" ry="6" fill="#803e37"/><ellipse cx="0" cy="-1" rx="4.6" ry="4.6" fill="#ffc446"/><ellipse cx="-1" cy="-2" rx="2" ry="1.6" fill="#fff5b2"/></g>
+</svg>

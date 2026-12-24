@@ -1,13 +1,12 @@
 extends Control
-## Two possible routes, paced by wave time. Positions stay fixed until collected.
+## Wave quest controller. The world layer owns the coverage mask.
 const Cap = preload("res://game/quests/Cap.gd")
 const UI = preload("res://scripts/BroodUI.gd")
 signal completed
 var queen: Node2D
 var manager: WaveManager
-var field: Node2D
-var caps: Array[Node2D] = []
-var need := 0
+var field := preload("res://game/quests/Territory.gd").new()
+var need := Cap.TARGET
 var count := 0
 var elapsed := 0.0
 var duration := 0.0
@@ -24,8 +23,7 @@ func setup(world: Node2D, actor: Node2D, waves: WaveManager) -> void:
 	arena = world
 	queen = actor
 	manager = waves
-	field = Node2D.new()
-	field.name = "Mushrooms"
+	field.name = "NectarZone"
 	world.add_child(field)
 	manager.wave_finished.connect(stop)
 	stop(0)
@@ -33,15 +31,26 @@ func setup(world: Node2D, actor: Node2D, waves: WaveManager) -> void:
 func start(wave: int, seconds: float) -> void:
 	stop(wave)
 	duration = seconds
-	need = 5 + floori((wave-1)/2.0)
 	count = 0
 	elapsed = 0
 	pulse = 0
 	finished = false
 	show()
 	set_process(true)
-	_spawn()
-	_spawn()
+	field.reset(queen.global_position,duration)
+	var bounds: Rect2 = arena.get_node("Field").playable_rect().grow(-field.radius-85)
+	# Keep the whole ring accessible, even when a wave starts at a corner.
+	var origin := queen.global_position
+	var best := -INF
+	for i in 24:
+		var distance := field.radius+rng.randf_range(135,235)
+		var point := origin + Vector2.from_angle(rng.randf_range(0,TAU))*distance
+		point = point.clamp(bounds.position,bounds.end)
+		var score := point.distance_to(origin)
+		if score > best:
+			best = score
+			field.global_position = point.round()
+		if score > field.radius+115: break
 	# Freeze this arena only. Esc can still pause / resume the entire tree
 	# independently without losing the pre-wave reading state.
 	world_mode = arena.process_mode
@@ -75,95 +84,67 @@ func set_overlay(active: bool) -> void:
 
 func stop(_wave: int) -> void:
 	dismiss()
-	for cap in field.get_children(): cap.queue_free()
-	caps.clear()
+	field.hide()
 	hide()
 	set_process(false)
-
-func _spawn() -> void:
-	var cap := Cap.new()
-	field.add_child(cap)
-	var best := -INF
-	var origin := queen.global_position
-	for attempt in 24:
-		var p := origin+Vector2.from_angle(rng.randf_range(0,TAU))*rng.randf_range(380,590)
-		p = p.clamp(Vector2(-1080,-1080),Vector2(1080,1080))
-		var score := p.distance_to(origin)
-		for other in caps: score = minf(score,p.distance_to(other.global_position))
-		if score>best:
-			best = score
-			cap.global_position = p
-		if score>370: break
-	cap.z_index = roundi(cap.global_position.y)+14
-	cap.scale = Vector2.ONE*.05
-	cap.create_tween().tween_property(cap,"scale",Vector2.ONE,.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	caps.append(cap)
 
 func _process(dt: float) -> void:
 	if intro or not manager.is_wave_running: return
 	elapsed += dt
 	pulse = maxf(0,pulse-dt*1.8)
 	if not finished:
-		for cap in caps:
-			if cap.global_position.distance_squared_to(queen.global_position) <= 60*60:
-				_collect(cap)
-				break
-		# Last target is available by 60% of the wave. No waiting for overdue spawns.
-		var released := 2+floori(elapsed*(need-2)/(.60*duration))
-		while not finished and caps.size()<2 and count+caps.size()<mini(need,released): _spawn()
+		field.ink.set_shader_parameter("age",elapsed)
+		field.trace(queen.global_position)
+		var progress := mini(need,floori(100.0 * field.covered / field.area))
+		if progress != count:
+			if floori(progress / 25.0) > floori(count / 25.0) and progress < need:
+				Foley.cue("collect")
+				pulse = 1
+			count = progress
+			if count >= need:
+				finished = true
+				pulse = 1
+				field.seal()
+				Foley.cue("unlock")
+				completed.emit()
 	queue_redraw()
 
-func _collect(cap: Node2D) -> void:
-	if finished or not caps.has(cap): return
-	caps.erase(cap)
-	cap.collect(queen)
-	count += 1
-	pulse = 1
-	Foley.cue("collect")
-	if count==need:
-		finished = true
-		Foley.cue("unlock")
-		completed.emit()
-
 func _draw() -> void:
-	if not visible or need==0: return
+	if not visible: return
 	if intro:
 		if intro.visible: draw_rect(Rect2(-1920,-1080,5760,3240),Color("1e0d206a"))
 		return
-	var goal := Vector2(1810,93)
 	var k := 1+.12*sin(PI*pulse)
-	Cap.paint(self,goal-Vector2(105,0),1.2*k,.1*sin(elapsed*3))
-	var s := LocaleManager.text("DONE") if finished else "%d / %d"%[count,need]
-	var fs := 28 if finished else 36
-	var pt := goal+Vector2(-71,11)
-	draw_string_outline(UI.FONT,pt,s,HORIZONTAL_ALIGNMENT_CENTER,144,fs,8,UI.INK)
-	draw_string(UI.FONT,pt,s,HORIZONTAL_ALIGNMENT_CENTER,144,fs,UI.UP if finished else UI.PAPER)
-	if not finished and caps.is_empty():
-		var delay := ceili(.60*duration*(count-1)/(need-2)-elapsed)
-		var hint := LocaleManager.text("NEXT_CAP")%maxi(1,delay)
-		draw_string_outline(UI.FONT,Vector2(1502,151),hint,HORIZONTAL_ALIGNMENT_RIGHT,375,24,6,UI.INK)
-		draw_string(UI.FONT,Vector2(1502,151),hint,HORIZONTAL_ALIGNMENT_RIGHT,375,24,UI.PAPER)
-	# Merge nearby bearings so the two pointers never obscure each other.
-	var marks: Array[Vector2] = []
-	for cap in caps:
-		var p := get_global_transform_with_canvas().affine_inverse()*cap.get_global_transform_with_canvas().origin
-		if Rect2(36,50,1848,996).has_point(p): continue
-		var v := p-Vector2(960,540)
-		var edge := v/maxf(absf(v.x)/885,absf(v.y)/447)
-		var center := Vector2(960,540)+edge
-		if center.y<218:
-			if center.x<435: center.y=282
-			elif center.x>1560: center.y=218
-			elif absf(center.x-960)<152: center.y=216
-		if not marks.is_empty() and center.distance_to(marks.front())<102: continue
-		marks.append(center)
-		var angle := (p-center).angle()
-		draw_circle(center+Vector2.DOWN*4,36,UI.CAST,true,-1,true)
-		for layer in [[36,UI.INK],[32,UI.RIM],[29,Color("23524b")]]:
-			draw_circle(center,layer[0],layer[1],true,-1,true)
-		draw_set_transform(center,angle)
-		var nose := 51+3*sin(5*elapsed)
-		var points := PackedVector2Array([Vector2(nose-10,-14),Vector2(nose,0),Vector2(nose-10,14)])
-		draw_polyline(points,UI.INK,13,true)
-		draw_polyline(points,Color("ffdf8d"),6,true)
-		Cap.paint(self,center+Vector2.DOWN*3,.69,0.0)
+	var icon := Vector2(1660,94)
+	draw_style_box(UI.box(Color("382030e6"),UI.INK,19,4,3),Rect2(1646,54,246,83))
+	draw_style_box(UI.box(Color.TRANSPARENT,UI.RIM,15,2),Rect2(1650,58,238,75))
+	draw_circle(icon,46,UI.INK,true,-1,true)
+	draw_circle(icon,42,UI.RIM,true,-1,true)
+	draw_circle(icon,39,Color("265955"),true,-1,true)
+	UI.stamp(self,Cap.MARK,Rect2(icon-Vector2.ONE*38*k,Vector2.ONE*76*k))
+	var pt := Vector2(1706,98)
+	var label := Cap.label(count)
+	draw_string_outline(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,8,UI.INK)
+	draw_string(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,UI.UP if finished else UI.PAPER)
+	Cap.bar(self,Rect2(1712,110,159,15),count)
+	if finished: return
+	var p := get_global_transform_with_canvas().affine_inverse()*field.get_global_transform_with_canvas().origin
+	if Rect2(36,50,1848,996).has_point(p) or queen.global_position.distance_to(field.global_position)<=field.radius: return
+	var v := p-Vector2(960,540)
+	var edge := v/maxf(absf(v.x)/885,absf(v.y)/447)
+	var center := Vector2(960,540)+edge
+	if center.y<218:
+		if center.x<435: center.y=282
+		elif center.x>1560: center.y=218
+		elif absf(center.x-960)<152: center.y=216
+	var angle := (p-center).angle()
+	draw_circle(center+Vector2.DOWN*4,36,UI.CAST,true,-1,true)
+	for layer in [[36,UI.INK],[32,UI.RIM],[29,Color("23524b")]]:
+		draw_circle(center,layer[0],layer[1],true,-1,true)
+	draw_set_transform(center,angle)
+	var nose := 51+3*sin(5*elapsed)
+	var points := PackedVector2Array([Vector2(nose-10,-14),Vector2(nose,0),Vector2(nose-10,14)])
+	draw_polyline(points,UI.INK,13,true)
+	draw_polyline(points,Color("ffdf8d"),6,true)
+	draw_set_transform(Vector2.ZERO)
+	UI.stamp(self,Cap.MARK,Rect2(center-Vector2.ONE*27,Vector2.ONE*54))

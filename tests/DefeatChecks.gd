@@ -52,9 +52,7 @@ func _ready() -> void:
 	var q = game.forage
 	q.dismiss()
 	q.elapsed = q.duration * 0.75
-	for i in q.need:
-		game.queen.position = q.caps[0].global_position
-		q._process(0.01)
+	preload("res://tests/NectarRoute.gd").complete(q)
 	check(RunSession.quests_completed == 1 and RunSession.current_wave == 2, "completed and skipped quests")
 	var bot = BOT.instantiate()
 	bot.add_to_group("wave_spawned_enemies")

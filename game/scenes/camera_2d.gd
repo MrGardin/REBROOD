@@ -68,20 +68,7 @@ func animate_to_shop_view(field: Node2D, duration: float = -1.0) -> void:
 	if _transition_tween != null and _transition_tween.is_valid():
 		_transition_tween.kill()
 
-	var field_sprite := field as Sprite2D
-	var world_size := Vector2.ZERO
-	if field_sprite != null and field_sprite.texture != null:
-		var rect_size := field_sprite.region_rect.size if field_sprite.region_enabled else Vector2(field_sprite.texture.get_size())
-		world_size = rect_size * field_sprite.global_scale.abs()
-	if world_size.x <= 0.0 or world_size.y <= 0.0:
-		push_error("Camera2D: Field has no usable texture/region size.")
-		_transitioning = false
-		return
-
-	# On wide displays and at 4K, the shop should still pull away.
-	var viewport_size := get_viewport_rect().size
-	var fit_zoom: float = maxf(viewport_size.x / world_size.x, viewport_size.y / world_size.y) * 2.1
-	var target_zoom := Vector2.ONE * minf(fit_zoom, _combat_zoom.x * .78)
+	var target_zoom := Vector2.ONE * preload("res://game/scenes/Field.gd").shop_zoom(get_viewport_rect().size, _combat_zoom.x)
 	var travel_time: float = shop_camera_duration if duration < 0.0 else duration
 
 	_transition_tween = create_tween()

@@ -184,14 +184,12 @@ metadata/_custom_type_script = "uid://c578sb501bfcg"
 script = ExtResource("1_1flob")
 
 [node name="Field" parent="." instance=ExtResource("2_ygs8h")]
-z_index = -4000
-scale = Vector2(0.486, 0.486)
-region_rect = Rect2(0, 0, 8000.4, 8000.4)
 
 [node name="GroundFog" type="Node2D" parent="."]
 script = ExtResource("9_3lttx")
-fog_color = Color(0.8509804, 0.87058824, 0.9019608, 1)
-density = 0.289
+fog_color = Color(1, 0.866, 0.637, 1)
+fog_size = Vector2(7600, 7600)
+density = 0.14
 drift_speed = 0.01
 noise_scale = 5.465
 edge_low = 0.474

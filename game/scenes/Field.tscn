@@ -1,11 +1,8 @@
 [gd_scene load_steps=2 format=3 uid="uid://bsb4tbgpejaph"]
 
-[ext_resource type="Texture2D" uid="uid://ka2m117fay0t" path="res://art/game/fields/queen_ground.png" id="1_ground"]
+[ext_resource type="Script" path="res://game/scenes/Field.gd" id="1_meadow"]
 
-[node name="Field" type="Sprite2D"]
-z_index = -100
+[node name="Field" type="Node2D"]
+z_index = -4000
 texture_repeat = 2
-scale = Vector2(0.15625, 0.15625)
-texture = ExtResource("1_ground")
-region_enabled = true
-region_rect = Rect2(0, 0, 26214.4, 26214.4)
+script = ExtResource("1_meadow")

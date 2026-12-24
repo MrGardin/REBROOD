@@ -99,10 +99,10 @@ func _ready() -> void:
 	check(not q.intro,"button starts wave")
 	await get_tree().create_timer(.4).timeout
 	check(wm.get_wave_time_left()<37 and q.elapsed>0,"time advances")
-	game.queen.position=q.caps[0].position
+	game.queen.position=q.field.global_position
 	q._process(.02)
 	key(KEY_ESCAPE)
-	check(lm.panel.get_node("QuestCard").found==1,"pause progress")
+	check(lm.panel.get_node("QuestCard").found==q.count and q.count>0,"pause progress")
 	key(KEY_ESCAPE)
 	q.start(2,41)
 	key(KEY_W)

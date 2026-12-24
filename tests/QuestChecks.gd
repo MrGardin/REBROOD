@@ -47,17 +47,36 @@ func _ready() -> void:
 		check(rate>prev,"increasing chance")
 		prev = rate
 		check(wm.duration_for_wave(wave)==roundf(25+65*(wave-1)/15.0)+12,"duration")
-		check(q.count==0 and q.need==5+floori((wave-1)/2.0) and wm.is_wave_running,"fresh quest")
+		check(q.count==0 and q.need==75 and q.field.covered==0 and wm.is_wave_running,"fresh quest")
 		var success := wave!=2
 		if success:
 			q.elapsed = q.duration*.72
-			for j in q.need:
-				check(not q.caps.is_empty(),"reachable")
-				var cap = q.caps[0]
-				check(absf(cap.position.x)<=1080 and absf(cap.position.y)<=1080,"in bounds")
-				game.queen.position=cap.global_position
-				q._process(.01)
-			check(q.finished,"complete")
+			var z = q.field
+			var box := Rect2(z.global_position-Vector2.ONE*z.radius,Vector2.ONE*z.radius*2)
+			check(game.get_node("Field").playable_rect().grow(-80).encloses(box),"reachable ring")
+			game.queen.position = z.global_position + Vector2.RIGHT*(z.radius+1)
+			q._process(.01)
+			check(z.covered==0,"outside brush cannot paint")
+			game.queen.position = z.global_position + Vector2.RIGHT*(z.radius-1)
+			q._process(.01)
+			var first: int = z.covered
+			q._process(.1)
+			check(z.covered==first and first>0,"stationary")
+			game.queen.position = z.global_position + Vector2.RIGHT*(z.radius+1)
+			q._process(.1)
+			game.queen.position = z.global_position + Vector2.LEFT*(z.radius-1)
+			q._process(.1)
+			check(z.covered==first*2,"no re-entry chord")
+			var middle := floori(z.mask.get_width()*.5)
+			check(z.mask.get_pixel(middle,middle).r==0,"center still bare")
+			game.queen.position = z.global_position + Vector2.RIGHT*(z.radius-1)
+			q._process(.1)
+			check(z.covered==first*2,"revisit")
+			preload("res://tests/NectarRoute.gd").complete(q)
+			check(q.finished and q.count==75 and z.covered*100>=75*z.area,"complete")
+			var earned := RunSession.quests_completed
+			q._process(.1)
+			check(earned==RunSession.quests_completed,"only one prize")
 		else:
 			check(not q.finished,"second quest skipped")
 		var remaining := wm.get_wave_time_left()

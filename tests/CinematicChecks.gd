@@ -1,5 +1,6 @@
 extends Node
 ## godot --headless --fixed-fps 60 res://tests/CinematicChecks.tscn
+const Field = preload("res://game/scenes/Field.gd")
 var failures := 0
 var count := 0
 func check(ok: bool, label: String) -> void:
@@ -38,6 +39,18 @@ func _ready() -> void:
 	check(wm.get_wave_time_left()==37 and spawner._elapsed==0 and not queen.can_process(),"no lost time")
 	# Independent bounds from actual Game.tscn wall positions and half-thickness.
 	var bounds := Rect2(-1215.67,-1223.67,2450.34,2452.34).grow(-45.95)
+	var field = game.get_node("Field")
+	check(field.playable_rect().grow(-45.95).position.distance_to(bounds.position)<.1,"meadow follows collision")
+	for screen in [Vector2(960,540),Vector2(1920,1080),Vector2(2560,1440),Vector2(3440,1440),Vector2(3840,2160)]:
+		var market := Field.shop_zoom(screen,game.game_camera.zoom.x)
+		var old_zoom := Field.shop_zoom(Vector2(960,540),game.game_camera.zoom.x)
+		for zoom in [market,game.game_camera.zoom.x,old_zoom]:
+			var forest := Field.forest_bounds(screen,zoom)
+			var frame: Vector2 = screen/zoom
+			for x in [-1177.,1196.]:
+				for y in [-1185.,1190.]:
+					var view := Rect2(Vector2(x,y)-frame*.5,frame).grow(12)
+					check(forest.encloses(view),"forest coverage "+str(screen)+" "+str(zoom))
 	var origin := queen.position
 	var samples := 0
 	for x in [-1177.,0.,1196.]:
