@@ -45,6 +45,7 @@ func refresh() -> void:
 		host.visual.material = original
 		return
 	if not mat: mat = INFUSE.make(bits)
+	if host.visual.texture is AtlasTexture: mat.set_shader_parameter("tiles",Vector2(3,2))
 	mat.set_shader_parameter("traits",bits)
 	host.visual.material = mat
 

@@ -104,7 +104,13 @@ func _damage_enemy(enemy: Node2D) -> void:
 		return
 
 	if not RobotChaser.targetable(enemy): return
-	var damage_amount: float = stats.damage
+	if enemy is RobotChaser and enemy.kind>=0:
+		if not enemy.director._wave_active or enemy.brain.airborne(): return
+		enemy.director.stage.hit(enemy,stats.damage)
+		return
+	receive_attack(enemy,stats.damage)
+
+func receive_attack(enemy: Node2D, damage_amount: float) -> void:
 	var actual_damage: float = damage_amount
 
 	# QueenRuntimeStats.take_damage() возвращает урон после брони.

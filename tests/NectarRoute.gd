@@ -7,8 +7,8 @@ static func route(zone: Node2D) -> Array[Vector2]:
 	var sign_x := 1
 	while y<=r:
 		var x := sqrt(maxf(0,r*r-y*y))*sign_x
-		points.append(zone.global_position + Vector2(-x,y))
-		points.append(zone.global_position + Vector2(x,y))
+		points.append(zone.ground_to_world(Vector2(-x,y)))
+		points.append(zone.ground_to_world(Vector2(x,y)))
 		y += zone.BRUSH*1.72
 		sign_x = -sign_x
 	return points

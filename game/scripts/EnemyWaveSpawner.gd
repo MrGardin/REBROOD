@@ -14,12 +14,21 @@ const WAVE_INDEX_META: StringName = &"wave_spawn_entry_index"
 @export_range(20.0, 2000.0, 10.0) var recovery_spawn_distance: float = 300.0
 @export_range(0.05, 5.0, 0.05) var distance_check_interval: float = 0.5
 
-# The drone sprite is 500 px wide, scaled by .222 × .74, plus its pulse.
+const R = preload("res://units/robots/parade/Roster.gd")
 @export_range(0, 200, 1) var wall_clearance := 46.0
 @export var borders_path := ^"../Borders"
 var _spawn_rect := Rect2()
 var _queen: Node2D
-var _active_entries: Array[EnemySpawnEntry] = []
+var _scene: PackedScene
+var number := 0
+var slots: Array = []
+var leader: RobotChaser
+var leader_spawned := false
+var leader_down := false
+var stored := {}
+var bar: Control
+var stage
+var next_spawn := 0.0
 var _elapsed: float = 0.0
 var _distance_check_left: float = 0.0
 var _wave_active: bool = false
@@ -31,7 +40,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-func start_wave(wave_number: int) -> void:
+func start_wave(wave_number: int, resume := false) -> void:
 	stop_wave()
 	_spawn_rect = _read_bounds()
 	if not _spawn_rect.has_area():
@@ -49,105 +58,113 @@ func start_wave(wave_number: int) -> void:
 		return
 
 	var config: WaveSpawnConfig = wave_configs[config_index]
-	if config == null:
+	if config == null or config.enemy_entries.is_empty() or not config.enemy_entries[0] or not config.enemy_entries[0].enemy_scene:
 		push_error("EnemyWaveSpawner: конфигурация волны %d не назначена." % wave_number)
 		return
 
-	_active_entries.clear()
-	for entry in config.enemy_entries:
-		if entry == null or entry.enemy_scene == null or entry.count <= 0:
-			continue
-		_active_entries.append(entry)
-
-	_elapsed = 0.0
+	number = wave_number
+	if not resume: stored.clear()
+	_scene = config.enemy_entries[0].enemy_scene
+	slots = R.WAVES[number-1]
+	leader_spawned = stored.get("down",false)
+	leader_down = leader_spawned
+	stage = preload("res://units/robots/parade/Ripples.gd").new()
+	add_child(stage)
+	stage.queen = _queen
+	if resume: stage.gate=.95
+	next_spawn = 0.
+	_elapsed = stored.get("time",0.)
 	_distance_check_left = 0.0
 	_wave_active = true
 	set_process(true)
 	_update_population_targets()
 
-
-func stop_wave() -> void:
+func suspend_combat(save: bool) -> void:
+	if save:
+		stored = {"time":_elapsed,"down":leader_down}
+		if RobotChaser.targetable(leader):
+			stored.hp = leader.runtime_stats.health
+			stored.position = leader.global_position
+			stored.sequence = leader.brain.sequence
+			stored.reserve = leader.runtime_stats.reserve
 	_wave_active = false
 	set_process(false)
-	_active_entries.clear()
-	_remove_managed_enemies()
+	if is_instance_valid(stage):
+		stage.set_physics_process(false)
+		stage.queue_free()
+	if is_instance_valid(bar): bar.queue_free()
 
+func stop_wave() -> void:
+	suspend_combat(false)
+	_remove_managed_enemies()
+	leader = null
 
 func _process(delta: float) -> void:
-	if not _wave_active:
-		return
-
+	if not _wave_active: return
 	_elapsed += delta
 	_distance_check_left -= delta
+	next_spawn -= delta
 	if _distance_check_left <= 0.0:
 		_distance_check_left = distance_check_interval
 		_remove_distant_enemies()
-
 	_update_population_targets()
 
-
 func _update_population_targets() -> void:
-	if not _wave_active:
-		return
+	if not _wave_active: return
+	if R.LEADERS.has(number) and not leader_spawned and _elapsed>=2.5:
+		leader_spawned = true
+		leader = deploy(R.LEADERS[number],-2,stored.get("position",_get_spawn_position(false)))
+		if stored.has("hp"):
+			leader.runtime_stats.set_health(stored.hp)
+			leader.brain.sequence = stored.sequence
+			leader.runtime_stats.reserve = stored.reserve
+		leader.runtime_stats.died.connect(_defeated)
+		var hud = get_parent().get_node_or_null("UI")
+		if hud:
+			bar=preload("res://units/robots/parade/LeaderBar.gd").new()
+			hud._responsive_root.add_child(bar)
+			bar.attach(leader)
+		Foley.cue("bot_hoot")
+	if next_spawn>0.: return
+	next_spawn=.17
+	var count := floori(slots.size()*minf(1.,_elapsed/ramp_duration))
+	var taken := {}
+	for mob in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
+		if not mob.is_queued_for_deletion(): taken[mob.get_meta(WAVE_INDEX_META,-1)] = true
+	for i in count:
+		if not taken.has(i):
+			deploy(slots[i],i,_get_spawn_position(false))
+			break
 
-	var ramp_progress: float = clampf(_elapsed / maxf(ramp_duration, 0.01), 0.0, 1.0)
-	for entry_index in range(_active_entries.size()):
-		var entry: EnemySpawnEntry = _active_entries[entry_index]
-		var target_count: int = entry.count
-		if ramp_progress < 1.0:
-			target_count = int(floor(float(entry.count) * ramp_progress))
+func deploy(kind: int, slot: int, point: Vector2) -> RobotChaser:
+	var bot := _scene.instantiate() as RobotChaser
+	bot.kind = kind
+	bot.mini = slot == -1
+	bot.director = self
+	var inset := 103. if kind==R.TIDE else (44. if kind>=R.STAG else 0.)
+	var bounds := _spawn_rect.grow(-inset)
+	bot.position = get_parent().to_local(point.clamp(bounds.position,bounds.end))
+	bot.add_to_group(MANAGED_ENEMIES_GROUP)
+	bot.set_meta(WAVE_INDEX_META,slot)
+	get_parent().add_child(bot)
+	return bot
 
-		var alive_count: int = _count_alive_for_entry(entry_index)
-		while alive_count < target_count:
-			if not _spawn_enemy(entry, entry_index, false):
-				break
-			alive_count += 1
+func helpers(where: Vector2, type: int, count: int) -> void:
+	if not _wave_active: return
+	var room := 6
+	for mob in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
+		if mob is RobotChaser and mob.mini: room-=1
+	for i in mini(room,count):
+		var point:=where+Vector2.from_angle(TAU*i/count)*48.
+		if point.distance_to(_queen.global_position)<122.:
+			point=_queen.global_position+_queen.global_position.direction_to(_spawn_rect.get_center()+Vector2(200,100))*170.
+		deploy(type,-1,point)
 
-
-func _count_alive_for_entry(entry_index: int) -> int:
-	var count: int = 0
-	for enemy in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
-		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
-			continue
-		if int(enemy.get_meta(WAVE_INDEX_META, -1)) == entry_index:
-			count += 1
-	return count
-
-
-func _spawn_enemy(entry: EnemySpawnEntry, entry_index: int, recovery: bool) -> bool:
-	if entry == null or entry.enemy_scene == null or not is_instance_valid(_queen):
-		return false
-
-	var parent_node: Node = get_parent()
-	if not parent_node is Node2D:
-		push_error("EnemyWaveSpawner: родитель спавнера должен быть Node2D.")
-		return false
-
-	var enemy: Node = entry.enemy_scene.instantiate()
-	if enemy == null:
-		return false
-
-	if not enemy is Node2D:
-		push_error("EnemyWaveSpawner: сцена врага должна иметь корень Node2D.")
-		enemy.free()
-		return false
-
-	# Сначала выставляем позицию, только потом добавляем врага в дерево.
-	# Так его _ready() уже запускается в правильном месте.
-	var parent_2d: Node2D = parent_node as Node2D
-	var enemy_2d: Node2D = enemy as Node2D
-	enemy_2d.position = parent_2d.to_local(_get_spawn_position(recovery))
-
-	enemy.add_to_group(ENEMIES_GROUP)
-	enemy.add_to_group(MANAGED_ENEMIES_GROUP)
-	enemy.set_meta(WAVE_INDEX_META, entry_index)
-
-	parent_node.add_child(enemy)
-	if enemy is RobotChaser and enemy.runtime_stats != null:
-		var depth := maxf(0,RunSession.current_wave-3)
-		var hp := float(enemy.runtime_stats.max_health)
-		enemy.runtime_stats.set_max_health(roundf(hp*(1.0+0.032*depth*depth)),true)
-	return true
+func _defeated() -> void:
+	leader_down=true
+	Foley.cue("bot_purr")
+	if number==16 and RunSession.prize_wave==16:
+		get_parent().wave_manager.call_deferred("_finish_wave")
 
 
 func _read_bounds() -> Rect2:
@@ -197,7 +214,7 @@ func _remove_distant_enemies() -> void:
 	for enemy in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
-		if enemy is RobotChaser and enemy.runtime_stats and enemy.runtime_stats.webbed: continue
+		if enemy is RobotChaser and (enemy.rank>0 or enemy.runtime_stats.webbed): continue
 		if not enemy is Node2D:
 			continue
 		var node_2d: Node2D = enemy as Node2D
@@ -223,3 +240,8 @@ func _disable_enemy_tree(node: Node) -> void:
 	node.set_physics_process(false)
 	for child in node.get_children():
 		_disable_enemy_tree(child)
+
+# Manual single-unit placement used by the editor and boundary checks.
+func _spawn_enemy(entry: EnemySpawnEntry, index: int, recovery: bool) -> bool:
+	if not _wave_active or entry==null or entry.enemy_scene!=_scene or index<0 or index>=slots.size(): return false
+	return deploy(slots[index],index,_get_spawn_position(recovery))!=null

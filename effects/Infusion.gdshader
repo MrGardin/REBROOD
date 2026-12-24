@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+uniform vec2 tiles = vec2(1.0);
 uniform int traits = 0;
 uniform float cocoon = 0.0;
 varying vec4 fade;
@@ -7,7 +8,7 @@ void vertex(){fade=COLOR;}
 float band(float d,float width){return 1.-smoothstep(width,width+0.012,abs(d));}
 void fragment(){
  vec4 c=texture(TEXTURE,UV);
- vec2 p=UV-0.5;
+ vec2 p=fract(UV*tiles)-0.5;
  float t=TIME*1.9;
  float l=dot(c.rgb,vec3(.3,.56,.14));
  float rim=smoothstep(.26,.49,length(p));

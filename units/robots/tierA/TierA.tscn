@@ -1,10 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://dnue5ncutvf5j"]
+[gd_scene load_steps=8 format=3 uid="uid://dnue5ncutvf5j"]
 
 [ext_resource type="Script" uid="uid://dfnk1jtull5jm" path="res://units/robots/tierA/RobotRuntimeStats.gd" id="1_07dsd"]
 [ext_resource type="Script" uid="uid://1s3r3rvc68t3" path="res://units/robots/tierA/TierA.gd" id="1_p8kmi"]
 [ext_resource type="Resource" uid="uid://beka4lyl4bfn8" path="res://data/robots/RobotTierA.tres" id="2_vrl3f"]
 [ext_resource type="Texture2D" path="res://art/game/contact.tres" id="3_fo53l"]
-[ext_resource type="Texture2D" uid="uid://bi3h0vnk1sry7" path="res://art/units/enemies/drone_swarm.png" id="3_vrl3f"]
 [ext_resource type="Script" uid="uid://ifm46iubr7ld" path="res://units/components/y_sort_component.gd" id="5_dhyfq"]
 [ext_resource type="Script" uid="uid://dcvqhhauvkmhs" path="res://units/robots/tierA/Pulse.gd" id="5_eyij7"]
 
@@ -34,7 +33,6 @@ texture = ExtResource("3_fo53l")
 [node name="Visual" type="Sprite2D" parent="."]
 position = Vector2(5.722046e-06, 1.9073486e-06)
 scale = Vector2(0.22199999, 0.21700001)
-texture = ExtResource("3_vrl3f")
 script = ExtResource("5_eyij7")
 
 [node name="YSort" type="Node" parent="." node_paths=PackedStringArray("sort_origin")]

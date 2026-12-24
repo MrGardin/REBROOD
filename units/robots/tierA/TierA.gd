@@ -18,6 +18,11 @@ class_name RobotChaser
 @onready var visual: Node2D = get_node_or_null("Visual") as Node2D
 
 @export_enum("Normal", "Elite", "Boss") var rank := 0
+const R = preload("../parade/Roster.gd")
+var kind := -1
+var mini := false
+var director
+var brain
 var ailments: Node
 var _queen: Node2D
 var _search_timer: float = 0.0
@@ -40,6 +45,28 @@ static func targetable(unit) -> bool:
 
 func _ready() -> void:
 	add_to_group("enemies")
+	if kind>=0:
+		motion_mode=MOTION_MODE_FLOATING
+		scale=Vector2.ONE
+		rank=2 if kind==R.TIDE else int(kind>=R.STAG)
+		if rank>0: add_to_group("boss" if rank==2 else "elite")
+		var d: Array=R.DATA[kind]
+		var level: int=director.number-1
+		runtime_stats.set_max_health(roundf(R.hp(kind,director.number)*(.34 if mini else 1.)),true)
+		if rank>0:
+			runtime_stats.shell_rate=runtime_stats.max_health*(.042 if rank==2 else .086)
+			runtime_stats.reserve=runtime_stats.shell_rate
+		runtime_stats.damage=roundf((d[2]+(0 if rank else level*1.7))*(.69 if mini else 1.))
+		runtime_stats.move_speed=d[3]+(0 if rank else level*1.8)
+		runtime_stats.experience_reward=0 if mini else d[4]
+		var disk:=CircleShape2D.new()
+		disk.radius=visual.width*(.22 if rank==2 else .249)
+		$CollisionShape2D.shape=disk
+		brain=preload("../parade/Instinct.gd").new()
+		brain.setup(self)
+		death_spin_degrees=35. if rank else 127.
+		if kind==R.SCOUT and not mini: Foley.cue("bot_hello")
+
 
 	if visual == null:
 		push_warning("RobotChaser: не найдена дочерняя нода Visual.")
@@ -62,7 +89,12 @@ func _physics_process(delta: float) -> void:
 	if _is_dying:
 		return
 
-	if is_instance_valid(ailments) and ailments.advance(delta): return
+	if is_instance_valid(ailments) and ailments.advance(delta):
+		if brain: brain.release_egg()
+		return
+	if brain:
+		if is_instance_valid(_queen) and director._wave_active: brain.tick(delta)
+		return
 	if not is_instance_valid(_queen):
 		_search_timer -= delta
 		if _search_timer <= 0.0:
@@ -112,6 +144,9 @@ func _on_hit_received(
 	if _is_dying or visual == null:
 		return
 
+	if rank>0 and is_instance_valid(_flash_tween) and _flash_tween.is_running(): return
+	visual.hurt=.48 if rank else 1.
+	if critical: Foley.cue("bot_hiccup")
 	_play_hit_flash()
 	_play_hit_shake(critical)
 
@@ -181,6 +216,11 @@ func _on_died() -> void:
 		return
 
 	_is_dying = true
+	if brain:
+		brain.release_egg()
+		if kind==R.PAIR and not mini:
+			Foley.cue("bot_twins")
+			director.helpers.call_deferred(global_position,R.SCOUT,2)
 	if is_instance_valid(ailments): ailments.on_kill()
 	if is_in_group("wave_spawned_enemies") and not RunSession.shop_pending:
 		var queen := get_tree().get_first_node_in_group("queen")
@@ -217,7 +257,7 @@ func _on_died() -> void:
 
 
 func _play_death_animation() -> void:
-	Foley.cue("fall")
+	Foley.cue("bot_puff" if brain else "fall")
 	var duration := maxf(death_duration, 0.1)
 
 	var fade_tween := create_tween()

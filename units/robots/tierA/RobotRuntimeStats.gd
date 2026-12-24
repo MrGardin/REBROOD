@@ -19,6 +19,12 @@ var armor: float = 0.0
 var experience_reward: int = 0
 var move_speed: float = 100.0
 
+# Reserve refills continuously. Infrequent attacks deal their full damage.
+# Only the excess in a dense burst is reduced. Retain fractional damage.
+var shell_rate := 0.0
+var reserve := 0.0
+var remainder := 0.0
+var guarding := 0.0
 var webbed := false
 var allied := false
 var _death_emitted: bool = false
@@ -78,6 +84,15 @@ func take_damage(amount: float, critical: bool = false) -> void:
 
 	# Броня — плоское уменьшение входящего урона.
 	var final_damage := maxi(roundi(amount - armor), 0)
+	if shell_rate>0. and final_damage>0:
+		var normal := minf(reserve,final_damage)
+		reserve-=normal
+		if normal<final_damage:
+			guarding=.23
+			var limited := normal+(final_damage-normal)*.035+remainder
+			final_damage=floori(limited)
+			remainder=limited-final_damage
+			if final_damage==0: return
 	health = maxf(health - final_damage, 0.0)
 
 	# Сигнал срабатывает даже при полном поглощении урона бронёй.

@@ -19,6 +19,7 @@ var _body_shape: CollisionShape2D
 var _bite := CircleShape2D.new()
 var _search_left := 0.0
 var _cooldown := 0.0
+var signal_jam := 0.0
 var _visual_base := Vector2.ZERO
 var _scale_base := Vector2.ONE
 var _tilt_base := 0.0
@@ -134,6 +135,9 @@ func _set_element_skin(wanted: Material) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if signal_jam>0.:
+		signal_jam-=delta
+		delta*=.55
 	_cooldown = maxf(0.0, _cooldown - delta)
 
 	for effect in _element_effects:

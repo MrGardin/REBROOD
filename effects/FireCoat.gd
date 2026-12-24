@@ -14,6 +14,7 @@ func setup(host: Node2D, tint: Color = Color(1.0, 0.31, 0.025, 0.92)) -> void:
 	_host = host
 	_material = ShaderMaterial.new()
 	_material.shader = BURN_SHADER
+	if host is Sprite2D and host.texture is AtlasTexture: _material.set_shader_parameter("tiles",Vector2(3,2))
 	_material.set_shader_parameter(&"fire_tint", tint)
 	material = _material
 	process_priority = 100

@@ -2,6 +2,17 @@ extends Node
 ## All sounds are short edited foley. Effects have their own pool so a crowd
 ## cannot steal a purchase confirmation. Variation is independent of combat RNG.
 const CUES := {
+	"bot_purr": [-20, 1100, "res://audio/parade/purr.wav"],
+	"bot_twins": [-19, 480, "res://audio/parade/twins.wav"],
+	"bot_hoot": [-14, 1400, "res://audio/parade/hoot.wav"],
+	"bot_bounce": [-17, 380, "res://audio/parade/bounce.wav"],
+	"bot_puff": [-19, 290, "res://audio/parade/puff.wav"],
+	"bot_hiccup": [-19, 430, "res://audio/parade/hiccup.wav"],
+	"bot_nurse": [-21, 950, "res://audio/parade/nurse.wav"],
+	"bot_bubble": [-19, 240, "res://audio/parade/bubble.wav"],
+	"bot_whoosh": [-18, 250, "res://audio/parade/whoosh.wav"],
+	"bot_spring": [-18, 400, "res://audio/parade/spring.wav"],
+	"bot_hello": [-20, 710, "res://audio/parade/hello.wav"],
 	"pup_sigh": [-12, 200, "res://audio/felt/pup_sigh.wav"],
 	"pup_chirp": [-12, 200, "res://audio/felt/pup_chirp.wav"],
 	"pup_laugh": [-12, 200, "res://audio/felt/pup_laugh.wav"],

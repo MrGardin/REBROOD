@@ -119,7 +119,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 	$Queen/SwarmSpawner._stop_spawning()
 	# Prevent the spawner from replenishing units during their short despawn window.
 	if enemy_spawner != null:
-		enemy_spawner.set_process(false)
+		enemy_spawner.suspend_combat(RunSession.final_stop)
 
 	# Keep references even if an individual despawn script removes itself from
 	# groups while its death effect is playing. Also find swarm units by their
@@ -278,8 +278,8 @@ func close_shop_overlay(shop: Node) -> void:
 	if RunSession.final_stop:
 		RunSession.final_stop = false
 		wave_manager.resume_final()
-		enemy_spawner.start_wave(RunSession.current_wave)
-		enemy_spawner._elapsed = enemy_spawner.ramp_duration
+		enemy_spawner.start_wave(RunSession.current_wave,true)
+		if enemy_spawner.leader_down: wave_manager.call_deferred("_finish_wave")
 	elif wave_manager != null:
 		wave_manager.start_wave()
 

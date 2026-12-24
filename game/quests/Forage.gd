@@ -129,7 +129,7 @@ func _draw() -> void:
 	Cap.bar(self,Rect2(1712,110,159,15),count)
 	if finished: return
 	var p := get_global_transform_with_canvas().affine_inverse()*field.get_global_transform_with_canvas().origin
-	if Rect2(36,50,1848,996).has_point(p) or queen.global_position.distance_to(field.global_position)<=field.radius: return
+	if Rect2(36,50,1848,996).has_point(p) or field.contains_world(queen.global_position): return
 	var v := p-Vector2(960,540)
 	var edge := v/maxf(absf(v.x)/885,absf(v.y)/447)
 	var center := Vector2(960,540)+edge
