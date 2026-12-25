@@ -8,6 +8,8 @@ const GLINT = preload("res://art/shop/glint.svg")
 const KNOB := Vector2(512,191)
 const MINIMIZE := Rect2(154,438,215,47)
 const STOP := [.76,1.18,1.63]
+var queen := preload("res://scripts/QueenPortrait.gd").new()
+var crest := Control.new()
 var slots: MutationSlotsController
 var results: Array[Dictionary] = []
 var clock := 0.0
@@ -21,6 +23,13 @@ var reels: Array[ModifierTile] = []
 
 func _ready() -> void:
 	add_to_group("mutation_drag")
+	crest.mouse_filter = MOUSE_FILTER_IGNORE
+	crest.position = Vector2(0,-50)
+	crest.size = Vector2(490,170)
+	crest.clip_contents = true
+	add_child(crest)
+	crest.add_child(queen)
+	_pose_queen()
 	for i in 3:
 		var well := Control.new()
 		well.position = Vector2(78+i*125,208)
@@ -43,6 +52,7 @@ func layout() -> void:
 	size = Vector2(560,500) if expanded else Vector2(260,67)
 	scale = Vector2.ONE*k
 	position = ((screen-size*k)*.5 if expanded else Vector2(590,671)*k).round()
+	crest.visible = expanded
 	for tile in reels: tile.get_parent().visible = expanded
 	queue_redraw()
 
@@ -86,6 +96,7 @@ func spin() -> void:
 func _process(dt: float) -> void:
 	if not visible: return
 	clock += dt
+	if expanded: _pose_queen()
 	var point := get_local_mouse_position()
 	var hot := not expanded or MINIMIZE.has_point(point) or point.distance_to(KNOB)<44
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND if hot else CURSOR_ARROW
@@ -115,6 +126,14 @@ func _process(dt: float) -> void:
 			Foley.cue("collect")
 			set_process(false)
 	queue_redraw()
+
+func _pose_queen() -> void:
+	var mood := &""
+	if stopped==3: mood = &"glee"
+	elif held or not results.is_empty(): mood = &"wonder"
+	var eye := Vector2(.87,.4) if held else Vector2((stopped-1)*.6,.73)
+	var kick := .23*sin(clock*16.) if stopped==3 else -.32*lever
+	queen.present(clock,Vector2(258,108.+3.*sin(clock*3.)),156.,.036*sin(clock*2.),eye,mood,kick)
 
 func _draw() -> void:
 	if not expanded:
@@ -152,7 +171,6 @@ func _draw() -> void:
 		draw_circle(p,4,Color("ffffc7") if lit else Color("da905d"),true,-1,true)
 		if lit: draw_texture_rect(GLINT,Rect2(p-Vector2.ONE*11,Vector2.ONE*22),false)
 	for x in [106,316]: UI.stamp(self,EGG,Rect2(x,57,91,100),5)
-	UI.stamp(self,QUEEN,Rect2(172,1+sin(clock*3)*4,173,173),6)
 	W.relief(self,Rect2(84,120,342,55),W.GREEN,UI.RIM,17,5)
 	UI.text(self,Rect2(98,120,314,55),LocaleManager.text("REELS"),32)
 	var key := "PULL" if results.is_empty() else ("WON" if stopped==3 else "ROLLING")

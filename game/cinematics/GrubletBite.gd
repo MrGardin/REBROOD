@@ -7,7 +7,7 @@ const GLINT := preload("res://art/shop/glint.svg")
 const TO_SHOP := 1.84
 const TO_WAVE := 1.61
 const SIZE := Vector2(1600,900)
-const LIP := Vector2(-96,-176)
+const LIP := Vector2(-137,-145)
 @onready var plate: Node2D = $Table/Plate
 var hero: Sprite2D
 var shade: Sprite2D

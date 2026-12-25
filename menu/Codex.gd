@@ -26,7 +26,7 @@ func _ready() -> void:
 			preview.describe(item,MS.SWARM.damage)
 			var picture := item.icon
 			if category==ElementData.Category.CREATURE_EGG:
-				picture = Styles.form(Styles.mask([item]),item.icon)
+				picture = Styles.Art.portrait(Styles.mask([item]))
 			entries.append({"tab":0 if category else 1,"name":preview.title,"lines":preview.rows.duplicate(),
 				"icon":item.icon,"picture":picture,"stat":-1})
 	preview.free()

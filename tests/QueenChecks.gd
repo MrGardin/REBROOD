@@ -1,0 +1,91 @@
+extends Node
+## godot --headless --fixed-fps 60 res://tests/QueenChecks.tscn
+var n := 0
+var failures := 0
+var queen := preload("res://units/zergs/queen/Queen.tscn").instantiate()
+var v: QueenVisual
+
+func check(ok: bool, label: String) -> void:
+	n += 1
+	if not ok:
+		push_error(label)
+		failures += 1
+
+func _ready() -> void:
+	await get_tree().process_frame
+	RunSession.start_new_run()
+	add_child(queen)
+	queen.get_node("SwarmSpawner").suspended = true
+	v = queen.get_node("Visual")
+	v.set_process(false)
+	queen.get_node("QueenWASD").set_physics_process(false)
+	var stats: QueenRuntimeStats = queen.get_node("QueenRuntimeStats")
+	check(v.doll.hat.texture==v.Doll.CROWN and not v.doll.collar.visible,"crown")
+	var idle := {}
+	for i in 670:
+		v._process(1./60.)
+		idle[v.doll.expression] = true
+	check(idle.has_all([&"calm",&"wonder",&"glee",&"wink",&"joy"]),"idle acting")
+	check(v.wake.history.is_empty(),"no standing trail")
+	var start: Vector2 = queen.position
+	for hz: int in [30,60,120,240]:
+		queen.hide()
+		queen.position = start
+		queen.show()
+		var motion := {}
+		for i in hz*3:
+			if i%maxi(1,hz/60)==0:
+				queen.position.x += 220./minf(60.,hz)
+			v._process(1./hz)
+			motion[v.doll.expression] = true
+		check(v.flip_h and motion.has_all([&"focus",&"run",&"joy"]),"run %d" % hz)
+		check(v.wake.visible and v.wake.history.size() in [17,18],"sample budget %d" % hz)
+		check(v.wake.bounds.size.x>155. and v.wake.bounds.size.x<190.,"length %d" % hz)
+		check(absf(v.stride-fmod(TAU*660./105.,TAU))<.002,"step phase %d" % hz)
+		for i in hz: v._process(1./hz)
+		check(v.wake.history.is_empty() and not v.wake.visible,"fade %d" % hz)
+	v.headwear = QueenVisual.Hat.USHANKA
+	v.slime_scarf = true
+	check(v.doll.hat.texture==v.Doll.CAP and v.doll.streamer.visible and v.doll.collar.visible,"dress")
+	queen.position.x -= 3.5
+	v._process(.016)
+	check(v.doll.scale.x>0. and v.doll.hat.global_scale.x>0.,"mirror")
+	var neck := v.doll.neck.transform
+	for i in 10:
+		queen.position.y += 3.5
+		v._process(.016)
+	check(neck!=v.doll.neck.transform and v.vertical>.5,"neck follow")
+	stats.take_damage(5.)
+	v._process(.016)
+	check(v.hurt==0.,"armor")
+	stats.take_damage(20.)
+	v._process(.016)
+	check(v.doll.expression==&"ouch","damage")
+	for i in 30: v._process(.016)
+	stats.add_experience(6)
+	v._process(.016)
+	check(v.doll.expression==&"glee","level up")
+	queen.position = Vector2(800,-900)
+	v._process(.016)
+	check(not v.wake.visible and v.wake.history.is_empty(),"no teleport chord")
+	v.headwear = QueenVisual.Hat.BARE
+	check(not v.doll.hat.visible,"empty slot")
+	v.slime_scarf = false
+	v.custom_hat = v.Doll.CROWN
+	v.custom_wrap = v.Doll.COLLAR
+	v.custom_ribbon = v.Doll.SASH
+	check(v.doll.hat.visible and v.doll.collar.visible and v.doll.streamer.visible,"custom clothing")
+	v.custom_hat = null
+	v.custom_wrap = null
+	v.custom_ribbon = null
+	check(not v.doll.hat.visible and not v.doll.collar.visible and not v.doll.streamer.visible,"remove custom clothing")
+	var before := v.doll.points
+	v.set_process(true)
+	get_tree().paused = true
+	for i in 5: await get_tree().process_frame
+	check(before==v.doll.points,"pause")
+	get_tree().paused = false
+	queen.queue_free()
+	await get_tree().process_frame
+	print("QUEEN CHECKS ",n," failures=",failures)
+	Score.shutdown(1 if failures else 0)

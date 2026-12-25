@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<defs><linearGradient id="scale" x1=".33" x2=".56" y2="1"><stop stop-color="#f39ad4"/><stop offset=".51" stop-color="#b465b5"/><stop offset="1" stop-color="#773781"/></linearGradient>
+<linearGradient id="sugar" x1=".33" x2=".56" y2="1"><stop stop-color="#fff2c0"/><stop offset=".51" stop-color="#ff82b4"/><stop offset="1" stop-color="#da367b"/></linearGradient>
+<linearGradient id="opal" x1=".33" x2=".56" y2="1"><stop stop-color="#fffad4"/><stop offset=".51" stop-color="#ffb6da"/><stop offset="1" stop-color="#b286e6"/></linearGradient>
+<linearGradient id="berry" x1=".33" x2=".56" y2="1"><stop stop-color="#ff9fd8"/><stop offset=".51" stop-color="#ff5795"/><stop offset="1" stop-color="#b72169"/></linearGradient>
+<linearGradient id="shell" x1=".33" x2=".56" y2="1"><stop stop-color="#ffbcd0"/><stop offset=".51" stop-color="#eb80af"/><stop offset="1" stop-color="#b95d99"/></linearGradient>
+<linearGradient id="night" x1=".33" x2=".56" y2="1"><stop stop-color="#451445"/><stop offset=".51" stop-color="#8b3c92"/><stop offset="1" stop-color="#e481d2"/></linearGradient>
+<linearGradient id="rose" x1=".33" x2=".56" y2="1"><stop stop-color="#fff9dd"/><stop offset=".51" stop-color="#ffb3c6"/><stop offset="1" stop-color="#ff71a9"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(106 176) scale(-.79 .89) rotate(4)">
+<path fill="url(#scale)" stroke="#3a1235" stroke-width="9" d="M0 75C-48 10-22-74 58-106Q47-58 39-53Q76-66 97-57Q88-24 62-9Q91-9 100 6Q63 77 0 75Z"/>
+<path fill="#f786b4" d="M5 56Q-25-30 41-87Q16-34 15-13Q42-43 79-47Q39-14 27 12Q68-6 86 11Q49 50 5 56"/>
+<path fill="#ffd5a8" d="M9 19Q-4-10 20-43Q7-5 9 19M16 42Q22 9 69 11Q31 25 16 42"/>
+</g>
+</g></svg>

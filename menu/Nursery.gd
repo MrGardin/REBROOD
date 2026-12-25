@@ -1,11 +1,11 @@
 extends Control
 ## Depth-sorted brood around the wordmark. Pointer input is local to the design canvas.
 const LOGO = preload("res://art/menu/logo.svg")
-const QUEEN = preload("res://art/units/zergs/queen1.png")
 const EGG = preload("res://art/units/zergs/egg.png")
-const PETS = [preload("res://art/units/zergs/grublet.png"),preload("res://mutations/forms/001.png"),
-	preload("res://mutations/forms/018.png"),preload("res://mutations/forms/080.png"),
-	preload("res://mutations/forms/023.png"),preload("res://mutations/forms/065.png")]
+const Art = preload("res://mutations/BroodArt.gd")
+const PETS := [0,1,2,4,8,16,32,64,3]
+var queen := preload("res://scripts/QueenPortrait.gd").new()
+var front := Node2D.new()
 const GLINT = preload("res://art/shop/glint.svg")
 const CENTER := Vector2(616,222)
 var ink := ShaderMaterial.new()
@@ -29,8 +29,12 @@ func _ready() -> void:
 	pool.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(pool)
 	pool.show_behind_parent = true
+	add_child(queen)
+	front.name = "FrontRow"
+	front.draw.connect(_front_row)
+	add_child(front)
 	for i in 8:
-		actors.append({"p":CENTER,"v":Vector2.ZERO,"radius":0.0,"stage":-1 if i%3==0 else i%6,"pop":0.0,"depth":0.0})
+		actors.append({"p":CENTER,"v":Vector2.ZERO,"radius":0.0,"stage":-1 if i%3==0 else [0,1,2,4,7,5,6,8][i],"pop":0.0,"depth":0.0})
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and grab>=0:
@@ -84,7 +88,7 @@ func _process(delta: float) -> void:
 		var depth := sin(t)
 		var target := CENTER+Vector2(490*cos(t),171*depth+12*sin(clock*2+i))+cursor*(14+depth*11)
 		# Leave the queen visible as the front row crosses the center.
-		if depth>0: target.y -= 7*depth
+		if depth>0: target.y -= 7*depth+179.*smoothstep(.87,.987,depth)
 		if grab==i:
 			a.p = mouse
 			a.v = Vector2.ZERO
@@ -95,32 +99,38 @@ func _process(delta: float) -> void:
 		a.depth = 2.0 if grab==i else depth
 		a.radius = 49+depth*11+(10 if i==hover else 0)
 		a.pop = maxf(0,a.pop-2*dt)
+	queen.visible = not reading
+	front.visible = not reading
+	if not reading:
+		var bounce := spring*sin(spring*TAU*1.5)
+		var at := Vector2(616,354+sin(clock*2.3)*5)+cursor*13
+		queen.present(clock,at,170.,-.06+cursor.x*.10,cursor,&"glee" if spring>.35 else &"",bounce)
+	front.queue_redraw()
 	queue_redraw()
 
 func _draw() -> void:
 	if reading: return
 	for i in actors.size():
-		if actors[i].depth<0 or _behind_queen(i): _actor(i)
+		if actors[i].depth<0 or _behind_queen(i): _actor(i,self)
 	var bounce := spring*sin(spring*TAU*1.5)
 	draw_set_transform(CENTER+cursor*8+Vector2(0,5*sin(clock*1.9)),.018*sin(clock)+cursor.x*.034,Vector2(1+.069*bounce,1-.10*bounce))
 	BroodUI.stamp(self,LOGO,Rect2(-359,-178,718,356),10)
-	draw_set_transform(Vector2(616,354+sin(clock*2.3)*5)+cursor*13,-.06+cursor.x*.10,Vector2(1-.12*bounce,1+.16*bounce))
-	BroodUI.stamp(self,QUEEN,Rect2(-89,-89,178,178),7)
-	draw_set_transform(Vector2.ZERO)
+
+func _front_row() -> void:
 	for i in actors.size():
-		if actors[i].depth>=0 and not _behind_queen(i): _actor(i)
+		if actors[i].depth>=0 and not _behind_queen(i): _actor(i,front)
 
 func _behind_queen(i: int) -> bool:
-	return i!=grab and actors[i].depth>.93
+	return i!=grab and actors[i].depth>.91
 
-func _actor(i: int) -> void:
+func _actor(i: int, canvas: CanvasItem) -> void:
 	var a := actors[i]
 	var s: float = a.radius*1.2
 	var f: float = sin(a.pop*PI*2)*.18
-	draw_set_transform(a.p,sin(clock*2.4+i)*.14+clampf(a.v.x*.0005,-.32,.32),Vector2(1+f,1-f))
-	BroodUI.stamp(self,EGG if a.stage<0 else PETS[a.stage],Rect2(-s,-s,2*s,2*s),6)
+	canvas.draw_set_transform(a.p,sin(clock*2.4+i)*.14+clampf(a.v.x*.0005,-.32,.32),Vector2(1+f,1-f))
+	BroodUI.stamp(canvas,EGG if a.stage<0 else Art.portrait(PETS[a.stage]),Rect2(-s,-s,2*s,2*s),6)
 	for j in 6:
 		if a.pop<=0: break
 		var p: Vector2 = Vector2.RIGHT.rotated(j*TAU/6.0)*s*(1.7-a.pop)
-		draw_texture_rect(GLINT,Rect2(p-Vector2.ONE*13,Vector2.ONE*26),false,Color(1,1,1,a.pop))
-	draw_set_transform(Vector2.ZERO)
+		canvas.draw_texture_rect(GLINT,Rect2(p-Vector2.ONE*13,Vector2.ONE*26),false,Color(1,1,1,a.pop))
+	canvas.draw_set_transform(Vector2.ZERO)
