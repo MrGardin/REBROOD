@@ -29,13 +29,15 @@ func wear(id: StringName) -> void:
 	outfit = id
 	outfit_changed.emit()
 
-func award_hat() -> bool:
-	if claimed_wave<=awarded_wave or not shop_pending: return false
+func award_hat() -> Dictionary:
+	# One ornament for each completed spin. A duplicate never changes the outfit.
+	if not shop_pending or claimed_wave<=awarded_wave or claimed_wave!=prize_wave: return {}
 	awarded_wave=claimed_wave
-	if owned_hats.has(&"winter"): return false
-	owned_hats[&"winter"]=true
-	wear(&"winter")
-	return true
+	var first:=not owned_hats.has(&"winter")
+	if first:
+		owned_hats[&"winter"]=true
+		wear(&"winter")
+	return {"unlocked":first,"orb":{"kind":"copy","tier":3,"value":0,"growth":0,"parameter":&""}}
 
 signal wave_changed(wave_number: int)
 signal coins_changed(amount: int)

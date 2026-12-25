@@ -19,12 +19,19 @@ func _ready() -> void:
 	for i in 6:
 		var pos := Vector2(38+(i%3)*394,121+floori(i/3.)*274)
 		var card := W.make(board,Rect2(pos,Vector2(368,247)),"Level"+str(i+1),Color(COLORS[i]),20,"",choose.bind(i+1))
-		card.draw.connect(_paint.bind(card,i))
+		if i>0:
+			card.disabled=true
+			card.focus_mode=FOCUS_NONE
+			card.mouse_default_cursor_shape=CURSOR_ARROW
+			card.mouse_filter=MOUSE_FILTER_IGNORE
+			card.face=card.face.darkened(.35)
+		_content(card,i)
 		var pet := preload("res://mutations/Hatchling.gd").new()
 		pet.manual=true
 		pet.preview=true
 		pet.dress(MASKS[i])
-		pet.position=Vector2(90,132)
+		pet.position=Vector2(87,144)
+		if i>0: pet.modulate=Color("b5a6bc")
 		pet.scale=Vector2.ONE*.33
 		card.add_child(pet)
 		cards.append(card)
@@ -45,17 +52,24 @@ func _draw() -> void:
 
 func _heading() -> void:
 	U.text(board,Rect2(221,20,790,76),LocaleManager.text("DIFFICULTY"),46,Color("ffdda0"))
-	U.text(board,Rect2(146,659,940,36),LocaleManager.text("LEVEL_RULE"),19,Color("f4c9ca"))
 
-func _paint(c: Button, i: int) -> void:
-	var dy := 4. if c.button_pressed else -2.*float(c.lift)
-	c.draw_set_transform(Vector2(0,dy))
-	c.draw_style_box(U.box(Color("271d33b9"),Color("ffce9470"),16,2),Rect2(164,68,185,153))
-	U.text(c,Rect2(17,10,334,49),str(i+1)+"   "+LocaleManager.text("MODE"+str(i)),30,Color("fff0bc"))
+func _content(c: Button, i: int) -> void:
+	var title:=str(i+1)+"   "+LocaleManager.text("MODE"+str(i))
+	W.label_on(c,"Mode",Rect2(14,11,340,48),title,29,Color("ffe1ac") if i==0 else Color("e2c8be"))
+	var inlay:=Panel.new()
+	inlay.mouse_filter=MOUSE_FILTER_IGNORE
+	inlay.add_theme_stylebox_override("panel",U.box(Color("25192d9f"),Color("ffce9466"),17,2))
+	inlay.position=Vector2(168,66)
+	inlay.size=Vector2(182,159)
+	c.add_child(inlay)
+	if i>0:
+		W.picture_on(c,"Lock",Rect2(209,82,100,95),preload("res://art/shop/icon_lock.png"))
+		W.label_on(c,"Locked",Rect2(174,178,170,34),LocaleManager.text("MODE_LOCKED"),20,Color("f4d7b6"))
+		return
 	var lines := [LocaleManager.text("ENEMY_HP") % B.HP[i],LocaleManager.text("ENEMY_HIT") % B.HIT[i],
 		LocaleManager.text("ENEMY_PACE") % B.SPEED[i],LocaleManager.text("ZONE_GOAL") % [B.goal(1,i+1),B.goal(16,i+1)]]
 	for j in 4:
-		U.text(c,Rect2(172,76+34*j,169,32),lines[j],19,U.UP if j==3 else U.PAPER)
+		W.label_on(c,"Detail"+str(j),Rect2(174,76+34*j,170,32),lines[j],19,U.UP if j==3 else U.PAPER)
 
 func _layout() -> void:
 	var k := minf(size.x/DESIGN.x,size.y/DESIGN.y)
@@ -64,7 +78,7 @@ func _layout() -> void:
 	queue_redraw()
 
 func choose(level: int) -> void:
-	if leaving: return
+	if leaving or level!=1: return
 	leaving=true
 	RunSession.start_new_run(level)
 	get_tree().change_scene_to_file("res://game/scenes/Game.tscn")

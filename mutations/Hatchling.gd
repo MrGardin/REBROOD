@@ -25,7 +25,7 @@ var ink := ShaderMaterial.new()
 var grin: Texture2D
 var irises: Array[Texture2D] = []
 var manual := false
-var cap := Sprite2D.new()
+var cap := preload("res://mutations/WinterCap.gd").new()
 var reading := 0.
 var preview := false
 var sibling := false
@@ -41,7 +41,6 @@ func _init() -> void:
 	add_child(layers)
 	for piece in [far,near,body,eyes[0],eyes[1],jaw]:
 		layers.add_child(piece)
-	cap.texture=preload("res://art/winter/hat.png")
 	layers.add_child(cap)
 	ink.shader = preload("res://effects/Infusion.gdshader")
 	body.material = ink
@@ -72,12 +71,7 @@ func dress(bits: int, coat: Material = null) -> void:
 	urge.fill(0.)
 	anchor=Bind.MAP[Art.key(bits)]
 	var id: int=anchor.key
-	var brim: Array=anchor.cap.duplicate()
-	if id in [1,3]:
-		brim[2]=184
-		brim[1]-=9
-	cap.position=Vector2(anchor.x,anchor.y)+Vector2(brim[0]+brim[2]*.11,brim[1]-brim[2]*.174)*anchor.k-CENTER
-	cap.scale=Vector2.ONE*(float(brim[2])*anchor.k/cap.texture.get_width())
+	cap.fit(anchor,CENTER)
 	body.texture=load("res://art/hatchlings/skin%d.png"%id)
 	var face: Texture2D=load("res://art/hatchlings/face%d.png"%id)
 	body.scale=Vector2.ONE*anchor.k
@@ -156,7 +150,8 @@ func animate(dt: float) -> void:
 	layers.scale=Vector2(1.-extend*.67+.065*urge[0],1.+extend)
 	layers.position=Vector2(19.*thrust+10.*urge[4]-13.*urge[7],-bob-extend*146.-19.*urge[2])
 	layers.rotation=.026*sin(t*3.)+.045*running*beat+.16*urge[2]-.13*urge[4]-.08*urge[0]
-	cap.rotation=-.08+.04*beat-.16*thrust+.065*running*sin(stride-1.)
+	cap.rotation=.078+.024*beat-.085*thrust+.035*running*sin(stride-1.)
+	cap.sway(t,stride,running,thrust+.6*urge[7])
 	var tail := (.014+.025*running)*sin(stride+phase)+.068*urge[4]
 	if mask&S.MINE: tail+=.031*sin(t*9.)
 	ink.set_shader_parameter("tail_motion",Vector2(tail,cos(stride+phase)*(.007+.012*running)))

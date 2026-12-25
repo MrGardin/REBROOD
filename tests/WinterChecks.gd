@@ -28,14 +28,21 @@ func _ready() -> void:
 	get_tree().current_scene=board
 	await get_tree().process_frame
 	check(board.cards.size()==6,"six difficulties")
-	click(board.cards[5])
+	for i in range(1,6):
+		var card: Button=board.cards[i]
+		check(card.disabled and card.has_node("Lock") and card.focus_mode==Control.FOCUS_NONE,"locked")
+		click(card)
+		board.choose(i+1)
+		check(not board.leaving,"locked mode guard")
+	check(board.cards[0].get_node("Mode").text.contains(LocaleManager.text("MODE0")),"difficulty title")
+	click(board.cards[0])
 	await get_tree().scene_changed
 	var game=get_tree().current_scene
 	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
-	check(RunSession.difficulty==6 and game.forage.need==70,"last difficulty")
+	check(RunSession.difficulty==1 and game.forage.need==60,"base difficulty")
 	game.forage.dismiss()
 	var robot=game.enemy_spawner.deploy(0,0,game.queen.global_position+Vector2.RIGHT*450.)
-	check(robot.runtime_stats.max_health>=136 and robot.runtime_stats.damage>=49,"tougher enemies")
+	check(robot.runtime_stats.max_health==80 and robot.runtime_stats.damage==34,"base enemies")
 	RunSession.robots_destroyed=4
 	var stats: QueenRuntimeStats=game._get_queen_stats()
 	stats.set_health(103)
@@ -50,13 +57,20 @@ func _ready() -> void:
 	while shop.machine.visible: await get_tree().process_frame
 	var pet=shop._podium_grublet.get_node("Hatchling")
 	var queen=game.queen.get_node("Visual").doll
-	check(pet.cap.visible and queen.hat.texture==pet.cap.texture,"both wear hats")
+	check(pet.cap.visible and queen.winter_hat.visible and not queen.hat.visible and queen.winter_hat.texture==pet.cap.texture,"both wear hats")
+	var before_swing: Vector2=queen.winter_hat.pom_motion
+	queen.winter_hat.sway(1.7,2.,.7,.1)
+	check(not before_swing.is_equal_approx(queen.winter_hat.pom_motion),"pompom swing")
+	check(RunSession.award_hat().is_empty(),"cannot replay a settled spin")
 	for mask in 128:
 		pet.dress(mask)
 		check(pet.cap.visible and pet.cap.scale.x>0 and pet.cap.position.is_finite(),"cap "+str(mask))
 	pet.dress(0)
 	click(shop.wardrobe_button)
 	check(shop.wardrobe.visible,"open wardrobe by click")
+	for key in ["winter","crown"]:
+		var btn=shop.wardrobe.actions.get_node(key)
+		check(btn.get_node("HatName").text==LocaleManager.text(key.to_upper()) and btn.has_node("HatArt"),"wardrobe label")
 	click(shop.wardrobe.actions.get_node("crown"))
 	check(RunSession.outfit==&"crown" and not pet.cap.visible and queen.hat.texture==queen.CROWN,"crown toggle")
 	check(RunSession.owned_hats.size()==1 and RunSession.mutation_sockets.loose[0].kind=="copy","keeps bonus")
@@ -78,6 +92,7 @@ func _ready() -> void:
 	click(ctrl._inventory_slots[0])
 	check(shop.wardrobe.visible,"select from inventory")
 	if shop.wardrobe.actions.has_node("Source0"):
+		check(shop.wardrobe.actions.get_node("Source0/Stat").text.contains("+9"),"copy label")
 		click(shop.wardrobe.actions.get_node("Source0"))
 	var copy: Dictionary=RunSession.mutation_sockets.loose[0]
 	check(copy==original and not is_same(copy,original) and not shop.wardrobe.visible,"copy epic HP from mutation")

@@ -105,3 +105,31 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	label.text = for_text
 	label.add_theme_stylebox_override("normal",UI.box(WALNUT,UI.RIM,9,2))
 	return label
+
+# A button draws its relief after the draw signal. Children are painted last.
+static func label_on(host: Control, key: String, rect: Rect2, words: String, fs: int, tint := UI.PAPER) -> Label:
+	var line := Label.new()
+	line.name=key
+	line.mouse_filter=MOUSE_FILTER_IGNORE
+	line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	line.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	while fs>12 and UI.FONT.get_string_size(words,0,-1,fs).x>rect.size.x-6: fs-=1
+	UI.style(line,fs,tint)
+	line.text=words
+	line.position=rect.position
+	line.size=rect.size
+	host.add_child(line)
+	return line
+
+static func picture_on(host: Control, key: String, rect: Rect2, tex: Texture2D) -> TextureRect:
+	var image:=TextureRect.new()
+	image.name=key
+	image.texture=tex
+	image.mouse_filter=MOUSE_FILTER_IGNORE
+	image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	image.position=rect.position
+	image.size=rect.size
+	host.add_child(image)
+	return image

@@ -111,9 +111,10 @@ func _process(dt: float) -> void:
 				stopped+=1
 				Foley.cue("insert")
 				if stopped==3:
-					unlocked=RunSession.award_hat()
-					if unlocked:
-						slots.receive_prizes([{"kind":"copy","tier":3,"value":0,"growth":0,"parameter":&""}])
+					var prize:=RunSession.award_hat()
+					if not prize.is_empty():
+						unlocked=prize.unlocked
+						slots.receive_prizes([prize.orb])
 						Foley.cue("collect")
 			else:
 				tile.slide((10.+4.*i)*pow(remaining/float(STOP[i]),1.55))

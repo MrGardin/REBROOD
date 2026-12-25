@@ -1,7 +1,7 @@
 extends Control
 ## One continuous strip per clipped well. At offset zero the hat is centred.
 const HAT = preload("res://art/winter/hat.png")
-const SYMBOLS := [HAT,preload("res://art/queen/crown.svg"),preload("res://art/queen/ushanka.svg")]
+const SYMBOLS := [HAT,preload("res://art/winter/bauble.png"),preload("res://art/shop/glint.svg")]
 var offset := 0.0
 var won := false
 

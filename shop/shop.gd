@@ -159,7 +159,6 @@ const Hatchling = preload("res://mutations/Hatchling.gd")
 const WinterWidgets = preload("res://menu/Widgets.gd")
 var wardrobe := preload("res://shop/Wardrobe.gd").new()
 var wardrobe_button: Button
-var bill := Control.new()
 var _pastime := preload("res://shop/Pastime.gd").new()
 var _previous_bits := -1
 var _shop_animation_time := 0.0
@@ -178,14 +177,10 @@ func _ready() -> void:
 	_foreground_layer.add_child(top)
 	wardrobe_button=WinterWidgets.make(top,Rect2(0,0,287,54),"Dress",Color("854060"),23,"",_open_wardrobe)
 	wardrobe_button.caption=LocaleManager.text("WARDROBE")
-	wardrobe_button.draw.connect(_hat_badge)
-	RunSession.outfit_changed.connect(wardrobe_button.queue_redraw)
+	WinterWidgets.picture_on(wardrobe_button,"Emblem",Rect2(11,4,49,44),preload("res://art/queen/crown.svg"))
+	_hat_badge()
+	RunSession.outfit_changed.connect(_hat_badge)
 	_track(wardrobe_button)
-	_foreground_layer.add_child(bill)
-	bill.size=Vector2(662,54)
-	bill.mouse_filter=MOUSE_FILTER_IGNORE
-	bill.draw.connect(_income)
-	_track(bill)
 	_track(_make_texture_rect(_art_layer,"Wallet",preload("res://art/shop/purse.svg")))
 	_art_layer.get_node("Wallet").add_child(preload("res://shop/CoinTag.gd").new())
 	_podium_grublet_layer.add_child(_inspect)
@@ -355,7 +350,6 @@ func _retranslate_interface() -> void:
 	if wardrobe_button:
 		wardrobe_button.caption=LocaleManager.text("WARDROBE")
 		wardrobe_button.queue_redraw()
-		bill.queue_redraw()
 	if is_instance_valid(_shop_title_label):
 		_shop_title_label.text = LocaleManager.text("SHOP_TITLE")
 	if is_instance_valid(_continue_label):
@@ -1059,8 +1053,6 @@ func _layout_shop_ui() -> void:
 		wardrobe_button.pivot_offset=Vector2.ZERO
 		wardrobe_button.position=Vector2(244,15)*scale_factor
 		wardrobe_button.scale=Vector2.ONE*scale_factor
-		bill.position=Vector2(681,6)*scale_factor
-		bill.scale=Vector2.ONE*scale_factor
 	_set_rect(
 		_news_layer.get_node("NewsUnderPodiumAndOrbit") as Control,
 		NEWS_POSITION,
@@ -1314,16 +1306,9 @@ func _funds_changed(_n: int) -> void:
 
 func _hat_badge() -> void:
 	var pic := preload("res://art/winter/hat.png") if RunSession.outfit==&"winter" else preload("res://art/queen/crown.svg")
-	BroodUI.stamp(wardrobe_button,pic,Rect2(9,3,55,46))
+	wardrobe_button.get_node("Emblem").texture=pic
 
 func _open_wardrobe(slot := -1) -> void:
 	if _interaction_locked(): return
 	_inspect.hide()
 	wardrobe.open(slot)
-
-func _income() -> void:
-	var r:=RunSession.receipt
-	if r.is_empty(): return
-	bill.draw_style_box(BroodUI.box(Color("322036ec"),Color("c48765"),14,2),Rect2(0,0,662,54))
-	BroodUI.text(bill,Rect2(9,2,644,26),LocaleManager.text("BILL")%[r.wave,r.net,r.hunt,r.guard,r.interest,r.task],18,Color("ffe395"))
-	BroodUI.text(bill,Rect2(9,27,644,23),LocaleManager.text("DETAIL")%[r.kills,r.hp],15)

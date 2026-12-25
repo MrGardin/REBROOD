@@ -35,6 +35,7 @@ var face := Node2D.new()
 var streamer: Sprite2D
 var glint: Sprite2D
 var hat: Sprite2D
+var winter_hat:=preload("res://mutations/WinterCap.gd").new()
 var collar: Sprite2D
 var mouth: Sprite2D
 var tongue: Sprite2D
@@ -64,6 +65,10 @@ func _init() -> void:
 	headdress.name = "Headwear"
 	head.add_child(headdress)
 	hat = _sprite(headdress,"Hat",CROWN,Vector2(470,380)-HEAD)
+	headdress.add_child(winter_hat)
+	winter_hat.position=Vector2(407,404)-HEAD
+	winter_hat.rotation=.125
+	winter_hat.scale=Vector2(1.,.82)*724./winter_hat.texture.get_width()
 	glint = _sprite(headdress,"Glint",preload("res://art/queen/flare.svg"),Vector2(-23,-228))
 	face.name = "Face"
 	head.add_child(face)
@@ -80,13 +85,12 @@ func _init() -> void:
 	pose(0.,0.,0.,0.,&"joy",Vector2.ZERO,0.,0.,0.)
 
 func winter() -> void:
-	hat.visible=true
-	hat.texture=preload("res://art/winter/hat.png")
-	hat.position=Vector2(458,264)-HEAD
-	hat.scale=Vector2.ONE*557./hat.texture.get_width()
+	hat.hide()
+	winter_hat.show()
 	glint.hide()
 
 func dress(style: int, scarf: bool) -> void:
+	winter_hat.hide()
 	hat.scale=Vector2.ONE
 	hat.visible = style!=2
 	hat.texture = CAP if style==1 else CROWN
@@ -150,6 +154,7 @@ func pose(t: float, stride: float, pace: float, vertical: float, mood: StringNam
 	head.scale = Vector2(1.+.035*weight+.085*bounce,1.-.04*weight-.095*bounce)
 	headdress.position = Vector2(0,3.*breath+12.*pace*sin(stride-1.1)+bounce*12.)
 	headdress.rotation = .018*sin(t*3.)+.042*pace*cos(stride-.52)-.36*tilt
+	winter_hat.sway(t,stride,pace,bounce+.42*vertical)
 	var flash := fmod(t,5.63)-3.32
 	var light := maxf(1.-smoothstep(.0,.31,absf(flash)),1.-smoothstep(.0,.33,absf(bounce+.74)))
 	glint.visible = light>.01 and hat.visible and hat.texture==CROWN
@@ -175,6 +180,7 @@ func _face(t: float, stride: float, pace: float, mood: StringName, gaze: Vector2
 		eye.position = Vector2(277 if i==0 else 477,483)-HEAD+gaze*8.
 		eye.scale = Vector2(.86 if i==0 else 1.,1.)
 		if not closed and not pinched:
+			if winter_hat.visible: eye.scale*=1.15
 			if mood==&"wonder": eye.scale*=1.11
 			if mood==&"focus": eye.scale.y*=.83
 			eye.scale.y *= 1.-blink
@@ -191,6 +197,7 @@ func _face(t: float, stride: float, pace: float, mood: StringName, gaze: Vector2
 		_: mouth.texture = LAUGH
 	var stretch := .045*sin(4.*t)+.092*pace*sin(stride-.6)
 	mouth.scale = Vector2(1.-.2*stretch,1.+stretch)
+	if winter_hat.visible and mouth.texture==LAUGH: mouth.scale*=Vector2(.91,.88)
 	tongue.visible = mouth.texture==LAUGH
 	tongue.position.y = 101.+73.*stretch
 	tongue.rotation = .07*sin(t*4.5)+.26*pace*sin(stride-.4)

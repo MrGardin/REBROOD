@@ -109,7 +109,8 @@ func _ready() -> void:
 			if machine.results.is_empty(): break
 			var n := bag.reserve.size()+bag.loose.size()
 			while machine.visible: await get_tree().process_frame
-			check(bag.reserve.size()+bag.loose.size()==n+(1 if wave==1 else 0),"no duplicate reward")
+			check(bag.reserve.size()+bag.loose.size()==n+1,"one copy ornament per spin")
+			check(RunSession.award_hat().is_empty(),"same spin cannot pay twice")
 			check(RunSession.outfit==(&"winter" if wave==1 else &"crown"),"preserve chosen outfit")
 			check(machine.stopped==3 and machine.reels.all(func(strip): return strip.offset==0),"all hats centered")
 			for r in machine.results: check(r.kind=="hat" and r.id==&"winter","hat prize")

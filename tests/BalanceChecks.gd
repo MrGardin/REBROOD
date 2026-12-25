@@ -54,7 +54,7 @@ func _ready() -> void:
 				RunSession.finish_wave(wave,RunSession.get_queen_snapshot(),hp)
 				if RunSession.machine_ready():
 					RunSession.claim_spin()
-					if RunSession.award_hat(): bonus=true
+					if not RunSession.award_hat().is_empty(): bonus=true
 				var count:=sockets.equipped.size()
 				if count<8 and used+3>count*5:
 					var data:=stock[(wave-1)*3%stock.size()]

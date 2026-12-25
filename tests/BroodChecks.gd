@@ -93,6 +93,9 @@ func _ready() -> void:
 		shop._start_pastime()
 		var prop=shop._pastime
 		prop.advance(.8)
+		if prop.style==2:
+			check(prop.turn>.4 and prop.turn<.6,"curled leaf at midpoint")
+			await get_tree().process_frame
 		prop.advance(.3)
 		check(prop.visible and (prop.actor.reading>0 if prop.style==2 else prop.bites>0),"pastime")
 		prop.advance(4.5)
