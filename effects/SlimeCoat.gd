@@ -94,6 +94,7 @@ func _process(_delta: float) -> void:
 	_sync()
 
 func _sync() -> void:
+	if is_instance_valid(_host) and _host.has_method("paint_skin"): queue_redraw()
 	# Mirror only the drawing properties. Transform/visibility are inherited.
 	if _host is Sprite2D:
 		var s := _host as Sprite2D
@@ -125,3 +126,7 @@ func _sync() -> void:
 	if direction != _facing:
 		_facing = direction
 		_mat.set_shader_parameter(&"facing", direction)
+
+func _draw() -> void:
+	if is_instance_valid(_host) and _host.has_method("paint_skin"):
+		_host.paint_skin(self)

@@ -32,6 +32,7 @@ func _process(_delta: float) -> void:
 
 
 func _sync() -> void:
+	if is_instance_valid(_host) and _host.has_method("paint_skin"): queue_redraw()
 	if not is_instance_valid(_host):
 		return
 	if _host is Sprite2D:
@@ -72,3 +73,7 @@ func stop() -> void:
 		if ref != null and ref.get_ref() == self:
 			_host.remove_meta(TAG)
 	queue_free()
+
+func _draw() -> void:
+	if is_instance_valid(_host) and _host.has_method("paint_skin"):
+		_host.paint_skin(self)

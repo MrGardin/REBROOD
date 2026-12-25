@@ -1,6 +1,6 @@
 extends RefCounted
 const R = preload("Roster.gd")
-const MINT := Color("74e8cd")
+const FX=preload("Ripples.gd")
 var unit
 var world
 var stage
@@ -67,7 +67,9 @@ func tick(dt: float) -> void:
 		if run<=0.:
 			art.lift=0.
 			rest=.42 if unit.rank else .24
-			if move=="hop" and diff.length()<57.: stage.hit(unit,stats.damage)
+			if move=="hop":
+				stage.land(unit)
+				if unit.global_position.distance_to(queen.global_position)<57.: stage.hit(unit,stats.damage,true)
 			if move=="ram" and kind==R.STAG and fast and sequence%2==1: wait=.48
 		return
 	if wind>0.:
@@ -144,9 +146,6 @@ func _prepare(here: Vector2, dir: Vector2, dist: float) -> bool:
 		charge=dir*distance/stride
 		if move=="hop": stage.mark(unit,spot,60.,duration+stride,0.)
 		else: stage.mark(unit,here,art.width*.24,duration,0.,here+dir*distance)
-	elif move in ["tug","hush","mend","call","guard"]:
-		var radius:=280. if move=="tug" else (61. if move=="guard" else 215.)
-		stage.mark(unit,here,radius,duration,0.,Vector2.INF,MINT)
 	elif unit.rank: duration=.8
 	wind=duration
 	if unit.rank>0: Foley.cue("bot_hoot" if kind==R.TIDE else "bot_spring")
@@ -157,6 +156,7 @@ func _fire() -> void:
 	var stats: RobotRuntimeStats=unit.runtime_stats
 	var power:=roundf(stats.damage*.81)
 	var here: Vector2=unit.global_position
+	stage.tell(unit,move,aim)
 	sequence+=1
 	wait=R.DATA[kind][5]*(.81 if fast else 1.)
 	rest=.23
@@ -166,6 +166,7 @@ func _fire() -> void:
 			Foley.cue("bot_bounce" if move=="hop" else "bot_whoosh")
 		"guard":
 			fortify=2.35
+			stats.armor=19.+world.number
 			Foley.cue("bot_hiccup")
 		"bubble":
 			stage.spread(unit,aim,1,186.,0.,power)
@@ -189,17 +190,21 @@ func _fire() -> void:
 			for other in unit.get_tree().get_nodes_in_group("enemies"):
 				if other==unit or not RobotChaser.targetable(other) or other.rank>0 or not other.brain: continue
 				if here.distance_to(other.global_position)>215.: continue
-				if move=="call": other.brain.rush=2.55
+				if move=="call":
+					other.brain.rush=2.55
+					stage.gift(other,FX.BOOST)
 				else:
 					other.runtime_stats.heal(ceil(other.runtime_stats.max_health*.19))
-					stage.mark(unit,other.global_position,32.,.42,0.,Vector2.INF,MINT)
+					stage.gift(other,FX.HEAL)
 			Foley.cue("bot_nurse" if move=="mend" else "bot_hello")
 		"tug":
 			pull=.94
 			Foley.cue("bot_nurse")
 		"hush":
 			for ally in unit.get_tree().get_nodes_in_group("grublets"):
-				if here.distance_to(ally.global_position)<215.: ally.signal_jam=.68
+				if here.distance_to(ally.global_position)<215.:
+					ally.signal_jam=.68
+					stage.gift(ally,FX.SWIRL)
 			Foley.cue("bot_purr")
 		"hatch":
 			world.helpers(here,R.FIN if kind==R.BEE else R.SCOUT,3 if fast else 2)
@@ -235,6 +240,8 @@ func _egg_move(dir: Vector2,dt: float) -> Vector2:
 		egg=nearest
 		egg.set_meta("carried",true)
 		carry=.95
+		art.bump()
+		stage.gift(unit,FX.GLINT)
 		Foley.cue("bot_hiccup")
 	return heading
 

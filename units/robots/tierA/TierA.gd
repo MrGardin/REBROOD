@@ -9,9 +9,6 @@ class_name RobotChaser
 @export var critical_shake_strength: float = 7.0
 @export var hit_flash_color: Color = Color(1.0, 0.25, 0.2, 1.0)
 
-@export_group("Смерть")
-@export var death_duration: float = 0.5
-@export var death_spin_degrees: float = 240.0
 
 @onready var runtime_stats: RobotRuntimeStats = \
 	get_node_or_null("RobotRuntimeStats") as RobotRuntimeStats
@@ -64,7 +61,6 @@ func _ready() -> void:
 		$CollisionShape2D.shape=disk
 		brain=preload("../parade/Instinct.gd").new()
 		brain.setup(self)
-		death_spin_degrees=35. if rank else 127.
 		if kind==R.SCOUT and not mini: Foley.cue("bot_hello")
 
 
@@ -144,6 +140,11 @@ func _on_hit_received(
 	if _is_dying or visual == null:
 		return
 
+	if kind==R.SHELL and brain and brain.fortify>0.:
+		if visual.hit_time<=0. and director._wave_active:
+			visual.hit_time=.16
+			director.stage.block(self)
+		if _applied_damage<=0.: return
 	if rank>0 and is_instance_valid(_flash_tween) and _flash_tween.is_running(): return
 	visual.hurt=.48 if rank else 1.
 	if critical: Foley.cue("bot_hiccup")
@@ -246,58 +247,21 @@ func _on_died() -> void:
 	if _shake_tween != null and _shake_tween.is_running():
 		_shake_tween.kill()
 
-	if visual != null:
-		# Приостанавливаем, например, скрипт пульсации масштаба на Visual,
-		# чтобы он не конфликтовал с анимацией смерти.
-		visual.set_process(false)
+	if visual:
 		visual.position = _visual_base_position
-		visual.self_modulate = hit_flash_color
+		visual.shutdown()
+	else:
+		queue_free()
 
-	_play_death_animation()
-
-
-func _play_death_animation() -> void:
-	Foley.cue("bot_puff" if brain else "fall")
-	var duration := maxf(death_duration, 0.1)
-
-	var fade_tween := create_tween()
-	fade_tween.set_parallel(true)
-
-	# Исчезает весь робот, включая Shadow и остальные дочерние ноды.
-	fade_tween.tween_property(
-		self,
-		"modulate:a",
-		0.0,
-		duration
-	).set_delay(0.08)
-
-	if visual != null:
-		var scale_tween := create_tween()
-		scale_tween.tween_property(
-			visual,
-			"scale",
-			_visual_base_scale * 1.22,
-			0.09
-		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		scale_tween.tween_property(
-			visual,
-			"scale",
-			Vector2.ZERO,
-			maxf(duration - 0.09, 0.1)
-		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-
-		fade_tween.tween_property(
-			visual,
-			"rotation",
-			_visual_base_rotation + deg_to_rad(death_spin_degrees),
-			duration
-		).set_delay(0.06)
-
-		fade_tween.tween_property(
-			visual,
-			"self_modulate:a",
-			0.0,
-			duration
-		).set_delay(0.08)
-
-	fade_tween.finished.connect(queue_free)
+func break_apart() -> void:
+	if is_instance_valid(director):
+		if director._wave_active and is_instance_valid(director.stage):
+			director.stage.scatter(self)
+		elif rank>0:
+			# Victory removes the combat canvas immediately. Finish only the
+			# leader's confetti, with no combat update or additional reward.
+			var finale=load("res://units/robots/parade/Ripples.gd").new()
+			finale.finale=true
+			get_parent().add_child(finale)
+			finale.scatter(self)
+	Foley.cue("bot_puff" if rank==0 else "bot_purr")
