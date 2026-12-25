@@ -105,7 +105,7 @@ func _draw_summary() -> void:
 	else:
 		var rank := clampi(hit.rank, 0, RANKS.size() - 1)
 		UI.text(self, Rect2(168, 110, 196, 35), LocaleManager.text("LAST_HIT"), 19, UI.RIM)
-		UI.text(self, Rect2(168, 145, 196, 36), LocaleManager.text(RANKS[rank]), 25)
+		UI.text(self, Rect2(168, 145, 196, 36), LocaleManager.text(hit.get("name",RANKS[rank])), 25)
 		UI.text(self, Rect2(168, 181, 196, 35), LocaleManager.text("HIT_DAMAGE") % hit.damage, 21, UI.DOWN)
 	draw_line(Vector2(49, 240), Vector2(354, 240), Color("956342"), 2, true)
 	var keys := ["RUN_WAVE", "RUN_LEVEL", "RUN_KILLS", "RUN_QUESTS"]

@@ -108,13 +108,26 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if talking<=0: return
 	var above := position.y>117
-	var b := Rect2(clampf(position.x+69-178,18,858)-position.x,-105 if above else 141,356,90)
+	var b := Rect2(clampf(position.x+69-178,18,858)-position.x,-112 if above else 146,356,90)
 	if pose==3 and above: b.position.y+=32
-	var tip := Vector2(69,b.end.y-5 if above else b.position.y+5)
+	var tip := Vector2(69,b.end.y if above else b.position.y)
 	var sign_y := 1 if above else -1
-	draw_style_box(BroodUI.box(BroodUI.PAPER,BroodUI.INK,25,4,5),b)
-	draw_colored_polygon([tip-Vector2(18,0),tip+Vector2(7,25*sign_y),tip+Vector2(13,0)],BroodUI.INK)
-	draw_colored_polygon([tip-Vector2(14,3*sign_y),tip+Vector2(6,17*sign_y),tip+Vector2(10,-3*sign_y)],BroodUI.PAPER)
+	# One continuous contour. The pointer replaces a segment of the border.
+	var contour := PackedVector2Array()
+	for j in 4:
+		var corner: Vector2 = b.get_center() + (b.size*.5-Vector2.ONE*24)*[Vector2(1,-1),Vector2.ONE,Vector2(-1,1),Vector2(-1,-1)][j]
+		for step in 13:
+			contour.append(corner+Vector2.from_angle((j-1+step/12.)*PI*.5)*24)
+		if j==(1 if above else 3):
+			contour.append(tip+Vector2(14*sign_y,0))
+			contour.append(tip+Vector2(6,19*sign_y))
+			contour.append(tip-Vector2(14*sign_y,0))
+	draw_set_transform(Vector2.DOWN*5)
+	draw_colored_polygon(contour,BroodUI.CAST)
+	draw_set_transform(Vector2.ZERO)
+	draw_colored_polygon(contour,BroodUI.PAPER)
+	contour.append(contour[0])
+	draw_polyline(contour,BroodUI.INK,4,true)
 	var lines := LocaleManager.text("PUP"+str(index)).split("\n")
 	var fs := 20
 	for line in lines:

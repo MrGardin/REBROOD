@@ -232,6 +232,7 @@ func _hit() -> void:
 
 func _damage_robot(robot: RobotChaser, hit_position: Vector2, multiplier: float = 1.0) -> void:
 	if not RobotChaser.targetable(robot): return
+	if get_tree().has_group("rebound"): get_tree().call_group("rebound","rebound",self,hit_position)
 	var victim := robot.runtime_stats
 	var health_before := victim.health
 	var damage := stats.damage * multiplier

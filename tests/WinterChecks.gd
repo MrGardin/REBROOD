@@ -38,6 +38,7 @@ func _ready() -> void:
 	click(board.cards[0])
 	await get_tree().scene_changed
 	var game=get_tree().current_scene
+	game.forage.forced=0
 	while game.hatching or not game.wave_manager.is_wave_running: await get_tree().process_frame
 	check(RunSession.difficulty==1 and game.forage.need==60,"base difficulty")
 	game.forage.dismiss()

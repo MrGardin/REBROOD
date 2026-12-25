@@ -24,6 +24,7 @@ var ailments: Node
 var _queen: Node2D
 var _search_timer: float = 0.0
 
+var quest_stun := 0.0
 var _is_dying: bool = false
 var _visual_base_position: Vector2 = Vector2.ZERO
 var _visual_base_scale: Vector2 = Vector2.ONE
@@ -87,8 +88,12 @@ func _physics_process(delta: float) -> void:
 	if _is_dying:
 		return
 
+	quest_stun=maxf(0.,quest_stun-delta)
 	if is_instance_valid(ailments) and ailments.advance(delta):
 		if brain: brain.release_egg()
+		return
+	if quest_stun>0.:
+		velocity=Vector2.ZERO
 		return
 	if brain:
 		if is_instance_valid(_queen) and director._wave_active: brain.tick(delta)

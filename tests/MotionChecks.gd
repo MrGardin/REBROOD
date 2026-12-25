@@ -80,6 +80,24 @@ func _ready() -> void:
 				b.wind=0.
 				b._fire()
 				v._process(.06)
+	# Rehearse every pose in both directions. Measure the transformed feet
+	# independently against the shadow position at multiple stride phases.
+	for bot in bots:
+		var view=bot.visual
+		for frame in 36:
+			view.flip_h=frame>=18
+			view.charge=absf(sin(frame*.19))
+			if bot.kind==R.HARE: view.lift=0.
+			view._process(.024)
+			if view.hover: continue
+			var bottom:=-INF
+			for sample in view.FOOTPRINT[bot.kind]:
+				var id:=roundi(sample.y/16.)*33+roundi(sample.x/16.)
+				var xy: Vector2=view.rig.points[id]+sample-Vector2(256,256)-view.rig.rest[id]
+				if view.flip_h: xy.x=-xy.x
+				bottom=maxf(bottom,(view.transform*(view.offset+xy)).y)
+			var contact: float=bottom-view.shadow.position.y
+			check(contact>=0.0 and contact<=view.width*.04,"foot contact "+str(bot.kind))
 	await get_tree().process_frame
 	check(not fx.shots.is_empty() and not fx.effects.is_empty(),"ranged VFX")
 	for bot in bots:

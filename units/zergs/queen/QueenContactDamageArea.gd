@@ -105,7 +105,7 @@ func _damage_enemy(enemy: Node2D) -> void:
 
 	if not RobotChaser.targetable(enemy): return
 	if enemy is RobotChaser and enemy.kind>=0:
-		if not enemy.director._wave_active or enemy.brain.airborne(): return
+		if enemy.quest_stun>0. or not enemy.director._wave_active or enemy.brain.airborne(): return
 		enemy.director.stage.hit(enemy,stats.damage,true)
 		return
 	receive_attack(enemy,stats.damage)

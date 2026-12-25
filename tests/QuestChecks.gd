@@ -22,6 +22,7 @@ func _ready() -> void:
 	seed(350)
 	RunSession.start_new_run()
 	game = preload("res://game/scenes/Game.tscn").instantiate()
+	game.forage.forced=0 # Exercise the original coverage path deterministically.
 	get_tree().root.add_child(game)
 	get_tree().current_scene=game
 	await get_tree().process_frame

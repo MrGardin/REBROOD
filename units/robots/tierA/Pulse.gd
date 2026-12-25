@@ -12,6 +12,26 @@ const EYES := [
 	Vector3(187,297,45),Vector3(135,280,49),Vector3(172,238,56),
 	Vector3(155,275,52),Vector3(135,277,52),Vector3(138,277,52),
 	Vector3(139,255,46),Vector3(135,248,51),Vector3(0,0,0)]
+const SOLE := [469, 416, 459, 425, 401, 428, 427, 416, 436, 415, 430, 420, 443, 426, 446, 413, 407, 423, 408]
+const FOOTPRINT := [
+	[Vector2(136,431),Vector2(152,444),Vector2(168,450),Vector2(184,434),Vector2(200,432),Vector2(216,437),Vector2(232,440),Vector2(248,443),Vector2(264,443),Vector2(280,443),Vector2(296,465),Vector2(312,469),Vector2(328,469),Vector2(344,467),Vector2(360,420)],
+	[Vector2(88,366),Vector2(104,379),Vector2(120,389),Vector2(136,397),Vector2(152,403),Vector2(168,407),Vector2(184,410),Vector2(200,411),Vector2(216,409),Vector2(232,406),Vector2(248,401),Vector2(264,404),Vector2(280,410),Vector2(296,414),Vector2(312,416),Vector2(328,416),Vector2(344,414),Vector2(360,407)],
+	[Vector2(88,439),Vector2(104,440),Vector2(120,434),Vector2(136,413),Vector2(152,417),Vector2(168,420),Vector2(184,422),Vector2(200,423),Vector2(216,457),Vector2(232,459),Vector2(248,456),Vector2(264,442),Vector2(280,418),Vector2(296,416),Vector2(312,412),Vector2(328,418),Vector2(344,418),Vector2(360,432),Vector2(376,436),Vector2(392,433)],
+	[Vector2(136,378),Vector2(152,388),Vector2(168,406),Vector2(184,421),Vector2(200,425),Vector2(216,414),Vector2(232,406),Vector2(248,404),Vector2(264,401),Vector2(280,396),Vector2(296,389),Vector2(312,383),Vector2(328,389),Vector2(344,380)],
+	[Vector2(56,383),Vector2(72,392),Vector2(88,395),Vector2(104,395),Vector2(120,392),Vector2(136,385),Vector2(152,384),Vector2(168,387),Vector2(184,389),Vector2(200,390),Vector2(216,390),Vector2(232,389),Vector2(248,387),Vector2(264,390),Vector2(280,399),Vector2(296,401),Vector2(312,401),Vector2(328,400),Vector2(344,395),Vector2(360,379),Vector2(376,372),Vector2(392,356)],
+	[Vector2(104,394),Vector2(120,400),Vector2(136,396),Vector2(152,381),Vector2(200,418),Vector2(216,428),Vector2(232,426),Vector2(296,395),Vector2(312,408),Vector2(328,411),Vector2(344,402)],
+	[Vector2(136,385),Vector2(152,399),Vector2(168,410),Vector2(184,417),Vector2(200,422),Vector2(216,426),Vector2(232,427),Vector2(248,426),Vector2(264,424),Vector2(280,419),Vector2(296,413),Vector2(312,403),Vector2(328,390)],
+	[Vector2(88,372),Vector2(104,384),Vector2(120,393),Vector2(136,401),Vector2(152,407),Vector2(168,411),Vector2(184,414),Vector2(200,415),Vector2(216,416),Vector2(232,415),Vector2(248,414),Vector2(264,411),Vector2(280,407),Vector2(296,403),Vector2(312,397),Vector2(328,390),Vector2(344,383),Vector2(360,373)],
+	[Vector2(56,385),Vector2(72,417),Vector2(88,426),Vector2(104,423),Vector2(120,412),Vector2(136,413),Vector2(152,434),Vector2(168,436),Vector2(184,429),Vector2(200,405),Vector2(216,398),Vector2(232,389),Vector2(264,385),Vector2(280,394),Vector2(296,411),Vector2(312,422),Vector2(328,418),Vector2(344,405),Vector2(360,414),Vector2(376,425),Vector2(392,424),Vector2(408,405)],
+	[Vector2(88,384),Vector2(104,396),Vector2(120,402),Vector2(136,403),Vector2(168,382),Vector2(184,383),Vector2(200,374),Vector2(216,408),Vector2(232,415),Vector2(248,415),Vector2(264,412),Vector2(280,408),Vector2(296,403),Vector2(312,396),Vector2(328,386),Vector2(344,374),Vector2(360,378),Vector2(376,387),Vector2(392,389),Vector2(408,383)],
+	[Vector2(168,424),Vector2(184,430),Vector2(200,423),Vector2(216,396),Vector2(232,400),Vector2(248,423),Vector2(264,430),Vector2(280,423)],
+	[Vector2(56,375),Vector2(72,384),Vector2(88,405),Vector2(104,420),Vector2(120,419),Vector2(136,408),Vector2(152,401),Vector2(168,402),Vector2(184,402),Vector2(200,401),Vector2(216,399),Vector2(232,397),Vector2(248,407),Vector2(264,417),Vector2(280,419),Vector2(296,412),Vector2(312,381),Vector2(328,375)],
+	[Vector2(152,412),Vector2(168,418),Vector2(184,412),Vector2(216,420),Vector2(232,442),Vector2(248,443),Vector2(296,408),Vector2(312,417),Vector2(328,417)],
+	[Vector2(40,396),Vector2(56,409),Vector2(72,415),Vector2(88,415),Vector2(152,389),Vector2(168,391),Vector2(184,387),Vector2(216,423),Vector2(232,426),Vector2(248,426),Vector2(264,423),Vector2(280,419),Vector2(296,414),Vector2(312,406),Vector2(328,395),Vector2(344,378),Vector2(360,377),Vector2(376,391),Vector2(392,394),Vector2(408,391)],
+	[Vector2(120,440),Vector2(136,445),Vector2(152,442),Vector2(168,433),Vector2(184,424),Vector2(200,425),Vector2(216,425),Vector2(232,423),Vector2(248,420),Vector2(264,437),Vector2(280,445),Vector2(296,446),Vector2(312,439),Vector2(328,395)],
+	[Vector2(136,407),Vector2(152,409),Vector2(168,408),Vector2(184,401),Vector2(200,390),Vector2(216,381),Vector2(232,381),Vector2(248,381),Vector2(264,381),Vector2(280,408),Vector2(296,413),Vector2(312,413),Vector2(328,407),Vector2(344,376),Vector2(360,374),Vector2(376,372),Vector2(392,387),Vector2(408,394),Vector2(424,396),Vector2(440,394)],
+	[Vector2(88,362),Vector2(104,377),Vector2(120,388),Vector2(136,396),Vector2(152,401),Vector2(168,405),Vector2(184,407),Vector2(200,407),Vector2(216,405),Vector2(232,401),Vector2(248,396),Vector2(264,388),Vector2(280,378),Vector2(296,363),Vector2(312,365),Vector2(328,364),Vector2(344,360)],
+	[Vector2(8,384),Vector2(24,396),Vector2(40,381),Vector2(88,415),Vector2(104,419),Vector2(120,387),Vector2(152,377),Vector2(168,380),Vector2(264,375),Vector2(280,420),Vector2(296,423),Vector2(312,400),Vector2(360,390),Vector2(376,411),Vector2(392,404),Vector2(424,380),Vector2(440,380)],[]]
 var base: Vector2
 var kind := 0
 var clock := 0.0
@@ -65,7 +85,7 @@ func _ready() -> void:
 	rig.setup(kind)
 	width = R.DATA[kind][0]
 	if get_parent().mini: width *= .69
-	hover = kind in [R.FIN,R.BELL,R.WING,R.RAY,R.HUSH,R.DART,R.BEE,R.TIDE]
+	hover = kind in [R.FIN,R.BELL,R.WING,R.RAY,R.BEE,R.TIDE]
 	for i in (6 if kind==R.TIDE else 1):
 		var frame := AtlasTexture.new()
 		frame.atlas = SHEETS[floori(kind/6.0)]
@@ -83,7 +103,7 @@ func _ready() -> void:
 	_set_cell(0)
 	base = Vector2.ONE * (width / 512.0)
 	scale = base
-	shadow.position.y = width * (.255 if kind==R.SHELL else (.29 if hover else .34))
+	shadow.position.y = width * (.38 if hover else (SOLE[kind]-256.)/512.-.018)
 	shadow.modulate.a = .67
 	$"../Marker2D".position.y = shadow.position.y
 	position = Vector2.ZERO
@@ -250,6 +270,20 @@ func _process(dt: float) -> void:
 	rotation=(lean+.05*strike-.05*windup)*facing
 	shadow.scale=Vector2(.86,.31)*width/maxf(1.,shadow.texture.get_width())*clampf(1.-air/155.,.48,1.)*power
 	rig.pose(phase,stride,windup,strike,maxf(latch,hold),tuck,clampf(air/54.,0.,1.))
+	if not hover and not dying:
+		# Use the deformed bottom of the actual feet, including pitch and scale.
+		var low := -INF
+		for pt in FOOTPRINT[kind]:
+			var source: Vector2 = pt
+			var col := clampi(roundi(source.x/16.),0,32)
+			var row := clampi(roundi(source.y/16.),0,32)
+			var index := row*33+col
+			var point: Vector2 = source-Vector2(256,256)+rig.points[index]-rig.rest[index]
+			point.x *= facing
+			low=maxf(low,(transform*(point+offset)).y)
+		var shift := shadow.position.y+width*.018-lift-low
+		offset+=Vector2(0,shift).rotated(-rotation)/scale
+		shadow.scale=Vector2(.91,.24)*width/shadow.texture.get_width()*clampf(1.-lift/128.,.45,1.)
 	mat.set_shader_parameter("motion",Vector4(beat,maxf(blink,hurt),windup,gaze.y))
 	mat.set_shader_parameter("glance",gaze.x+.055*beat)
 	mat.set_shader_parameter("boost",float(boosted and not dying))

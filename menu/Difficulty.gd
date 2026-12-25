@@ -54,7 +54,7 @@ func _heading() -> void:
 	U.text(board,Rect2(221,20,790,76),LocaleManager.text("DIFFICULTY"),46,Color("ffdda0"))
 
 func _content(c: Button, i: int) -> void:
-	var title:=str(i+1)+"   "+LocaleManager.text("MODE"+str(i))
+	var title:=LocaleManager.text("MODE"+str(i))
 	W.label_on(c,"Mode",Rect2(14,11,340,48),title,29,Color("ffe1ac") if i==0 else Color("e2c8be"))
 	var inlay:=Panel.new()
 	inlay.mouse_filter=MOUSE_FILTER_IGNORE
@@ -66,10 +66,14 @@ func _content(c: Button, i: int) -> void:
 		W.picture_on(c,"Lock",Rect2(209,82,100,95),preload("res://art/shop/icon_lock.png"))
 		W.label_on(c,"Locked",Rect2(174,178,170,34),LocaleManager.text("MODE_LOCKED"),20,Color("f4d7b6"))
 		return
-	var lines := [LocaleManager.text("ENEMY_HP") % B.HP[i],LocaleManager.text("ENEMY_HIT") % B.HIT[i],
-		LocaleManager.text("ENEMY_PACE") % B.SPEED[i],LocaleManager.text("ZONE_GOAL") % [B.goal(1,i+1),B.goal(16,i+1)]]
+	var icons := [preload("res://art/shop/stat-max_health.png"),preload("res://art/shop/stat-damage.png"),preload("res://art/brood/swift.svg"),preload("res://game/quests/Illustration.gd").icon(14)]
+	var values := [str(B.HP[i])+"%",str(B.HIT[i])+"%",str(B.SPEED[i])+"%",LocaleManager.text("TASK_TIER"+str(i))]
 	for j in 4:
-		W.label_on(c,"Detail"+str(j),Rect2(174,76+34*j,170,32),lines[j],19,U.UP if j==3 else U.PAPER)
+		var y := 72+37*j
+		var badge:=W.picture_on(c,"Badge"+str(j),Rect2(184,y,34,34),icons[j])
+		badge.mouse_filter=Control.MOUSE_FILTER_PASS
+		badge.tooltip_text=LocaleManager.text(["ENEMY_HP","ENEMY_HIT","ENEMY_PACE","QUESTS"][j]).replace("%d%%","").strip_edges()
+		W.label_on(c,"Detail"+str(j),Rect2(222,y,121,34),values[j],22 if j<3 else 17,U.UP if j==3 else U.PAPER)
 
 func _layout() -> void:
 	var k := minf(size.x/DESIGN.x,size.y/DESIGN.y)

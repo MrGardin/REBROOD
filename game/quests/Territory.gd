@@ -36,7 +36,7 @@ func reset(center: Vector2, seconds: float) -> void:
 	if fade and fade.is_valid(): fade.kill()
 	modulate.a = 1.0
 	global_position = center
-	var n := roundi(516.0 * sqrt(seconds / 37.0) / CELL)
+	var n := roundi(663.0 * sqrt(seconds / 37.0) / CELL)
 	radius = n * CELL * .5
 	mask = Image.create(n,n,false,Image.FORMAT_L8)
 	mask.fill(Color.BLACK)

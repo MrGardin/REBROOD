@@ -79,6 +79,21 @@ func _ready() -> void:
 	v.custom_wrap = null
 	v.custom_ribbon = null
 	check(not v.doll.hat.visible and not v.doll.collar.visible and not v.doll.streamer.visible,"remove custom clothing")
+	# The two triangles in every visible tail cell must keep their winding.
+	var smallest:=INF
+	for step in 120:
+		var t:=step*TAU/60.
+		v.doll.pose(t,t*2.,1.,sin(t),&"run",Vector2.ZERO,0.,.12*cos(t),.08*sin(t))
+		var vertices: PackedVector2Array=v.doll.points
+		var indices: PackedInt32Array=v.doll.indices
+		for i in range(0,indices.size(),3):
+			var a:=indices[i]
+			if v.doll.rest[a].x<700 or v.doll.rest[a].y<560: continue
+			var u:=vertices[indices[i+1]]-vertices[a]
+			var w:=vertices[indices[i+2]]-vertices[a]
+			smallest=minf(smallest,u.cross(w))
+	check(smallest>0.,"no folded tail cells")
+	print("TAIL min signed double area ",smallest)
 	var before := v.doll.points
 	v.set_process(true)
 	get_tree().paused = true

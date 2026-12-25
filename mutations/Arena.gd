@@ -89,6 +89,7 @@ func hurt(e,r,scale_factor: float) -> void:
 	if is_instance_valid(e.u) and e.u.is_physics_processing():
 		e.u._damage_robot(r,r.global_position,scale_factor)
 	else:
+		if get_tree().has_group("rebound"): get_tree().call_group("rebound","rebound",null,r.global_position)
 		var victim = r.runtime_stats
 		var effects := []
 		var amount: float = e.power*scale_factor

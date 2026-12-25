@@ -87,6 +87,7 @@ func _ready() -> void:
 	get_tree().current_scene.cards[0].pressed.emit()
 	await get_tree().scene_changed
 	var game = get_tree().current_scene
+	game.forage.forced=0
 	var q = game.forage
 	var wm = game.wave_manager
 	await get_tree().create_timer(6.5).timeout

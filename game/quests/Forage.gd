@@ -6,7 +6,24 @@ signal completed
 var queen: Node2D
 var manager: WaveManager
 var field := preload("res://game/quests/Territory.gd").new()
-const B = preload("res://game/scripts/Balance.gd")
+const J = preload("Tasks.gd")
+const A = preload("Illustration.gd")
+const Play = preload("Play.gd")
+var play
+var kind:=0
+var deck: Array[int]=[]
+var last:=-1
+var forced:=-1
+
+func draw_task() -> int:
+	if forced>=0: return forced
+	if deck.is_empty():
+		for i in J.MARKS.size():
+			deck.insert(rng.randi_range(0,deck.size()),i)
+		if deck.back()==last: deck.reverse()
+	last=deck.pop_back()
+	return last
+
 var need := 60
 var count := 0
 var elapsed := 0.0
@@ -31,7 +48,8 @@ func setup(world: Node2D, actor: Node2D, waves: WaveManager) -> void:
 
 func start(wave: int, seconds: float) -> void:
 	stop(wave)
-	need = B.goal(wave,RunSession.difficulty)
+	kind=draw_task()
+	need=J.goal(kind,wave,RunSession.difficulty)
 	duration = seconds
 	count = 0
 	elapsed = 0
@@ -39,20 +57,12 @@ func start(wave: int, seconds: float) -> void:
 	finished = false
 	show()
 	set_process(true)
-	field.reset(queen.global_position,duration)
-	var bounds: Rect2 = arena.get_node("Field").playable_rect().grow(-field.radius-85)
-	# Keep the whole ring accessible, even when a wave starts at a corner.
-	var origin := queen.global_position
-	var best := -INF
-	for i in 24:
-		var distance := field.radius+rng.randf_range(135,235)
-		var point := origin + Vector2.from_angle(rng.randf_range(0,TAU))*distance
-		point = point.clamp(bounds.position,bounds.end)
-		var score := point.distance_to(origin)
-		if score > best:
-			best = score
-			field.global_position = point.round()
-		if score > field.radius+115: break
+	if kind==J.NECTAR:
+		_nectar()
+	else:
+		play=Play.new()
+		arena.add_child(play)
+		play.begin(self,kind,wave)
 	# Freeze this arena only. Esc can still pause / resume the entire tree
 	# independently without losing the pre-wave reading state.
 	world_mode = arena.process_mode
@@ -86,6 +96,14 @@ func set_overlay(active: bool) -> void:
 
 func stop(_wave: int) -> void:
 	dismiss()
+	if is_instance_valid(play):
+		if play.is_in_group("rebound"): play.remove_from_group("rebound")
+		if finished and play.visible and play.t-play.end_time<1.:
+			play.finish_effects()
+		else:
+			play.hide()
+			play.queue_free()
+		play=null
 	field.hide()
 	hide()
 	set_process(false)
@@ -94,21 +112,24 @@ func _process(dt: float) -> void:
 	if intro or not manager.is_wave_running: return
 	elapsed += dt
 	pulse = maxf(0,pulse-dt*1.8)
-	if not finished:
+	var progress:=count
+	if play:
+		if play.visible: progress=play.step(dt)
+	elif not finished:
 		field.ink.set_shader_parameter("age",elapsed)
 		field.trace(queen.global_position)
-		var progress := mini(need,floori(100.0 * field.covered / field.area))
-		if progress != count:
-			if floori(progress / 25.0) > floori(count / 25.0) and progress < need:
-				Foley.cue("collect")
-				pulse = 1
-			count = progress
-			if count >= need:
-				finished = true
-				pulse = 1
-				field.seal()
-				Foley.cue("unlock")
-				completed.emit()
+		progress=mini(need,floori(100.0*field.covered/field.area))
+	if not finished and count!=progress:
+		if play or floori(progress/25.)>floori(count/25.):
+			pulse=1
+			if not play and progress<need: Foley.cue("collect")
+		count=progress
+		if count>=need:
+			finished=true
+			pulse=1
+			if not play: field.seal()
+			Foley.cue("unlock")
+			completed.emit()
 	queue_redraw()
 
 func _draw() -> void:
@@ -123,15 +144,21 @@ func _draw() -> void:
 	draw_circle(icon,46,UI.INK,true,-1,true)
 	draw_circle(icon,42,UI.RIM,true,-1,true)
 	draw_circle(icon,39,Color("265955"),true,-1,true)
-	UI.stamp(self,Cap.MARK,Rect2(icon-Vector2.ONE*38*k,Vector2.ONE*76*k))
+	A.pic(self,J.MARKS[kind],icon,68*k)
 	var pt := Vector2(1706,98)
-	var label := Cap.label(count,need)
+	var label := J.progress(kind,count,need)
 	draw_string_outline(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,8,UI.INK)
 	draw_string(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,UI.UP if finished else UI.PAPER)
 	Cap.bar(self,Rect2(1712,110,159,15),count,need)
 	if finished: return
-	var p := get_global_transform_with_canvas().affine_inverse()*field.get_global_transform_with_canvas().origin
-	if Rect2(36,50,1848,996).has_point(p) or field.contains_world(queen.global_position): return
+	var pins: Array=play.pins if play else [[field.global_position,14]]
+	if not play and field.contains_world(queen.global_position): return
+	var used: Array[Vector2]=[]
+	var mapping:=get_global_transform_with_canvas().affine_inverse()*arena.get_canvas_transform()
+	for pin in pins: _arrow(mapping*pin[0],pin[1],used)
+
+func _arrow(p: Vector2,art: int,used: Array[Vector2]) -> void:
+	if Rect2(48,70,1824,940).has_point(p): return
 	var v := p-Vector2(960,540)
 	var edge := v/maxf(absf(v.x)/885,absf(v.y)/447)
 	var center := Vector2(960,540)+edge
@@ -139,6 +166,15 @@ func _draw() -> void:
 		if center.x<435: center.y=282
 		elif center.x>1560: center.y=218
 		elif absf(center.x-960)<152: center.y=216
+	if center.y>927 and absf(center.x-960)<310: center.y=910
+	for attempt in 9:
+		var blocked:=false
+		for other in used:
+			if center.distance_to(other)<93.: blocked=true
+		if not blocked: break
+		if absf(edge.x)>882.: center.y+=-96. if edge.y>0 else 96.
+		else: center.x+=-96. if edge.x>0 else 96.
+	used.append(center)
 	var angle := (p-center).angle()
 	draw_circle(center+Vector2.DOWN*4,36,UI.CAST,true,-1,true)
 	for layer in [[36,UI.INK],[32,UI.RIM],[29,Color("23524b")]]:
@@ -149,4 +185,20 @@ func _draw() -> void:
 	draw_polyline(points,UI.INK,13,true)
 	draw_polyline(points,Color("ffdf8d"),6,true)
 	draw_set_transform(Vector2.ZERO)
-	UI.stamp(self,Cap.MARK,Rect2(center-Vector2.ONE*27,Vector2.ONE*54))
+	A.pic(self,art,center,50.)
+
+func _nectar() -> void:
+	field.reset(queen.global_position,duration)
+	var bounds: Rect2 = arena.get_node("Field").playable_rect().grow(-field.radius-85)
+	# Keep the whole ring accessible, even when a wave starts at a corner.
+	var origin := queen.global_position
+	var best := -INF
+	for i in 24:
+		var distance := field.radius+rng.randf_range(135,235)
+		var point := origin + Vector2.from_angle(rng.randf_range(0,TAU))*distance
+		point = point.clamp(bounds.position,bounds.end)
+		var score := point.distance_to(origin)
+		if score > best:
+			best = score
+			field.global_position = point.round()
+		if score > field.radius+115: break

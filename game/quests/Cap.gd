@@ -1,12 +1,6 @@
 extends RefCounted
 ## The HUD and pause snapshot both show the actual area percentage up to the goal.
 const UI = preload("res://scripts/BroodUI.gd")
-const MARK = preload("res://art/game/fields/royal_nectar.svg")
-
-
-static func label(value: int, goal: int) -> String:
-	return LocaleManager.text("DONE") if value >= goal else "%d%% / %d%%" % [value,goal]
-
 static func bar(c: CanvasItem, rect: Rect2, value: int, goal: int) -> void:
 	c.draw_style_box(UI.box(UI.INK,UI.RIM,7,2),rect)
 	if value <= 0: return
