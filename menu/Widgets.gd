@@ -74,6 +74,11 @@ func _draw() -> void:
 func _icon(c: Vector2, w: float, col: Color) -> void:
 	var r := .45*w
 	match symbol:
+		"ascending","descending":
+			for i in 3:
+				var y:=c.y+(i-1)*r*.76
+				var span:=float(i if symbol=="ascending" else 2-i)
+				draw_line(Vector2(c.x-r,y),Vector2(c.x+r*(.03+.5*span),y),col,r*.4,true)
 		"book":
 			for side in [-1,1]:
 				var d := Vector2(side*r,0)

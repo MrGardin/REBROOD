@@ -110,7 +110,7 @@ func _create_egg() -> bool:
 		egg_display_size_px.y / texture_size.y
 	)
 	_egg_render_scale = Vector2.ONE * fit_scale
-	_landing_position = egg_offset + _get_random_spawn_offset()
+	_landing_position = _choose_landing(egg_offset + _get_random_spawn_offset())
 
 	_create_shadow()
 
@@ -129,6 +129,20 @@ func _create_egg() -> bool:
 
 	return true
 
+
+func _choose_landing(initial: Vector2) -> Vector2:
+	var quest:=get_tree().get_first_node_in_group("wave_quest")
+	if not quest or not is_instance_valid(quest.play): return initial
+	var play=quest.play
+	var desired:=to_global(initial)
+	var rect: Rect2=play.bounds.grow(87.)
+	if rect.has_point(desired) and play.free_landing(desired): return initial
+	# A deterministic spiral also handles the queen standing in the pond.
+	for i in 96:
+		var candidate:=desired+Vector2.from_angle(i*2.399963)*43.*sqrt(i+1.)
+		if rect.has_point(candidate) and play.free_landing(candidate):
+			return to_local(candidate)
+	return to_local(rect.get_center())
 
 func _get_random_spawn_offset() -> Vector2:
 	var min_radius: float = minf(

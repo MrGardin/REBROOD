@@ -31,6 +31,9 @@ func _ready() -> void:
 			else: failures+=1
 			await shop._on_continue_pressed()
 			while game._shop_transition_in_progress: await get_tree().process_frame
+			if laps==16 and not RunSession.run_completed:
+				var sp=game.enemy_spawner
+				if RobotChaser.targetable(sp.leader): sp.leader.runtime_stats.set_health(0.)
 	if laps!=16: failures+=1
 	print("PACE CHECKS ",laps," failures=",failures)
 	game.queue_free()

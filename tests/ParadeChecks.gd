@@ -60,10 +60,24 @@ func _ready() -> void:
 			var hp: float=sp.leader.runtime_stats.health
 			sp.leader.runtime_stats.take_damage(hp)
 			check(sp.leader.runtime_stats.health>hp*.6 and sp.leader.runtime_stats.guarding>0.,"burst guard")
+			if wave==16: sp._wave_active=false # Isolated despawn check. GardenFinale covers the live win.
 			sp.leader.runtime_stats.set_health(0.)
 			for f in 46: await get_tree().physics_frame
 			check(sp.leader_down and not is_instance_valid(sp.leader),"no leader respawn")
 	check(seen.size()==19,"complete roster")
+	sp.start_wave(7)
+	sp.set_process(false)
+	for other in get_tree().get_nodes_in_group("wave_spawned_enemies"): other.queue_free()
+	await get_tree().physics_frame
+	var runner:=sp.deploy(R.HORN,1,Vector2(-156.,0.))
+	var blocker:=sp.deploy(R.SCOUT,2,Vector2(-34.,9.))
+	blocker.set_physics_process(false)
+	runner.brain.move="ram"
+	runner.brain.charge=Vector2(500.,0.)
+	runner.brain.run=.64
+	for f in 33: await get_tree().physics_frame
+	check(runner.global_position.x>78. and absf(runner.global_position.y)<.2,"straight through teammate")
+	check(runner.collision_mask==2,"mask restored")
 	sp.start_wave(7)
 	var twin:=sp.deploy(R.PAIR,0,Vector2(240,0))
 	twin.runtime_stats.take_damage(9999)

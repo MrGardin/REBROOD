@@ -11,6 +11,8 @@ var slots: MutationSlotsController
 var board := Control.new()
 var index := -1
 var page := 0
+var by_stat:=false
+var reverse_order:=false
 var options: Array[Dictionary]=[]
 var portrait := preload("res://scripts/QueenPortrait.gd").new()
 var actions := Control.new()
@@ -74,7 +76,7 @@ func _paint() -> void:
 		U.text(board,Rect2(108,365,680,43),LocaleManager.text("BONUS" if RunSession.owned_hats.has(&"winter") else "LOCKED_HAT"),21)
 		U.text(board,Rect2(53,408,738,39),LocaleManager.text("PERKS"),20,U.UP)
 	else:
-		U.text(board,Rect2(46,80,752,40),LocaleManager.text("COPY_RULE"),20,U.UP)
+		U.text(board,Rect2(46,68,752,32),LocaleManager.text("COPY_RULE"),20,U.UP)
 		if options.is_empty():
 			U.stamp(board,ORNAMENT,Rect2(338,136,168,168))
 			U.text(board,Rect2(66,324,712,53),LocaleManager.text("NO_ORB"),23)
@@ -105,16 +107,25 @@ func _refresh() -> void:
 				W.picture_on(b,"Lock",Rect2(68,47,39,39),preload("res://art/shop/icon_lock.png"))
 		return
 	options=slots.copy_options()
+	if not options.is_empty():
+		options.sort_custom(_precedes)
+		for i in 2:
+			var active:=by_stat==(i==1)
+			var key: String=["BY_RARITY","BY_STAT"][i]
+			var button:=W.make(actions,Rect2(109+321*i,105,305,34),key,W.GREEN if active else W.OCEAN,17,"",_sort.bind(i==1))
+			button.caption=LocaleManager.text(key)
+			if active: button.symbol="ascending" if reverse_order else "descending"
+	page=clampi(page,0,maxi(0,ceili(options.size()/float(PAGE))-1))
 	for i in mini(PAGE,options.size()-page*PAGE):
 		var choice := options[page*PAGE+i]
-		var pos := Vector2(49+380*(i%2),129+76*floori(i/2.))
-		var btn:=W.make(actions,Rect2(pos,Vector2(364,65)),"Source"+str(i),Color("513856"),18,"",_choose.bind(choice.record))
+		var pos := Vector2(49+380*(i%2),152+72*floori(i/2.))
+		var btn:=W.make(actions,Rect2(pos,Vector2(364,61)),"Source"+str(i),Color("513856"),18,"",_choose.bind(choice.record))
 		_source_label(btn,choice)
 		if i==0: btn.grab_focus()
 	if page>0:
-		W.make(actions,Rect2(161,450,61,44),"Prev",W.OCEAN,24,"",_page.bind(-1)).caption="<"
+		W.make(actions,Rect2(161,450,61,44),"Prev",W.OCEAN,24,"left",_page.bind(-1))
 	if (page+1)*PAGE<options.size():
-		W.make(actions,Rect2(626,450,61,44),"Next",W.OCEAN,24,"",_page.bind(1)).caption=">"
+		W.make(actions,Rect2(626,450,61,44),"Next",W.OCEAN,24,"right",_page.bind(1))
 
 func _hat_label(b: Button,i: int,active: bool) -> void:
 	W.picture_on(b,"HatArt",Rect2(14,9,90,73),HAT if i else CROWN)
@@ -133,6 +144,26 @@ func _source_label(b: Button,choice: Dictionary) -> void:
 func _wear(key: StringName) -> void:
 	RunSession.wear(key)
 	_refresh()
+
+func _sort(stat: bool) -> void:
+	reverse_order=not reverse_order if by_stat==stat else false
+	by_stat=stat
+	page=0
+	_refresh()
+	actions.get_node("BY_STAT" if by_stat else "BY_RARITY").grab_focus()
+
+func _precedes(a: Dictionary,b: Dictionary) -> bool:
+	var x: Dictionary=a.record
+	var y: Dictionary=b.record
+	var i:=MutationSockets.PARAMETERS.find(x.parameter)
+	var j:=MutationSockets.PARAMETERS.find(y.parameter)
+	if by_stat and i!=j: return i>j if reverse_order else i<j
+	if x.tier!=y.tier: return x.tier<y.tier if reverse_order and not by_stat else x.tier>y.tier
+	if i!=j: return i<j
+	if x.value!=y.value: return x.value>y.value
+	if x.growth!=y.growth: return x.growth>y.growth
+	if a.id!=b.id: return str(a.id)<str(b.id)
+	return a.slot<b.slot
 
 func _page(direction: int) -> void:
 	page+=direction

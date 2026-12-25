@@ -33,11 +33,14 @@ var attacks:=0
 var flight:={}
 var path:=PackedVector2Array()
 var tagged:={}
-# The little couriers have no combat collider. The queen can always complete
-# an enclosure, even if a late-game swarm clears enemies before they arrive.
-var couriers: Array[Vector2]=[]
-var courier_clock:=0.
-var last_progress:=0.
+var scraps: Array[Dictionary]=[]
+var props: Array[Node2D]=[]
+var surface: Node2D
+var ribbon: Node2D
+var bite:=0.
+var roll:=0.
+var spin:=0.
+var ending:=false
 var random:=RandomNumberGenerator.new()
 var waves:=0
 var end_time:=0.
@@ -58,7 +61,7 @@ func begin(controller, id: int, wave: int) -> void:
 	z_index=2030
 	add_child(floor_layer)
 	floor_layer.z_as_relative=false
-	floor_layer.z_index=-3050
+	floor_layer.z_index=-3300
 	floor_layer.draw.connect(_ground)
 	angle=random.randf_range(0,TAU)
 	home=point(player,330,angle)
@@ -73,6 +76,7 @@ func begin(controller, id: int, wave: int) -> void:
 		J.BROTHER:
 			home=point(player,670+factor*680,angle)
 			pos=point(player,605+factor*670,angle+PI)
+			angle=0.
 		J.RAM:
 			_start_ram()
 		J.THIEF:
@@ -87,8 +91,10 @@ func begin(controller, id: int, wave: int) -> void:
 			home=point(player,245,angle)
 			_supply()
 		J.LOOP:
+			q.arena.enemy_spawner.wrecked.connect(_mark_scrap)
 			path.append(player)
 	_update_pins()
+	_prepare_art()
 
 func point(origin: Vector2, radius: float, rad: float) -> Vector2:
 	return (origin+Vector2.from_angle(rad)*radius).clamp(bounds.position,bounds.end)
@@ -102,31 +108,7 @@ func _enemies() -> Array:
 func fx(id: String, a: Vector2, b: Vector2, span:=.52, art:=16) -> void:
 	events.append({"key":id,"a":a,"b":b,"span":span,"life":0.,"art":art})
 
-func _couriers(dt: float) -> void:
-	courier_clock-=dt
-	if courier_clock<=0. and couriers.size()<3 and t-last_progress>2.5:
-		var spawn:=point(player,316.,angle)
-		if near(spawn,175.): spawn=point(player,316.,angle+PI)
-		couriers.append(spawn)
-		angle+=2.4
-		courier_clock=2.28 if kind==J.COIL else 3.25
-	for i in couriers.size():
-		var diff:=player-couriers[i]
-		var dir:=diff.normalized()
-		var speed:=clampf((diff.length()-60.)*1.8,0.,118.)
-		var drift:=dir.orthogonal()*sin(2.1*t+i*2.)*31.
-		for j in i:
-			var offset:=couriers[i]-couriers[j]
-			drift+=offset.normalized()*maxf(0.,60.-offset.length())*2.
-		couriers[i]=(couriers[i]+(dir*speed+drift)*dt).clamp(bounds.position,bounds.end)
-
-func _discharge(i: int) -> void:
-	var at: Vector2=couriers.pop_at(i)
-	fx("stars",at,at,.54,21)
-	fx("burst",at,at,.51)
-
 func reward(n:=1) -> void:
-	last_progress=t
 	score=mini(goal,score+n)
 	flash=1.
 	Foley.cue("collect")
@@ -144,7 +126,6 @@ func step(dt: float) -> int:
 		events[i].life+=dt
 		if events[i].life>=events[i].span: events.remove_at(i)
 	if score<goal:
-		if kind in [J.LOOP,J.COIL]: _couriers(dt)
 		match kind:
 			J.DUCK: _duck(dt)
 			J.CATCH: _catch(dt)
@@ -156,9 +137,13 @@ func step(dt: float) -> int:
 			J.BUBBLE: _push(dt,true)
 			J.GARDEN,J.FISH: _deliver()
 		_update_pins()
+	elif kind==J.GARDEN and not ending:
+		bite=maxf(0.,bite-dt)
+		if cooldown<=0.: _devour()
 	else:
 		modulate.a=1.-smoothstep(1.,1.55,t-end_time)
 		if modulate.a<=0.: hide()
+	_sort_props()
 	queue_redraw()
 	floor_layer.queue_redraw()
 	return score
@@ -210,7 +195,7 @@ func _catch(dt: float) -> void:
 	if flight.is_empty(): return
 	flight.elapsed+=dt
 	var f: float=flight.elapsed/flight.time
-	if not flight.taken and f>=.64 and f<=1.12 and near(pos,74):
+	if not flight.taken and f>=.64 and f<=1.12 and ((player-pos)/Vector2(80.,53.)).length_squared()<=1.:
 		flight.taken=true
 		flight.lock=f
 		flight.grab=flight.from.lerp(pos,minf(1.,f))+Vector2.UP*4.*f*maxf(0.,1.-f)*150.
@@ -253,21 +238,28 @@ func _balloon() -> void:
 func _push(dt: float,bubble: bool) -> void:
 	# Use a soft inner fence. Enough room remains behind the target to turn it.
 	var dist:=player.distance_to(pos)
-	var reach:=105. if bubble else 114.
-	var limit:=152. if bubble else lerpf(82.,46.,factor)
+	var reach:=112. if bubble else 144.
+	var limit:=152. if bubble else lerpf(120.,95.,factor)
 	var away:=player.direction_to(pos)
 	if dist<reach:
 		# Resist walking through the middle. Tangential movement stays free.
 		if dist<reach*.75 and dist>.01:
 			hero.global_position=pos-away*reach*.75
 			player=hero.global_position
-		v=v.lerp(away*limit,1.-exp(-dt*10.))
+		if not bubble:
+			var toward:=pos.direction_to(home)
+			var assist:=smoothstep(.62,.97,away.dot(toward))
+			away=away.lerp(toward,.46*assist).normalized()
+		v=v.lerp(away*limit,1.-exp(-dt*(10. if bubble else 14.)))
 	else: v*=exp(-dt*(3.8 if bubble else 2.15))
 	var next:=pos+v*dt
 	if next.x<bounds.position.x or next.x>bounds.end.x: v.x*=-.74
 	if next.y<bounds.position.y or next.y>bounds.end.y: v.y*=-.74
 	pos=next.clamp(bounds.position,bounds.end)
+	roll+=dt*v.length()/73.
+	spin=lerpf(spin,clampf(v.length()/65.,0.,1.),1.-exp(-dt*10.))
 	angle+=dt*v.length()/73.*(-1. if v.x<0 else 1.)
+	if v.length()<8.: angle=lerp_angle(angle,0.,1.-exp(-5.*dt))
 	if bubble:
 		for spike in objects:
 			if near(spike,69.) and danger<=0.:
@@ -281,7 +273,7 @@ func _push(dt: float,bubble: bool) -> void:
 				if score<goal: _balloon()
 				break
 	else:
-		if pos.distance_to(home)<110.:
+		if pos.distance_to(home)<128.:
 			fx("jump",pos,home,.64,2)
 			fx("splash",home,home,.96)
 			Foley.cue("bot_bubble")
@@ -403,18 +395,11 @@ func _shock(dt: float) -> void:
 		held=false
 		Foley.cue("drop")
 		return
-	for i in range(couriers.size()-1,-1,-1):
-		var foot:=Geometry2D.get_closest_point_to_segment(couriers[i],home,player)
-		if foot.distance_to(couriers[i])<43.:
-			_discharge(i)
-			Foley.cue("spark")
-			reward()
-			if score>=goal: return
 	for bot in _enemies():
 		var id: int=bot.get_instance_id()
 		if t<tagged.get(id,-10.)+3.2: continue
-		var foot:=Geometry2D.get_closest_point_to_segment(bot.global_position,home,player)
-		if foot.distance_to(bot.global_position)<26.+bot.visual.width*.21:
+		var foot:=Geometry2D.get_closest_point_to_segment(bot.global_position,home-Vector2(0,62),socket())
+		if foot.distance_to(bot.global_position)<34.+bot.visual.width*.30:
 			tagged[id]=t
 			_stun(bot,1.6)
 			fx("zap",foot,bot.global_position,.39)
@@ -426,7 +411,15 @@ func _stun(bot, span: float) -> void:
 	bot.quest_stun=span*(.27 if bot.rank>0 else 1.)
 	bot.visual.bump()
 
+# If the swarm beats the queen to a target, its chip remains catchable
+# for this loop only. No extra combatant, XP or second kill is generated.
+func _mark_scrap(at: Vector2) -> void:
+	if score<goal and path.size()>1 and at.distance_to(player)<410.:
+		scraps.append({"at":at,"until":t+4.})
+		if scraps.size()>36: scraps.pop_front()
+
 func _loop() -> void:
+	while not scraps.is_empty() and scraps[0].until<=t: scraps.pop_front()
 	if path.is_empty():
 		path.append(player)
 		return
@@ -434,6 +427,7 @@ func _loop() -> void:
 	var dist:=last.distance_to(player)
 	if dist<9: return
 	if dist>110:
+		scraps.clear()
 		path=PackedVector2Array([player])
 		return
 	for i in range(path.size()-10,-1,-1):
@@ -443,16 +437,17 @@ func _loop() -> void:
 		var polygon:=path.slice(i+1)
 		polygon.append(at)
 		var n:=0
-		for j in range(couriers.size()-1,-1,-1):
-			if Geometry2D.is_point_in_polygon(couriers[j],polygon):
-				_discharge(j)
+		for chip in scraps:
+			if Geometry2D.is_point_in_polygon(chip.at,polygon):
 				n+=1
+				fx("burst",chip.at,chip.at,.36)
 		for bot in _enemies():
 			if not Geometry2D.is_point_in_polygon(bot.global_position,polygon): continue
 			n+=1
 			_stun(bot,1.95)
 			bot.runtime_stats.take_damage(93+waves*20)
 			fx("burst",bot.global_position,bot.global_position,.41)
+		scraps.clear()
 		events.append({"key":"loop","points":polygon,"span":.61,"life":0.})
 		if n>0: reward(n)
 		Foley.cue("nectar")
@@ -473,29 +468,102 @@ func _deliver() -> void:
 		fx("burst",pos,pos,.36)
 	elif held and near(home,105):
 		held=false
-		cooldown=.58
+		cooldown=.73
 		var fish:=kind==J.FISH
-		fx("return" if fish else "pour",player+Vector2(41,4),home,.5,5 if fish else 6)
+		fx("return" if fish else "pour",carry_point(),home,.56 if fish else .72,5 if fish else 6)
+		events.back()["mirror"]=tail_sign()
 		Foley.cue("pup_chirp" if fish else "bot_bubble")
 		reward()
 		if score<goal: _supply()
 		elif fish:
 			Foley.cue("pup_laugh")
-		else: _devour()
+		else: cooldown=.74
 
 func _devour() -> void:
-	var bots:=_enemies()
-	if bots.is_empty(): return
-	var bot=bots[random.randi_range(0,bots.size()-1)]
+	# Search locally. No bosses, converted robots or webbed targets.
+	var bot: RobotChaser
+	var radius:=495.
+	for candidate in _enemies():
+		if candidate.rank!=0: continue
+		var d:=home.distance_to(candidate.global_position)
+		if d<radius:
+			bot=candidate
+			radius=d
+	cooldown=.24
+	if not bot: return
+	bite=1.
+	cooldown=3.6
 	eaten=bot.kind
-	var at: Vector2=bot.global_position
-	var texture: Texture2D=bot.visual.texture
-	var w: float=bot.visual.width
-	events.append({"key":"eat","life":0.,"span":.8,"a":at,"b":home+Vector2.UP*46,"tex":texture,"width":w})
+	events.append({"key":"eat","life":0.,"span":.72,"a":bot.global_position,"b":home+Vector2(-18,-60),"tex":bot.visual.texture,"width":bot.visual.width})
 	bot.hide()
-	# Bypass only the burst shield. The normal death signal owns the boss state and XP.
 	bot.runtime_stats.set_health(0.)
 	Foley.cue("feed")
+
+func socket() -> Vector2:
+	return player+Vector2(34.*tail_sign(),13.)
+
+func tail_sign() -> float:
+	return -float(hero.get_node("Visual").facing)
+
+func carry_point() -> Vector2:
+	var visual:=hero.get_node("Visual") as QueenVisual
+	# The neck joint follows the stride and already mirrors with the queen.
+	return visual.doll.neck.to_global(Vector2(-85.,177. if kind==J.FISH else 199.))
+
+func _prepare_art() -> void:
+	if kind in [J.FISH,J.DUCK,J.BROTHER]:
+		surface=preload("Water.gd").new()
+		add_child(surface)
+		surface.position=home
+	elif kind==J.LOOP:
+		ribbon=preload("Ribbon.gd").new()
+		add_child(ribbon)
+	for i in 5:
+		var node:=Node2D.new()
+		node.z_as_relative=false
+		node.draw.connect(_draw_prop.bind(node,i))
+		props.append(node)
+		add_child(node)
+	_sort_props()
+
+func _draw_prop(node: Node2D,i: int) -> void:
+	P.prop(node,self,i)
+
+func _sort_props() -> void:
+	if surface: surface.advance(t,flash)
+	if ribbon: ribbon.advance(path,events)
+	var feet: Array=[]
+	match kind:
+		J.DUCK:
+			for kid in objects: feet.append(kid.y+26.)
+			for kid in kids: feet.append(kid.y+24.)
+		J.BROTHER: feet=[pos.y+58.]
+		J.RAM: feet=[home.y+44.,pos.y+37.]
+		J.THIEF: feet=[pos.y+37.]
+		J.COIL: feet=[home.y+26.,pos.y+26.]
+		J.BUBBLE:
+			for spike in objects: feet.append(spike.y+25.)
+			feet.append(pos.y+48.)
+		J.GARDEN: feet=[home.y+26.,pos.y+25.,hero.z_index+1]
+		J.FISH: feet=[home.y+264.*A.waterline(t),pos.y+25.,hero.z_index+1]
+	for i in props.size():
+		var node:=props[i]
+		node.visible=i<feet.size()
+		if node.visible:
+			node.z_index=clampi(int(feet[i]),-3000,3000)
+			node.queue_redraw()
+
+# Footprints include room for half the egg. The quest does not own eggs.
+func free_landing(point_world: Vector2) -> bool:
+	if not visible or ending: return true
+	if kind in [J.FISH,J.DUCK,J.BROTHER] and ((point_world-home)/Vector2(168,119)).length_squared()<1.: return false
+	if kind in [J.GARDEN,J.RAM,J.COIL] and point_world.distance_to(home)<118.: return false
+	for obj in objects:
+		if point_world.distance_to(obj)<93.: return false
+	if kind==J.DUCK or kind==J.LOOP: return true
+	if kind==J.CATCH and flight.is_empty(): return true
+	if kind in [J.GARDEN,J.FISH] and held: return true
+	return point_world.distance_to(pos)>=(125. if kind==J.BROTHER else 94.)
 
 func _update_pins() -> void:
 	pins.clear()
@@ -521,6 +589,7 @@ func _update_pins() -> void:
 			pins=[[home,22 if kind==J.FISH else 8+floori(3.*score/goal)]] if held else [[pos,5 if kind==J.FISH else 7]]
 
 func finish_effects() -> void:
+	ending=true
 	# The final shop suspends combat as soon as the reward is earned.
 	# Render the already committed jump / catch / bite during cleanup.
 	if is_in_group("rebound"): remove_from_group("rebound")

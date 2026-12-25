@@ -281,8 +281,9 @@ func close_shop_overlay(shop: Node) -> void:
 	if RunSession.final_stop:
 		RunSession.final_stop = false
 		wave_manager.resume_final()
+		forage.resume_garden()
 		enemy_spawner.start_wave(RunSession.current_wave,true)
-		if enemy_spawner.leader_down: wave_manager.call_deferred("_finish_wave")
+		if enemy_spawner.leader_down: final_victory()
 	elif wave_manager != null:
 		wave_manager.start_wave()
 
@@ -566,11 +567,12 @@ func _on_queen_died() -> void:
 	RunSession.finish_defeat()
 	get_tree().paused = true
 	# Contact damage can arrive during a physics query.
-	_show_defeat.call_deferred()
+	_show_results.call_deferred(false)
 
 
-func _show_defeat() -> void:
-	if not RunSession.defeated: return
+func _show_results(won: bool) -> void:
+	if not RunSession.run_completed or game_hud.has_node("Results"): return
+	if won: forage.stop(RunSession.current_wave)
 	game_hud._responsive_root.hide()
 	var shade := ColorRect.new()
 	shade.name = "Results"
@@ -580,22 +582,21 @@ func _show_defeat() -> void:
 	game_hud.add_child(shade)
 	var stats := _get_queen_stats()
 	var screen := preload("res://game/scripts/ui/Defeat.gd").new()
-	screen.setup(stats.level, stats.fatal_hit)
+	screen.setup(stats.level, stats.fatal_hit, won)
 	shade.add_child(screen)
 
 
+func final_victory() -> void:
+	if RunSession.run_completed or RunSession.current_wave!=RunSession.TOTAL_WAVES: return
+	if not wave_manager.is_wave_running or not enemy_spawner.leader_down: return
+	wave_manager.is_wave_running=false
+	wave_manager.set_process(false)
+	enemy_spawner._wave_active=false
+	enemy_spawner.set_process(false)
+	RunSession.final_stop=false
+	RunSession.finish_wave(RunSession.current_wave,_get_queen_stats().get_run_snapshot())
+	_victory()
+
 func _victory() -> void:
-	var layer := game_hud._responsive_root
-	var end := ColorRect.new()
-	end.color = Color("1c0f23a8")
-	end.size = Vector2(1920,1080)
-	layer.add_child(end)
-	var heading := HUDFactory.make_label(LocaleManager.text("VICTORY"),60,BroodUI.PAPER)
-	heading.position = Vector2(360,312)
-	heading.size = Vector2(1200,104)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	end.add_child(heading)
-	var button := preload("res://menu/Widgets.gd").make(end,Rect2(690,681,540,82),"Home",Color("297468"),34,"play",func(): get_tree().change_scene_to_file("res://menu/Title.tscn"))
-	button.caption = LocaleManager.text("HOME")
-	button.grab_focus()
-	Foley.cue("unlock")
+	get_tree().paused=true
+	_show_results.call_deferred(true)

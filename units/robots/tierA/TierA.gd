@@ -54,10 +54,10 @@ func _ready() -> void:
 		var level: int=director.number-1
 		runtime_stats.set_max_health(roundf(R.hp(kind,director.number)*B.HP[mode]*.01*(.34 if mini else 1.)),true)
 		if rank>0:
-			runtime_stats.shell_rate=runtime_stats.max_health*(.042 if rank==2 else .086)
+			runtime_stats.shell_rate=runtime_stats.max_health*(.030 if rank==2 else .061)
 			runtime_stats.reserve=runtime_stats.shell_rate
-		runtime_stats.damage=roundf((d[2]+(0 if rank else level*1.32))*B.HIT[mode]*.01*(.69 if mini else 1.))
-		runtime_stats.move_speed=(d[3]+(0 if rank else level*1.5))*B.SPEED[mode]*.01
+		runtime_stats.damage=roundf((d[2] if rank else d[2]*1.27+level*1.8)*B.HIT[mode]*.01*(.69 if mini else 1.))
+		runtime_stats.move_speed=(d[3]+(0 if rank else 12.+level*2.0))*B.SPEED[mode]*.01
 		runtime_stats.experience_reward=0 if mini else d[4]
 		var disk:=CircleShape2D.new()
 		disk.radius=visual.width*(.22 if rank==2 else .249)
@@ -230,12 +230,13 @@ func _on_died() -> void:
 			Foley.cue("bot_twins")
 			director.helpers.call_deferred(global_position,R.SCOUT,2)
 	if is_instance_valid(ailments): ailments.on_kill()
-	if is_in_group("wave_spawned_enemies") and not RunSession.shop_pending:
+	if is_in_group("wave_spawned_enemies") and not RunSession.shop_pending and not RunSession.run_completed:
 		var queen := get_tree().get_first_node_in_group("queen")
 		if queen:
 			var stats := queen.get_node_or_null("QueenRuntimeStats") as QueenRuntimeStats
 			if stats and not stats.is_dead():
 				RunSession.robots_destroyed += 1
+				if is_instance_valid(director): director.wrecked.emit(global_position)
 				stats.add_experience(runtime_stats.experience_reward)
 	velocity = Vector2.ZERO
 	set_physics_process(false)

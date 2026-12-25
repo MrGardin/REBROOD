@@ -19,13 +19,13 @@ const DATA := [
 	[86, 116, 32, 109, 2, 5.4],
 	[84, 110, 32, 143, 2, 4.6],
 	[98, 163, 28, 71, 3, 6.4],
-	[187, 880, 56, 97, 9, 3.6],
-	[204, 2200, 64, 115, 13, 3.3],
-	[220, 4300, 75, 96, 18, 3.0],
-	[350, 8200, 87, 110, 30, 2.9],
+	[187, 1450, 67, 97, 9, 3.6],
+	[204, 4100, 79, 115, 13, 3.3],
+	[220, 8800, 93, 96, 18, 3.0],
+	[350, 18600, 110, 110, 30, 2.9],
 ]
 # Each slot is a sustained population target. Support units are deliberately scarce.
-const WAVES := [
+const MIX := [
 	[SCOUT, SCOUT, SCOUT, SCOUT, SCOUT],
 	[SCOUT, FIN, SCOUT, FIN, SCOUT],
 	[SCOUT, HORN, FIN, SCOUT, HARE, SCOUT],
@@ -47,4 +47,19 @@ const LEADERS := {4:STAG,8:BEE,12:SPIDER,16:TIDE}
 
 static func hp(kind: int, wave: int) -> float:
 	var level := maxf(0,wave-2)
-	return roundf(DATA[kind][1]*(1.0 if kind>=STAG else 1.0+.05*level+.011*level*level))
+	return roundf(DATA[kind][1]*(1.0 if kind>=STAG else 1.20+.066*level+.014*level*level))
+
+# Keep the specialist mix. Fill the ranks with runners, not dozens of healers.
+const POPULATION := [15,18,21,18,25,29,33,28,38,42,46,39,51,56,62,52]
+static var WAVES := build_waves()
+
+static func build_waves() -> Array:
+	var waves: Array=[]
+	for i in MIX.size():
+		var row: Array=MIX[i].duplicate()
+		var line: Array=[SCOUT,SCOUT,FIN if i>=1 else SCOUT,SCOUT,
+			HORN if i>=2 else SCOUT,HARE if i>=2 else SCOUT,FIN if i>=1 else SCOUT]
+		while row.size()<POPULATION[i]:
+			row.append(line[(row.size()+i)%line.size()])
+		waves.append(row)
+	return waves

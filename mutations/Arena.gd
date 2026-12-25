@@ -7,6 +7,7 @@ const PULL := 285.0
 const CELL := 150.0
 var events: Array = []
 var cells := {}
+var mine_cells: Dictionary={}
 var frame := -1
 var fx = FX.new()
 
@@ -18,15 +19,36 @@ func _ready() -> void:
 func valid(r) -> bool:
 	return RobotChaser.targetable(r)
 
-func nearby(p: Vector2, radius: float) -> Array:
+func _index() -> void:
 	if frame!=Engine.get_physics_frames():
 		frame = Engine.get_physics_frames()
 		cells.clear()
+		mine_cells.clear()
 		for r in get_tree().get_nodes_in_group(&"enemies"):
 			if r is RobotChaser and valid(r):
 				var key := Vector2i((r.global_position/CELL).floor())
 				if not cells.has(key): cells[key] = []
 				cells[key].append(r)
+				# Each enemy occupies at most four trigger buckets. Only
+				# buckets that can contain a mine within 43px are visited.
+				var center: Vector2=r.global_position
+				var first:=Vector2i(((center-Vector2(43,43))/86.).floor())
+				for dx in 2:
+					for dy in 2:
+						var tile:=first+Vector2i(dx,dy)
+						if not mine_cells.has(tile): mine_cells[tile]=[]
+						mine_cells[tile].append(r)
+
+func _trigger(p: Vector2) -> bool:
+	_index()
+	var bucket=mine_cells.get(Vector2i((p/86.).floor()))
+	if bucket==null: return false
+	for r in bucket:
+		if is_instance_valid(r) and p.distance_squared_to(r.global_position)<=1849. and valid(r): return true
+	return false
+
+func nearby(p: Vector2, radius: float) -> Array:
+	_index()
 	var out := []
 	var lo := Vector2i(((p-Vector2.ONE*radius)/CELL).floor())
 	var hi := Vector2i(((p+Vector2.ONE*radius)/CELL).floor())
@@ -35,7 +57,7 @@ func nearby(p: Vector2, radius: float) -> Array:
 			var key := Vector2i(x,y)
 			if not cells.has(key): continue
 			for r in cells[key]:
-				if valid(r) and p.distance_squared_to(r.global_position)<=radius*radius: out.append(r)
+				if is_instance_valid(r) and p.distance_squared_to(r.global_position)<=radius*radius and valid(r): out.append(r)
 	return out
 
 func closest(p: Vector2, radius: float) -> Array:
@@ -159,7 +181,7 @@ func advance(e,dt: float,pulls: Dictionary) -> bool:
 				if e.bits & S.WAVE: well(e.u,e.bits,e.p,e.power) # DOCX 19
 				if e.bits & S.MINE: cluster(e,42)
 		"mine":
-			if e.age>=0.19 and not nearby(e.p,43).is_empty():
+			if e.age>=0.19 and _trigger(e.p):
 				burst(e,66,0.52)
 				return false
 		"wave":

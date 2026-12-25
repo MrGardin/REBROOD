@@ -44,7 +44,20 @@ func trail(a: Vector2,b: Vector2) -> void:
 	if a.distance_squared_to(b)>0.9: emit((a+b)*0.5,37,8,0.24,(b-a).normalized()*9)
 
 func render(events: Array,dt: float) -> void:
-	live=events
+	# Coincident decals share a visual. The combat list is never
+	# modified, so each trigger, explosion and damage event remains live.
+	live=[]
+	var visible_cells: Dictionary={}
+	for e in events:
+		if e.kind=="mine" or e.kind=="well":
+			var spacing:=23. if e.kind=="mine" else 56.
+			var tile:=Vector2i((e.p/spacing).floor())
+			var key:=Vector3i(tile.x,tile.y,IDS[e.kind])
+			if visible_cells.has(key):
+				live[visible_cells[key]]=e
+				continue
+			visible_cells[key]=live.size()
+		live.append(e)
 	elapsed+=dt
 	for i in range(sparks.size()-1,-1,-1):
 		var f: Array=sparks[i]
@@ -68,6 +81,8 @@ func paint() -> void:
 	for e in live:
 		var t: float = e.age/e.life
 		var id: int = IDS[e.kind]
+		if drawing_floor and id==0: continue
+		if not drawing_floor and id in [2,4]: continue
 		var seed_value := fposmod(float(e.start.x)*0.013,1.0)
 		var radius: float = e.radius*1.14
 		var angle := 0.0

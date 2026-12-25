@@ -97,6 +97,11 @@ func set_overlay(active: bool) -> void:
 func stop(_wave: int) -> void:
 	dismiss()
 	if is_instance_valid(play):
+		if RunSession.final_stop and finished and kind==J.GARDEN:
+			play.hide()
+			hide()
+			set_process(false)
+			return
 		if play.is_in_group("rebound"): play.remove_from_group("rebound")
 		if finished and play.visible and play.t-play.end_time<1.:
 			play.finish_effects()
@@ -108,6 +113,11 @@ func stop(_wave: int) -> void:
 	hide()
 	set_process(false)
 
+func resume_garden() -> void:
+	if is_instance_valid(play) and kind==J.GARDEN and finished:
+		play.show()
+		set_process(true)
+
 func _process(dt: float) -> void:
 	if intro or not manager.is_wave_running: return
 	elapsed += dt
@@ -118,7 +128,7 @@ func _process(dt: float) -> void:
 	elif not finished:
 		field.ink.set_shader_parameter("age",elapsed)
 		field.trace(queen.global_position)
-		progress=mini(need,floori(100.0*field.covered/field.area))
+		progress=clampi(floori(100.0*field.covered/field.area),int(field.covered>0),need)
 	if not finished and count!=progress:
 		if play or floori(progress/25.)>floori(count/25.):
 			pulse=1
@@ -141,9 +151,7 @@ func _draw() -> void:
 	var icon := Vector2(1660,94)
 	draw_style_box(UI.box(Color("382030e6"),UI.INK,19,4,3),Rect2(1646,54,246,83))
 	draw_style_box(UI.box(Color.TRANSPARENT,UI.RIM,15,2),Rect2(1650,58,238,75))
-	draw_circle(icon,46,UI.INK,true,-1,true)
-	draw_circle(icon,42,UI.RIM,true,-1,true)
-	draw_circle(icon,39,Color("265955"),true,-1,true)
+	preload("res://menu/Widgets.gd").relief(self,Rect2(icon-Vector2(41,41),Vector2(82,82)),Color("275a58"),UI.RIM,21,5)
 	A.pic(self,J.MARKS[kind],icon,68*k)
 	var pt := Vector2(1706,98)
 	var label := J.progress(kind,count,need)
@@ -176,16 +184,11 @@ func _arrow(p: Vector2,art: int,used: Array[Vector2]) -> void:
 		else: center.x+=-96. if edge.x>0 else 96.
 	used.append(center)
 	var angle := (p-center).angle()
-	draw_circle(center+Vector2.DOWN*4,36,UI.CAST,true,-1,true)
-	for layer in [[36,UI.INK],[32,UI.RIM],[29,Color("23524b")]]:
-		draw_circle(center,layer[0],layer[1],true,-1,true)
-	draw_set_transform(center,angle)
-	var nose := 51+3*sin(5*elapsed)
-	var points := PackedVector2Array([Vector2(nose-10,-14),Vector2(nose,0),Vector2(nose-10,14)])
-	draw_polyline(points,UI.INK,13,true)
-	draw_polyline(points,Color("ffdf8d"),6,true)
-	draw_set_transform(Vector2.ZERO)
-	A.pic(self,art,center,50.)
+	var dir:=Vector2.from_angle(angle)
+	var nose:=center+dir*(44.+3.*sin(elapsed*4.))
+	A.pic(self,28,nose,42.,angle-PI*.5)
+	preload("res://menu/Widgets.gd").relief(self,Rect2(center-Vector2(32,32),Vector2(64,64)),Color("2c5e57"),UI.RIM,15,4)
+	A.pic(self,art,center,49.)
 
 func _nectar() -> void:
 	field.reset(queen.global_position,duration)

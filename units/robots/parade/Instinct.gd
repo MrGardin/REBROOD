@@ -46,6 +46,7 @@ func tick(dt: float) -> void:
 	var dir:=diff.normalized()
 	var stats: RobotRuntimeStats=unit.runtime_stats
 	stats.guarding=maxf(0.,stats.guarding-dt)
+	stats.reserve_overflow=minf(stats.shell_rate*.28,stats.reserve_overflow+dt*stats.shell_rate*.28)
 	stats.reserve=minf(stats.shell_rate,stats.reserve+dt*stats.shell_rate)
 	fast=unit.rank>0 and stats.health<stats.max_health*.5
 	time+=dt
@@ -63,7 +64,12 @@ func tick(dt: float) -> void:
 		run=maxf(0.,run-dt)
 		art.surge=.82
 		if move=="hop": art.lift=sin(PI*run/stride)*54.
+		# The border has bit 128. Robots share bit 2. Ignore that bit
+		# only during the committed dash, preserving area hit detection.
+		var previous_mask: int=unit.collision_mask
+		unit.collision_mask=128
 		_walk(charge)
+		unit.collision_mask=previous_mask
 		if run<=0.:
 			art.lift=0.
 			rest=.42 if unit.rank else .24
@@ -92,6 +98,11 @@ func tick(dt: float) -> void:
 			var reach:=305. if kind in [R.CURL,R.BEE] else 237.
 			if dist<reach+65.:
 				walk=(dir*clampf((dist-reach)/80.,-.45,1.)+dir.orthogonal()*.64*sign_x)
+		R.SCOUT:
+			# A subset cuts across a predictable route. Reversing direction
+			# leaves their flank exposed. Never redirect an ongoing charge.
+			if unit.get_meta("wave_spawn_entry_index",0)%4==0:
+				walk=(diff+world.heading*minf(1.48,dist/225.)).normalized()
 		R.FIN,R.RAY: walk=dir.rotated(.48*sin(time*4.4))
 		R.SHELL: speed*=.5 if fortify>0. else 1.
 		R.PINCH:
@@ -158,7 +169,7 @@ func _fire() -> void:
 	var here: Vector2=unit.global_position
 	stage.tell(unit,move,aim)
 	sequence+=1
-	wait=R.DATA[kind][5]*(.81 if fast else 1.)
+	wait=R.DATA[kind][5]*(.74 if fast else .9)
 	rest=.23
 	match move:
 		"ram","skim","hop":

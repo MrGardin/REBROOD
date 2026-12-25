@@ -1,7 +1,7 @@
 extends Node2D
 ## Distances are measured on the ground plane. Projection only happens at
 ## the boundary between that plane and the rest of the 2D game.
-const BRUSH := 40.0
+const BRUSH := 34.0
 const CELL := 2.0
 const PLANE := Vector2(1.0,0.66)
 const PAD := 26.0
@@ -36,7 +36,7 @@ func reset(center: Vector2, seconds: float) -> void:
 	if fade and fade.is_valid(): fade.kill()
 	modulate.a = 1.0
 	global_position = center
-	var n := roundi(663.0 * sqrt(seconds / 37.0) / CELL)
+	var n := roundi(718.0 * sqrt(seconds / 37.0) / CELL)
 	radius = n * CELL * .5
 	mask = Image.create(n,n,false,Image.FORMAT_L8)
 	mask.fill(Color.BLACK)

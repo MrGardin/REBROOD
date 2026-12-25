@@ -83,6 +83,11 @@ func set_timer_seconds(seconds: float) -> void:
 	if _timer_label == null:
 		return
 	var total_seconds := maxi(int(seconds), 0)
+	if _current_wave==RunSession.TOTAL_WAVES and seconds<=0.:
+		_stop_danger()
+		_timer_label.text=LocaleManager.text("OVERTIME")
+		_last_second=-1
+		return
 	if total_seconds==_last_second: return
 	_last_second=total_seconds
 	var minutes := floori(float(total_seconds) / 60.0)

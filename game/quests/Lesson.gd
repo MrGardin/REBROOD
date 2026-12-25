@@ -39,7 +39,7 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 					A.pic(c,16,p.lerp(right,f)-Vector2.DOWN*sin(PI*f)*48.,33.*(1.-f),tilt)
 		J.CATCH:
 			A.pic(c,21,left,49.)
-			A.oval(c,right,32.,.55,Color("ffe385"),3.)
+			A.pic(c,27,right,69.,0.,Vector2(1,.86))
 			queen=mid.lerp(right,smoothstep(.21,.58,t))
 			var h:=smoothstep(.08,.69,t)
 			A.pic(c,17,queen,57.,tilt,Vector2(-1,1))
@@ -50,10 +50,10 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 		J.BROTHER:
 			A.pond(c,right,79.,clock,false)
 			queen=left.lerp(right-Vector2(54,0),u)
-			A.pic(c,2,queen+Vector2(52,-37*sin(PI*f)),67.*(1.-f),TAU*u)
+			A.pic(c,29 if u>.02 else 2,queen+Vector2(52,-37*sin(PI*f)),67.*(1.-f),TAU*u)
 		J.RAM:
 			queen=right+Vector2(-3,-58*smoothstep(.31,.48,t))
-			if t<.43: c.draw_line(left,right,Color("ff8c7d"),6.,true)
+			if t<.43: A.lane(c,left,right,t/.43,23.)
 			var h:=smoothstep(.43,.63,t)
 			A.pic(c,12,right,62.*(1.-f))
 			A.pic(c,20,left.lerp(right-Vector2(21,0),h),63.,tilt,Vector2(-1.,1.))
@@ -75,14 +75,14 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 		J.LOOP:
 			mid.y-=12.
 			A.pic(c,21,mid,52.,tilt)
-			c.draw_set_transform(mid,0,Vector2(1,.62))
-			c.draw_arc(Vector2.ZERO,75.,PI,PI+TAU*maxf(.001,u),44,Color("efaafa"),9.,true)
-			c.draw_set_transform(Vector2.ZERO)
+			for j in range(1+int(38*u)):
+				var at:=mid+Vector2.from_angle(PI+TAU*j/38.)*Vector2(75,46)
+				A.pic(c,23,at,16.,0.,Vector2(1,.74))
 			queen=mid+Vector2.from_angle(PI+TAU*u)*Vector2(75,46)
 			if u>.98: A.stars(c,mid-Vector2(0,31),clock,22.)
 		J.BUBBLE:
 			queen=left.lerp(mid,r)
-			A.pic(c,4,right,62.)
+			A.pic(c,4,right,62.,tilt)
 			if t<.59: A.bubble(c,queen+Vector2(43,-3),53.,clock)
 			else:
 				A.oval(c,right-Vector2(32,3),27.+14.*f,.95,Color(1,1,1,1.-f),2.)
@@ -92,9 +92,12 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 			queen=mid.lerp(left,smoothstep(.05,.29,t)).lerp(right-Vector2(36,0),smoothstep(.32,.69,t))
 			if fish: A.pond(c,right,78.,clock,true,sin(PI*f))
 			else: A.pic(c,8+floori(3.*f),right,61.)
+			queen.y-=hop*4.
+			A.pic(c,17,queen,57.,tilt,Vector2(-1,1))
 			if t<.26: A.pic(c,5 if fish else 7,left,42.)
 			else:
-				var prop: Vector2=(queen+Vector2(25,-21)).lerp(right,f)-Vector2(0,32*sin(f*PI))
-				A.pic(c,5 if fish else 6,prop,41.*(1.-f),-f)
+				var prop: Vector2=(queen+Vector2(16,14)).lerp(right,f)-Vector2(0,32*sin(f*PI))
+				A.pic(c,5 if fish else 6,prop,(24. if fish else 20.)*(1.-f),f,Vector2(-1,1))
 				if not fish: A.pic(c,7,right-Vector2(6,42*(1.-f)),19.*sin(PI*f))
+			return
 	A.pic(c,17,queen-Vector2.DOWN*hop*4.,57.,tilt,Vector2(-1,1))

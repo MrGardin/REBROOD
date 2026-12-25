@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(ground)
 	ground.draw.connect(_ground)
 
-func _stamp(canvas: Node2D, tile: int, point: Vector2, size: float, angle:=0., alpha:=1., ratio:=Vector2.ONE) -> void:
+static func _stamp(canvas: CanvasItem, tile: int, point: Vector2, size: float, angle:=0., alpha:=1., ratio:=Vector2.ONE) -> void:
 	if size<1. or alpha<=.01: return
 	var crop: Rect2=TILES[tile]
 	var span:=crop.size*(size/maxf(crop.size.x,crop.size.y))
@@ -88,7 +88,7 @@ func hit(bot, power: float, contact:=false) -> void:
 	if gate>0. or not RobotChaser.targetable(bot): return
 	var area:=queen.get_node("ContactDamageArea") as QueenContactDamageArea
 	if not area.monitoring or not area.is_inside_tree(): return
-	gate=.43
+	gate=.54
 	var dir: Vector2=queen.global_position.direction_to(bot.global_position)
 	if contact:
 		bot.visual.bump()

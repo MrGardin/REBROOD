@@ -152,7 +152,9 @@ func _ready() -> void:
 		print("WAVE ",wave," OK, inventory=",bag.loose.size()," queue=",bag.reserve.size())
 		if wave==16:
 			check(not q.visible and wm.get_wave_time_left()<=remaining and wm.get_wave_time_left()>remaining-1,"final wave resumes")
-			wm._finish_wave()
+			game.enemy_spawner._elapsed=3.
+			game.enemy_spawner._update_population_targets()
+			game.enemy_spawner.leader.runtime_stats.set_health(0.)
 			while not RunSession.run_completed: await get_tree().process_frame
 			check(not RunSession.shop_pending,"finish once")
 	game.queue_free()

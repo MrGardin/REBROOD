@@ -23,6 +23,7 @@ var move_speed: float = 100.0
 # Only the excess in a dense burst is reduced. Retain fractional damage.
 var shell_rate := 0.0
 var reserve := 0.0
+var reserve_overflow := 0.0
 var remainder := 0.0
 var guarding := 0.0
 var webbed := false
@@ -89,7 +90,10 @@ func take_damage(amount: float, critical: bool = false) -> void:
 		reserve-=normal
 		if normal<final_damage:
 			guarding=.23
-			var limited := normal+(final_damage-normal)*.035+remainder
+			# Burst overflow still benefits powerful builds, but cannot erase
+			# a leader in a single frame. Carry tiny hits across frames.
+			var limited := normal+minf((final_damage-normal)*.006,reserve_overflow)+remainder
+			reserve_overflow-=minf((final_damage-normal)*.006,reserve_overflow)
 			final_damage=floori(limited)
 			remainder=limited-final_damage
 			if final_damage==0: return

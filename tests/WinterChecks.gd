@@ -43,7 +43,7 @@ func _ready() -> void:
 	check(RunSession.difficulty==1 and game.forage.need==60,"base difficulty")
 	game.forage.dismiss()
 	var robot=game.enemy_spawner.deploy(0,0,game.queen.global_position+Vector2.RIGHT*450.)
-	check(robot.runtime_stats.max_health==80 and robot.runtime_stats.damage==34,"base enemies")
+	check(robot.runtime_stats.max_health==96 and robot.runtime_stats.damage==43,"base enemies")
 	RunSession.robots_destroyed=4
 	var stats: QueenRuntimeStats=game._get_queen_stats()
 	stats.set_health(103)
@@ -90,8 +90,17 @@ func _ready() -> void:
 	ctrl._start_drag(1,true)
 	await ctrl._finish_drag(false,ctrl._face_center(ctrl._slot_items[slot],0))
 	check(ctrl.copy_options().size()==1 and ctrl.copy_options()[0].id!=&"","attached source")
+	var common: Dictionary={"kind":"gain","parameter":&"damage","tier":0,"value":1,"growth":0}
+	ctrl.receive_prizes([common])
 	click(ctrl._inventory_slots[0])
 	check(shop.wardrobe.visible,"select from inventory")
+	check(shop.wardrobe.options[0].record.tier==2,"rarity descending")
+	click(shop.wardrobe.actions.get_node("BY_STAT"))
+	check(shop.wardrobe.options[0].record.parameter==&"damage","sort by parameter")
+	click(shop.wardrobe.actions.get_node("BY_STAT"))
+	check(shop.wardrobe.options[0].record.parameter==&"max_health","reverse parameter")
+	click(shop.wardrobe.actions.get_node("BY_RARITY"))
+	check(shop.wardrobe.options[0].record.tier==2,"return to rarity")
 	if shop.wardrobe.actions.has_node("Source0"):
 		check(shop.wardrobe.actions.get_node("Source0/Stat").text.contains("+9"),"copy label")
 		click(shop.wardrobe.actions.get_node("Source0"))

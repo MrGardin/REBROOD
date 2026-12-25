@@ -1,5 +1,5 @@
 extends RefCounted
-## The HUD and pause snapshot both show the actual area percentage up to the goal.
+## The same fraction drives both the pause card and HUD.
 const UI = preload("res://scripts/BroodUI.gd")
 static func bar(c: CanvasItem, rect: Rect2, value: int, goal: int) -> void:
 	c.draw_style_box(UI.box(UI.INK,UI.RIM,7,2),rect)

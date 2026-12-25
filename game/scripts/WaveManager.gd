@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 
 	_time_left = maxf(_time_left - delta, 0.0)
 	wave_time_changed.emit(_time_left)
-	if _time_left <= 0.0:
+	if _time_left <= 0.0 and _wave_number<TOTAL_WAVES:
 		_finish_wave()
 
 
@@ -70,7 +70,7 @@ func get_wave_time_left() -> float:
 
 
 func _finish_wave() -> void:
-	if _finished:
+	if _finished or _wave_number==TOTAL_WAVES:
 		return
 
 	_finished = true

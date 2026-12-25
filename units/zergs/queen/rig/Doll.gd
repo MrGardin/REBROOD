@@ -66,7 +66,7 @@ func _init() -> void:
 	head.add_child(headdress)
 	hat = _sprite(headdress,"Hat",CROWN,Vector2(470,380)-HEAD)
 	headdress.add_child(winter_hat)
-	winter_hat.position=Vector2(407,404)-HEAD
+	winter_hat.position=Vector2(407,429)-HEAD
 	winter_hat.rotation=.125
 	winter_hat.scale=Vector2(1.,.82)*724./winter_hat.texture.get_width()
 	glint = _sprite(headdress,"Glint",preload("res://art/queen/flare.svg"),Vector2(-23,-228))

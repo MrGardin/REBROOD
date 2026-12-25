@@ -55,6 +55,7 @@ func _ready() -> void:
 	hero.get_node("QueenWASD").input_enabled=false
 	hero.get_node("QueenRuntimeStats").set_max_health(30000)
 	hero.get_node("QueenRuntimeStats").set_health(30000)
+	check(J.progress(J.NECTAR,45,63)=="71%" and J.progress(J.NECTAR,63,63)=="100%","normalized progress")
 	q.rng.seed=8421
 	q.deck.clear()
 	var previous:=-1
@@ -128,7 +129,7 @@ func _ready() -> void:
 			J.COIL:
 				move_to(s.home)
 				var bots:=[]
-				for i in count: bots.append(bot(s.home.lerp(Vector2.ZERO,(i+1)/float(count+1))))
+				for i in count: bots.append(bot((s.home-Vector2(0,62)).lerp(Vector2(34.*s.tail_sign(),13.),(i+1)/float(count+1))))
 				move_to(Vector2.ZERO)
 				for b in bots:
 					check(b.quest_stun>0,"shock")
@@ -153,13 +154,34 @@ func _ready() -> void:
 					check(q.count==i+1,"pop")
 			J.GARDEN,J.FISH:
 				var boss
+				var egg=GrubletBirthEffect.new()
+				game.add_child(egg)
+				egg.global_position=s.home
+				egg.egg_spawn_radius_max_px=0
+				egg.egg_spawn_radius_min_px=0
+				egg.play()
+				check(s.free_landing(egg.to_global(egg._landing_position)),"relocate egg")
+				egg.queue_free()
+				var visual:=hero.get_node("Visual") as QueenVisual
+				for side in [-1.,1.]:
+					visual.facing=side
+					visual._place(1.)
+					var offset: Vector2=s.carry_point()-hero.global_position
+					check(offset.x*side>18. and offset.x*side<48. and offset.y>6. and offset.y<40.,"cargo at chest")
 				if id==J.GARDEN: boss=bot(Vector2(541,230),18)
 				for i in count:
 					move_to(s.pos,1.)
 					check(s.held,"carry")
 					move_to(s.home,1.)
 					await get_tree().process_frame
-				if id==J.GARDEN: check(s.eaten==18 and not RobotChaser.targetable(boss),"eat boss")
+				if id==J.GARDEN:
+					var meal=bot(s.home+Vector2.RIGHT*170.)
+					q._process(.8)
+					check(s.eaten==0 and not RobotChaser.targetable(meal) and RobotChaser.targetable(boss),"only ordinary robots are edible")
+					var second=bot(s.home+Vector2.LEFT*200.)
+					q._process(3.8)
+					check(s.visible and not RobotChaser.targetable(second),"grow once, keep hunting")
+					boss.queue_free()
 		check(q.finished and q.count==count,"completion "+str(id))
 		print("TASK ",id," done ",q.count,"/",count)
 		for f in 27:

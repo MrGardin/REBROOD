@@ -12,13 +12,15 @@ var items: Array[Dictionary] = []
 var page := 0
 var pages := 1
 var leaving := false
+var victory := false
 
-func setup(queen_level: int, fatal_hit: Dictionary) -> void:
-	name = "Defeat"
+func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
+	victory=won
+	name = "Victory" if victory else "Defeat"
 	size = Vector2(900, 592)
 	level = queen_level
-	hit = fatal_hit
-	heading = LocaleManager.text("DEFEAT")
+	hit = {} if victory else fatal_hit
+	heading = LocaleManager.text("WON" if victory else "DEFEAT")
 	for id in ElementInventory.get_owned_ids():
 		var data := ElementInventory.find_element(id)
 		if data:
@@ -52,7 +54,7 @@ func _ready() -> void:
 	get_parent().resized.connect(_layout)
 	_layout()
 	retry.grab_focus()
-	Foley.cue("close")
+	Foley.cue("unlock" if victory else "close")
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2).from(0.0)
 
 func _layout() -> void:
@@ -100,7 +102,11 @@ func _draw_summary() -> void:
 	var portrait: Texture2D = hit.get("portrait")
 	if portrait == null: portrait = preload("res://art/queen/portrait.png")
 	UI.stamp(self, portrait, Rect2(56, 116, 98, 98), 4)
-	if hit.is_empty():
+	if victory:
+		var snapshot:=RunSession.queen_snapshot
+		UI.text(self,Rect2(165,122,198,39),LocaleManager.text("GAIN2"),21,UI.RIM)
+		UI.text(self,Rect2(165,166,198,47),"%d / %d"%[snapshot.health,snapshot.max_health],26,UI.UP)
+	elif hit.is_empty():
 		UI.text(self, Rect2(170, 115, 192, 98), LocaleManager.text("QUEEN_FELL"), 24, UI.DOWN)
 	else:
 		var rank := clampi(hit.rank, 0, RANKS.size() - 1)

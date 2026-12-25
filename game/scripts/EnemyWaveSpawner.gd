@@ -1,6 +1,8 @@
 class_name EnemyWaveSpawner
 extends Node2D
 
+signal wrecked(at: Vector2)
+
 const ENEMIES_GROUP: StringName = &"enemies"
 const MANAGED_ENEMIES_GROUP: StringName = &"wave_spawned_enemies"
 const WAVE_INDEX_META: StringName = &"wave_spawn_entry_index"
@@ -30,6 +32,8 @@ var bar: Control
 var stage
 var next_spawn := 0.0
 var _elapsed: float = 0.0
+var heading:=Vector2.ZERO
+var last_queen:=Vector2.ZERO
 var _distance_check_left: float = 0.0
 var _wave_active: bool = false
 
@@ -63,6 +67,8 @@ func start_wave(wave_number: int, resume := false) -> void:
 		return
 
 	number = wave_number
+	last_queen=_queen.global_position
+	heading=Vector2.ZERO
 	if not resume: stored.clear()
 	_scene = config.enemy_entries[0].enemy_scene
 	slots = R.WAVES[number-1]
@@ -102,6 +108,9 @@ func stop_wave() -> void:
 func _process(delta: float) -> void:
 	if not _wave_active: return
 	_elapsed += delta
+	var motion:=(_queen.global_position-last_queen)/maxf(.001,delta)
+	last_queen=_queen.global_position
+	heading=heading.lerp(motion.limit_length(225.),1.-exp(-5.*delta))
 	_distance_check_left -= delta
 	next_spawn -= delta
 	if _distance_check_left <= 0.0:
@@ -126,15 +135,17 @@ func _update_population_targets() -> void:
 			bar.attach(leader)
 		Foley.cue("bot_hoot")
 	if next_spawn>0.: return
-	next_spawn=.17
-	var count := floori(slots.size()*minf(1.,_elapsed/ramp_duration))
+	next_spawn=.27
+	var batch:=2+floori((number-1)/7.)
+	var count := mini(slots.size(),batch+floori(slots.size()*_elapsed/ramp_duration))
 	var taken := {}
 	for mob in get_tree().get_nodes_in_group(MANAGED_ENEMIES_GROUP):
 		if not mob.is_queued_for_deletion(): taken[mob.get_meta(WAVE_INDEX_META,-1)] = true
 	for i in count:
 		if not taken.has(i):
 			deploy(slots[i],i,_get_spawn_position(false))
-			break
+			batch-=1
+			if batch<=0: break
 
 func deploy(kind: int, slot: int, point: Vector2) -> RobotChaser:
 	var bot := _scene.instantiate() as RobotChaser
@@ -163,8 +174,8 @@ func helpers(where: Vector2, type: int, count: int) -> void:
 func _defeated() -> void:
 	leader_down=true
 	Foley.cue("bot_purr")
-	if number==16 and RunSession.prize_wave==16:
-		get_parent().wave_manager.call_deferred("_finish_wave")
+	if number==RunSession.TOTAL_WAVES and _wave_active:
+		get_parent().final_victory()
 
 
 func _read_bounds() -> Rect2:
@@ -187,6 +198,10 @@ func _get_spawn_position(recovery: bool) -> Vector2:
 	var high := maxf(spawn_radius_min, spawn_radius_max)
 	var radius := recovery_spawn_distance if recovery else randf_range(low, high)
 	var direction := Vector2.from_angle(randf() * TAU)
+	if not recovery:
+		radius+=minf(130.,(number-1)*9.)
+		if heading.length_squared()>10000. and randf()<.23:
+			direction=heading.normalized().rotated(randf_range(-.86,.86))
 	if recovery and _queen is CharacterBody2D:
 		var body := _queen as CharacterBody2D
 		if body.velocity.length_squared() > 25.0:

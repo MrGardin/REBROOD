@@ -159,7 +159,7 @@ func _button(area: Rect2,key: String,color: Color,icon: String,action: Callable,
 	return b
 
 func pause_game() -> void:
-	if _title() or RunSession.defeated: return
+	if _title() or RunSession.run_completed: return
 	_open("pause",Vector2(432,384))
 	panel.heading = text("SHOP_PAUSE")
 	var q := get_tree().get_first_node_in_group("wave_quest")
