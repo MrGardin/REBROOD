@@ -79,7 +79,15 @@ func _init() -> void:
 	dress(0,false)
 	pose(0.,0.,0.,0.,&"joy",Vector2.ZERO,0.,0.,0.)
 
+func winter() -> void:
+	hat.visible=true
+	hat.texture=preload("res://art/winter/hat.png")
+	hat.position=Vector2(458,264)-HEAD
+	hat.scale=Vector2.ONE*557./hat.texture.get_width()
+	glint.hide()
+
 func dress(style: int, scarf: bool) -> void:
+	hat.scale=Vector2.ONE
 	hat.visible = style!=2
 	hat.texture = CAP if style==1 else CROWN
 	hat.position = (Vector2(440,410) if style==1 else Vector2(470,380))-HEAD

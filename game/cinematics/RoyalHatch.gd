@@ -2,7 +2,7 @@ extends Node2D
 ## Royal jelly opens in three layers. The last pose is the exact flight-free
 ## idle frame and transform of the real Queen, including her ground shadow.
 signal hatched
-const EGG := preload("res://art/units/zergs/egg.png")
+const EGG := preload("res://art/hatchlings/shell.png")
 const SHINE := preload("res://art/shop/glint.svg")
 const CAST := preload("res://art/game/contact.tres")
 const MEMBRANE := preload("res://game/cinematics/Membrane.gdshader")

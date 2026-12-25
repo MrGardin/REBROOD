@@ -2,8 +2,10 @@ extends Control
 ## Depth-sorted brood around the wordmark. Pointer input is local to the design canvas.
 const LOGO = preload("res://art/menu/logo.svg")
 const EGG = preload("res://art/units/zergs/egg.png")
-const Art = preload("res://mutations/BroodArt.gd")
-const PETS := [0,1,2,4,8,16,32,64,3]
+const PETS := [0,1,2,4,8,16,32,64,3,9,18,72,27,85,95]
+const Doll = preload("res://mutations/Hatchling.gd")
+var cast := []
+var siblings := []
 var queen := preload("res://scripts/QueenPortrait.gd").new()
 var front := Node2D.new()
 const GLINT = preload("res://art/shop/glint.svg")
@@ -34,6 +36,12 @@ func _ready() -> void:
 	front.draw.connect(_front_row)
 	add_child(front)
 	for i in 8:
+		var pet := Doll.new()
+		add_child(pet)
+		cast.append(pet)
+		var sibling := Doll.new()
+		add_child(sibling)
+		siblings.append(sibling)
 		actors.append({"p":CENTER,"v":Vector2.ZERO,"radius":0.0,"stage":-1 if i%3==0 else [0,1,2,4,7,5,6,8][i],"pop":0.0,"depth":0.0})
 
 func _gui_input(event: InputEvent) -> void:
@@ -99,6 +107,32 @@ func _process(delta: float) -> void:
 		a.depth = 2.0 if grab==i else depth
 		a.radius = 49+depth*11+(10 if i==hover else 0)
 		a.pop = maxf(0,a.pop-2*dt)
+		var pet = cast[i]
+		pet.visible = not reading and a.stage>=0
+		var sibling = siblings[i]
+		sibling.visible=pet.visible and PETS[a.stage]==32
+		sibling.set_process(sibling.visible)
+		pet.set_process(pet.visible)
+		if pet.visible:
+			if pet.mask!=PETS[a.stage]:
+				pet.dress(PETS[a.stage])
+				pet.react(PETS[a.stage] if a.stage<8 else 0)
+			pet.show_behind_parent=depth<0 or _behind_queen(i)
+			pet.position=a.p
+			pet.rotation=sin(clock*2.4+i)*.14+clampf(a.v.x*.0005,-.32,.32)
+			var stretch: float=sin(a.pop*PI*2)*.18
+			pet.scale=Vector2(1.+stretch,1.-stretch)*a.radius*.0048
+			pet.running=clampf(a.v.length()/350.,0.,1.)
+			if sibling.visible:
+				sibling.dress(32)
+				sibling.show_behind_parent=pet.show_behind_parent
+				sibling.running=pet.running
+				pet.scale*=.58
+				sibling.scale=pet.scale
+				pet.scale.x*=-1.
+				pet.position.x-=a.radius*.53
+				sibling.position=a.p+Vector2(a.radius*.53,0)
+				sibling.rotation=-pet.rotation
 	queen.visible = not reading
 	front.visible = not reading
 	if not reading:
@@ -128,7 +162,8 @@ func _actor(i: int, canvas: CanvasItem) -> void:
 	var s: float = a.radius*1.2
 	var f: float = sin(a.pop*PI*2)*.18
 	canvas.draw_set_transform(a.p,sin(clock*2.4+i)*.14+clampf(a.v.x*.0005,-.32,.32),Vector2(1+f,1-f))
-	BroodUI.stamp(canvas,EGG if a.stage<0 else Art.portrait(PETS[a.stage]),Rect2(-s,-s,2*s,2*s),6)
+	if a.stage<0:
+		BroodUI.stamp(canvas,EGG,Rect2(-s,-s,2*s,2*s),6)
 	for j in 6:
 		if a.pop<=0: break
 		var p: Vector2 = Vector2.RIGHT.rotated(j*TAU/6.0)*s*(1.7-a.pop)

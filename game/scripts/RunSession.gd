@@ -1,10 +1,47 @@
 extends Node
 
+const B = preload("res://game/scripts/Balance.gd")
+signal outfit_changed
+var owned_hats := {}
+var outfit := &"crown"
+var difficulty := 1
+var receipt := {}
+var last_kills := 0
+var awarded_wave := 0
+var nectar_wave := 0
+var nectar_gains := 0
+
+func take_nectar() -> bool:
+	if nectar_wave!=current_wave:
+		nectar_wave=current_wave
+		nectar_gains=0
+	if nectar_gains>=B.NECTAR_LIMIT: return false
+	nectar_gains+=1
+	return true
+
+func spend(price: int) -> bool:
+	if price<=0 or price>coins: return false
+	coins-=price
+	return true
+
+func wear(id: StringName) -> void:
+	if id!=&"crown" and not owned_hats.has(id): return
+	outfit = id
+	outfit_changed.emit()
+
+func award_hat() -> bool:
+	if claimed_wave<=awarded_wave or not shop_pending: return false
+	awarded_wave=claimed_wave
+	if owned_hats.has(&"winter"): return false
+	owned_hats[&"winter"]=true
+	wear(&"winter")
+	return true
+
 signal wave_changed(wave_number: int)
 signal coins_changed(amount: int)
 var coins := 0:
 	set(value):
-		coins = maxi(0,value)
+		coins = clampi(value,0,B.MAX_BANK)
 		coins_changed.emit(coins)
 signal run_finished
 signal shop_opened(next_wave_number: int)
@@ -37,7 +74,7 @@ func claim_spin() -> Array[Dictionary]:
 	var awards: Array[Dictionary] = []
 	if not machine_ready(): return awards
 	claimed_wave = prize_wave
-	for i in 3: awards.append(MutationSockets.prize(prize_wave))
+	for i in 3: awards.append({"kind":"hat","id":&"winter"})
 	return awards
 
 var settled_wave := 0
@@ -60,12 +97,20 @@ func finish_defeat() -> void:
 	run_finished.emit()
 
 
-func start_new_run() -> void:
+func start_new_run(level := 1) -> void:
+	difficulty=clampi(level,1,6)
+	nectar_wave=0
+	nectar_gains=0
+	last_kills=0
+	awarded_wave=0
+	receipt.clear()
+	owned_hats.clear()
+	wear(&"crown")
 	defeated = false
 	quests_completed = 0
 	robots_destroyed = 0
 	purchased_orbs.clear()
-	coins = 0
+	coins = B.START
 	prize_wave = 0
 	claimed_wave = 0
 	final_stop = false
@@ -86,13 +131,18 @@ func start_new_run() -> void:
 
 
 ## Saves the end-of-wave state. Advances current_wave, then waits for Continue.
-func finish_wave(wave_number: int, new_queen_snapshot: Dictionary) -> bool:
+func finish_wave(wave_number: int, new_queen_snapshot: Dictionary, health_fraction := 1.0, kills := -1) -> bool:
 	if not run_initialized or run_completed or shop_pending:
 		return false
 	if wave_number != current_wave or wave_number == _last_completed_wave:
 		return false
 
 	queen_snapshot = new_queen_snapshot.duplicate(true)
+	if receipt.get("wave",0)!=wave_number and (wave_number<TOTAL_WAVES or final_stop):
+		var total := robots_destroyed if kills<0 else kills
+		receipt=B.income(wave_number,coins,maxi(0,total-last_kills),health_fraction,prize_wave==wave_number)
+		last_kills=robots_destroyed
+		coins+=int(receipt.net)
 	# The last earned spin can still help with the remaining seconds of wave 16.
 	if final_stop and wave_number==TOTAL_WAVES and prize_wave==wave_number:
 		shop_pending = true

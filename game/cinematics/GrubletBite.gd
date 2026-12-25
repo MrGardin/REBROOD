@@ -7,11 +7,11 @@ const GLINT := preload("res://art/shop/glint.svg")
 const TO_SHOP := 1.84
 const TO_WAVE := 1.61
 const SIZE := Vector2(1600,900)
-const LIP := Vector2(-137,-145)
+var motion: Tween
 @onready var plate: Node2D = $Table/Plate
 var hero: Sprite2D
 var shade: Sprite2D
-var face := ShaderMaterial.new()
+var face := preload("res://mutations/Hatchling.gd").new()
 var sweets: Array[Node2D] = []
 var glints: Array[Sprite2D] = []
 var caption := ""
@@ -72,9 +72,13 @@ func _ready() -> void:
 	shade = _sprite(plate,SHADOW,Vector2(0,80),Vector2(432,110))
 	hero = _sprite(plate,PET,Vector2(0,87),Vector2.ONE*450)
 	hero.name = "PodiumGrublet"
-	hero.offset = Vector2(0,-169)
-	face.shader = preload("res://game/cinematics/Nibble.gdshader")
-	hero.material = face
+	hero.self_modulate.a = 0.
+	face.preview=false
+	hero.add_child(face)
+	face.manual = true
+	face.position = Vector2(0,-149)
+	face.dress(0)
+	face.layers.transform = Transform2D.IDENTITY
 	for i in 8:
 		glints.append(_sprite($Table/Highlights,GLINT,Vector2.ZERO,Vector2.ONE))
 	get_viewport().size_changed.connect(_layout)
@@ -120,9 +124,10 @@ func begin(shop: bool, wave: int) -> float:
 	show()
 	_pose(0.)
 	var duration := TO_SHOP if market else TO_WAVE
-	var tween := create_tween()
-	tween.tween_method(_pose,0.,1.,duration)
-	tween.tween_callback(_finish)
+	if motion and motion.is_valid(): motion.kill()
+	motion = create_tween()
+	motion.tween_method(_pose,0.,1.,duration)
+	motion.tween_callback(_finish)
 	return duration
 
 func _finish() -> void:
@@ -148,14 +153,13 @@ func _pose(t: float) -> void:
 	var hop := sin(PI*clampf((t-.18)/.16,0.,1.))*29.
 	var squash := .13*kick+.19*tap+.119*chomp-.08*swallow+.026*rhythm
 	hero.scale = Vector2(1.+squash*.72,1.-squash)*.90
-	hero.position = Vector2(-18.*stretch,87.-hop-25.*swallow)
+	hero.position = Vector2(-18.*stretch,87.-47.*hero.scale.y-hop-25.*swallow)
 	hero.rotation = -.133*stretch+.069*swallow+.019*sin(19.*t)
 	shade.scale = Vector2(.86-hop*.004,.22)
-	face.set_shader_parameter("bite",hungry*(.87+.13*rhythm))
-	face.set_shader_parameter("wink",maxf(chomp,maxf(kick,tap)))
-	face.set_shader_parameter("chew",swallow)
-	# Compute in the design space so resized windows still hit the moving lip.
-	mouth = plate.transform*(hero.transform*LIP)
+	face.expression(hungry*(.9+.1*rhythm),maxf(chomp,maxf(kick,tap)),t*3.)
+	face.layers.scale=Vector2(1.+.06*swallow,1.-.04*swallow)
+	# Track the animated jaw even when the design canvas is letterboxed.
+	mouth = $Table.to_local(face.jaw.global_position)
 	if market:
 		_word(t)
 	else:
@@ -182,7 +186,7 @@ func _word(t: float) -> void:
 		var p := clampf(1.+(t-at)/(.13+.115*order),0.,1.)
 		var base := Vector2(first_x+piece.resting_x*spread,417.+51.*f*f+7.*sin(i*.95+t*17.))
 		base.y -= 254.*pow(1.-entry,3.)
-		var k := p*p*(2.-p)
+		var k := p*p*(3.-2.*p)
 		piece.position = base.bezier_interpolate(base+Vector2(36,-128),mouth+Vector2(-126,40),mouth,k)
 		var pop := 1.+2.5*pow(entry-1.,3.)+1.5*pow(entry-1.,2.)
 		piece.scale = Vector2.ONE*spread*maxf(.001,pop)*(1.-.945*k)
@@ -198,8 +202,9 @@ func _number(t: float) -> void:
 	var drop := clampf((t-.019)/.266,0.,1.)
 	var rebound := clampf((t-.285)/.234,0.,1.)
 	var catch := clampf((t-.519)/.187,0.,1.)
+	# The bottom rim depresses the soft forelock before springing off it.
 	var top := plate.transform*(hero.transform*Vector2(-27,-348))
-	var contact := Vector2(897.,262.)
+	var contact := Vector2(897.,248.)
 	if t<=.285:
 		card.position=Vector2(575.,-128.).lerp(top-Vector2(0,96.),drop)
 		card.position.y -= 110.*sin(PI*drop)

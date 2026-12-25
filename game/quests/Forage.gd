@@ -6,7 +6,8 @@ signal completed
 var queen: Node2D
 var manager: WaveManager
 var field := preload("res://game/quests/Territory.gd").new()
-var need := Cap.TARGET
+const B = preload("res://game/scripts/Balance.gd")
+var need := 60
 var count := 0
 var elapsed := 0.0
 var duration := 0.0
@@ -30,6 +31,7 @@ func setup(world: Node2D, actor: Node2D, waves: WaveManager) -> void:
 
 func start(wave: int, seconds: float) -> void:
 	stop(wave)
+	need = B.goal(wave,RunSession.difficulty)
 	duration = seconds
 	count = 0
 	elapsed = 0
@@ -123,10 +125,10 @@ func _draw() -> void:
 	draw_circle(icon,39,Color("265955"),true,-1,true)
 	UI.stamp(self,Cap.MARK,Rect2(icon-Vector2.ONE*38*k,Vector2.ONE*76*k))
 	var pt := Vector2(1706,98)
-	var label := Cap.label(count)
+	var label := Cap.label(count,need)
 	draw_string_outline(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,8,UI.INK)
 	draw_string(UI.FONT,pt,label,HORIZONTAL_ALIGNMENT_CENTER,176,32,UI.UP if finished else UI.PAPER)
-	Cap.bar(self,Rect2(1712,110,159,15),count)
+	Cap.bar(self,Rect2(1712,110,159,15),count,need)
 	if finished: return
 	var p := get_global_transform_with_canvas().affine_inverse()*field.get_global_transform_with_canvas().origin
 	if Rect2(36,50,1848,996).has_point(p) or field.contains_world(queen.global_position): return

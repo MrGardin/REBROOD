@@ -51,7 +51,8 @@ var facing := -1.
 
 func dress_doll(target: Doll) -> void:
 	target.dress(headwear,slime_scarf)
-	if custom_hat:
+	if RunSession.outfit==&"winter": target.winter()
+	elif custom_hat:
 		target.hat.texture = custom_hat
 		target.hat.position = Vector2(470,380)-Doll.HEAD
 		target.hat.show()
@@ -67,6 +68,7 @@ func _ready() -> void:
 	self_modulate.a = 0.
 	add_child(wake)
 	add_child(doll)
+	RunSession.outfit_changed.connect(dress_doll.bind(doll))
 	dress_doll(doll)
 	_place(1.)
 	var stats := get_node("../QueenRuntimeStats") as QueenRuntimeStats

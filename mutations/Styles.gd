@@ -18,10 +18,4 @@ static func mask(items: Array) -> int:
 	return bits
 
 static func form(bits: int, base: Texture2D) -> Texture2D:
-	# TWIN changes the spawn count separately. Preserve existing multi-form art
-	# until its layers have been validated. Never change the combat mask.
-	if bits==TWIN: return Art.unit(TWIN)
-	bits &= ~TWIN
-	if bits in Art.PILOT: return Art.unit(bits)
-	var path := "res://mutations/forms/%03d.png" % bits
-	return load(path) if bits and ResourceLoader.exists(path) else base
+	return base if bits == 0 and base else Art.unit(bits)

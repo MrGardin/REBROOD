@@ -116,6 +116,7 @@ func combat() -> void:
 
 func offers() -> void:
 	RunSession.finish_wave(1,{})
+	RunSession.coins=40
 	var shop = preload("res://shop/Shop.tscn").instantiate()
 	shop.configure_embedded_shop(self)
 	add_child(shop)

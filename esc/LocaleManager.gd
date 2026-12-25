@@ -117,6 +117,8 @@ func _input(e: InputEvent) -> void:
 	if escape or (_menu.visible and right):
 		get_viewport().set_input_as_handled()
 		if _menu.visible: back()
+		elif get_tree().get_nodes_in_group("outfit_picker").any(func(p): return p.visible):
+			get_tree().call_group("outfit_picker","close")
 		elif _title(): get_tree().call_group("title_screen","_close_guide")
 		else: pause_game()
 

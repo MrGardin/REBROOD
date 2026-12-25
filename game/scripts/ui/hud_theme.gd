@@ -11,11 +11,9 @@ const FONT_PATH: String = "res://AminahsSchoolbookSansSerif-Bold.ttf"
 # ------------------------------------------------------------
 #  ИКОНКИ (первый найденный путь используется)
 # ------------------------------------------------------------
-const COINS_ICON_PATHS: Array[String] = ["res://art/shop/coin.svg"]
+const COINS_ICON_PATHS: Array[String] = ["res://art/shop/coin.png"]
 const UNIT_ICON_PATHS: Array[String] = [
-	"res://art/stats/Larva.png",
-	"res://art/pickup/unit/unit_ui.png",
-	"res://ui/icons/unit.png",
+	"res://art/units/zergs/grublet.png",
 ]
 const ICON_SIZE: float = 38.0
 

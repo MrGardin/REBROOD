@@ -41,26 +41,32 @@ func tick(u, dt: float) -> void:
 	cooldown -= dt
 	if launch_delay >= 0:
 		launch_delay -= dt
-		if launch_delay < 0: field.arc(u,bits,p,center)
+		if launch_delay < 0:
+			u.visual.react(ARC)
+			field.arc(u,bits,p,center)
 	var targets: Array = field.closest(p,520.0)
 	if targets.size():
 		var aim: Vector2 = targets[0].global_position
 		if bits & WELL and gravity <= 0:
 			center = aim
+			u.visual.react(WELL)
 			field.well(u,bits,center)
 			gravity = period*2.6
 			if bits & ARC: launch_delay = 0.25
 		if bits & SPIT and shot <= 0:
 			shot = period*0.92
+			u.visual.react(SPIT)
 			field.fire(u,bits,p,aim-p)
 			if bits & ARC:
 				var second: Vector2 = targets[1].global_position-p if targets.size()>1 else (aim-p).rotated(0.42)
 				field.fire(u,bits,p,second)
 		if bits & ARC and mortar <= 0:
 			mortar = period*1.9
+			u.visual.react(ARC)
 			field.arc(u,bits,p,aim,targets[0])
 		if bits & WAVE and pulse <= 0 and p.distance_to(aim)<155:
 			pulse = period*1.5
+			u.visual.react(WAVE)
 			field.wave(u,bits,p)
 		if bits & DASH and cooldown<=0 and windup<=0 and dash_time<=0 and u._behavior.can_dash() and p.distance_to(aim)<245:
 			goal = aim
@@ -78,8 +84,11 @@ func tick(u, dt: float) -> void:
 		if windup<=0:
 			Foley.cue("dash")
 			dash_time = 0.24
+			u.visual.react(DASH)
 			origin = p
-			if bits & MINE: field.mine(u,bits,p)
+			if bits & MINE:
+				u.visual.react(MINE)
+				field.mine(u,bits,p)
 	elif dash_time>0:
 		var before := dash_time
 		dash_time = maxf(0,dash_time-dt)
@@ -89,18 +98,24 @@ func tick(u, dt: float) -> void:
 		u.emit_trail(p,q,before==0.24,dash_time<=0)
 		field.sweep(u,p,q,struck)
 		if before==0.24 or (before>0.14 and dash_time<=0.14):
-			if bits & WAVE: field.wave(u,bits,q)
+			if bits & WAVE:
+				u.visual.react(WAVE)
+				field.wave(u,bits,q)
 			if bits & SPIT:
+				u.visual.react(SPIT)
 				var normal := origin.direction_to(goal).orthogonal()
 				field.fire(u,bits,q,normal)
 				field.fire(u,bits,q,-normal)
 			if bits & ARC and before==0.24:
+				u.visual.react(ARC)
 				for i in mini(2,targets.size()): field.arc(u,bits,q,targets[i].global_position,targets[i])
 		if dash_time<=0:
 			cooldown = period*1.55
 			u._pose(0,0,0)
 			u._search_left = 0.0
-			if bits & MINE: field.mine(u,bits,q)
+			if bits & MINE:
+				u.visual.react(MINE)
+				field.mine(u,bits,q)
 	else:
 		u._behavior.tick(u,dt)
 		if bits & MINE and (u._behavior.can_roam() or (u._behavior.can_dash() and not u._has_target())):
@@ -114,6 +129,7 @@ func tick(u, dt: float) -> void:
 		var distance := p.distance_to(u.global_position)
 		var step := 82.0-travel
 		while step<=distance and distance>0:
+			u.visual.react(MINE)
 			field.mine(u,bits,p.lerp(u.global_position,step/distance))
 			step += 82.0
 		travel = fmod(travel+distance,82.0)

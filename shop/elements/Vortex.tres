@@ -9,3 +9,4 @@ category = 1
 element_id = &"vortex"
 display_name = "Воронка"
 icon = ExtResource("2")
+price = 8

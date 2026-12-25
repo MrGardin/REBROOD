@@ -23,6 +23,7 @@ func _ready() -> void:
 	await snap("combat")
 	var inv: Array[StringName]=[&"web"]
 	var board: Array[StringName]=[&"fire",&"", &"slime",&"", &"", &"", &"", &"spark"]
+	RunSession.coins=99
 	for id in [&"fire",&"slime",&"web",&"spark"]: ElementInventory.purchase(ElementInventory.find_element(id))
 	RunSession.set_meta(ElementInventory.ORDER_KEY,[0,2,7,1,3,4,6,5])
 	ElementInventory.set_mutation_slot_state(inv,board,3)
@@ -35,7 +36,7 @@ func _ready() -> void:
 	var c := b.duplicate()
 	c.kind="feed"
 	RunSession.mutation_sockets.attachments[&"fire"]={0:b,2:a,4:c}
-	RunSession.coins=317
+	RunSession.coins=37
 	game.wave_manager._finish_wave()
 	while not is_instance_valid(game._shop_instance) or game._shop_instance._busy: await get_tree().process_frame
 	shop=game._shop_instance

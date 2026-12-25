@@ -1,6 +1,6 @@
 extends SceneTree
 ## Regenerate the seven shop eggs from the same layers after an art edit.
-## Run once after importing the SVGs. Existing .import UIDs stay unchanged.
+## Run once after importing the PNGs. Existing .import UIDs stay unchanged.
 const Art = preload("res://mutations/BroodArt.gd")
 
 func _init() -> void:

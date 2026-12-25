@@ -11,7 +11,6 @@ category = 0
 element_id = &"fire"
 display_name = "Огонь"
 icon = ExtResource("2_icon")
-price = 0
 effect_script = ExtResource("3_effect")
 parameters = {
 "burn_color": Color(1, 0.31, 0.025, 0.92),
@@ -20,3 +19,4 @@ parameters = {
 "tick_interval": 0.5
 }
 visual_material = ExtResource("4_visual")
+price = 5

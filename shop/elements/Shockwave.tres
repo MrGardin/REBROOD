@@ -9,3 +9,4 @@ category = 1
 element_id = &"shockwave"
 display_name = "Ударная волна"
 icon = ExtResource("2")
+price = 7

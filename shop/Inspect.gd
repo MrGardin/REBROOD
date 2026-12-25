@@ -4,17 +4,17 @@ const MS = preload("res://shop/modifiers/MutationSockets.gd")
 const UI = preload("res://scripts/BroodUI.gd")
 const WIDTH := 354
 const ART := {
-	"bot":preload("res://art/units/enemies/drone_swarm.png"),
+	"bot":preload("res://art/hatchlings/scout.tres"),
 	"unit":preload("res://art/units/zergs/grublet.png"),
-	"queen":preload("res://art/units/zergs/queen1.png"),
+	"queen":preload("res://art/queen/portrait.png"),
 	"egg":preload("res://art/shop/summon_rate.tres"),
 	"power":preload("res://art/shop/damage.tres"),
 	"fire":preload("res://art/shop/elements/fire.png"),
 	"slime":preload("res://art/shop/elements/slime.png"),
-	"tag":preload("res://art/shop/elements/nectar.svg"),
-	"bolt":preload("res://art/shop/elements/spark.svg"),
-	"feed":preload("res://art/shop/stat-feed.svg"),
-	"double":preload("res://art/shop/stat-double.svg")
+	"tag":preload("res://art/shop/elements/nectar.png"),
+	"bolt":preload("res://art/shop/elements/spark.png"),
+	"feed":preload("res://art/shop/stat-feed.png"),
+	"double":preload("res://art/shop/stat-double.png")
 }
 const GOLD := Color("ffda80")
 const CORAL := Color("ff9d87")
@@ -121,6 +121,21 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 	accent = MS.TINT[r.tier]
 	var links := MS.links(ring)
 	match r.kind:
+		"copy":
+			grade=LocaleManager.text("WINTER")
+			title=LocaleManager.text("BAUBLE")
+			value=""
+			var hint:=LocaleManager.text("COPY_HINT")
+			if LocaleManager.locale=="zh_CN":
+				rows.assign([hint.left(13),hint.substr(13)])
+			else:
+				var line := ""
+				for word in hint.split(" "):
+					if (line+word).length()>27:
+						rows.append(line.strip_edges())
+						line=""
+					line+=word+" "
+				rows.append(line.strip_edges())
 		"gain":
 			var i := MS.PARAMETERS.find(r.parameter)
 			title = LocaleManager.text("GAIN"+str(i))

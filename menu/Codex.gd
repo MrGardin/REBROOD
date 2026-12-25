@@ -16,9 +16,14 @@ var back: Button
 var page := 0
 var clock := 0.0
 var flip := 0.0
+const Doll = preload("res://mutations/Hatchling.gd")
+var specimen := Doll.new()
+var other := Doll.new()
 
 func _ready() -> void:
 	size = Vector2(1232,706)
+	add_child(specimen)
+	add_child(other)
 	var preview := preload("res://shop/Inspect.gd").new()
 	for category in [ElementData.Category.CREATURE_EGG,ElementData.Category.EFFECT]:
 		for item in ElementInventory.get_catalog():
@@ -28,13 +33,16 @@ func _ready() -> void:
 			if category==ElementData.Category.CREATURE_EGG:
 				picture = Styles.Art.portrait(Styles.mask([item]))
 			entries.append({"tab":0 if category else 1,"name":preview.title,"lines":preview.rows.duplicate(),
-				"icon":item.icon,"picture":picture,"stat":-1})
+				"icon":item.icon,"picture":picture,"stat":-1,"bits":Styles.mask([item])})
 	preview.free()
 	for i in 6:
 		var id := "gain"+str(i) if i<4 else ("feed" if i==4 else "double")
 		var glyph: Texture2D = ModifierTile.ICONS[MS.PARAMETERS[i] if i<4 else StringName(id)]
 		entries.append({"tab":2,"name":LocaleManager.text(id.to_upper()),"lines":LocaleManager.text("DESC_"+id).split("\n"),
 			"icon":glyph,"picture":glyph,"stat":i})
+	var ball: Texture2D=ModifierTile.ICONS[&"copy"]
+	entries.append({"tab":2,"name":LocaleManager.text("BAUBLE"),"lines":LocaleManager.text("BAUBLE_PAGE").split("\n"),
+		"icon":ball,"picture":ball,"stat":6})
 	for i in 3:
 		var tab := W.make(self,Rect2(254+i*247,45,230,54),TABS[i],W.BERRY,24,"",_chapter.bind(i))
 		tab.caption = LocaleManager.text(TABS[i])
@@ -72,7 +80,19 @@ func turn(step: int) -> void:
 
 func select(n: int) -> void:
 	page=n
+	var bits: int=entries[n].get("bits",0)
+	specimen.visible=bits!=0
+	other.visible=bits==32
+	other.set_process(other.visible)
+	if other.visible:
+		other.dress(32)
+		other.react(32)
+	specimen.set_process(specimen.visible)
+	if specimen.visible:
+		specimen.dress(bits)
+		specimen.react(bits)
 	flip=1
+	_place_specimen()
 	var chapter: int = entries[n].tab
 	for i in 3:
 		tab_buttons[i].face = W.GREEN if chapter==i else W.BERRY
@@ -109,7 +129,18 @@ func _input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	clock+=dt
 	flip=maxf(0,flip-dt*4.5)
+	_place_specimen()
 	queue_redraw()
+
+func _place_specimen() -> void:
+	specimen.position=Vector2(856,264+4*sin(clock*2.6))
+	specimen.scale=Vector2(1.-.19*flip*flip,1.)*.248
+	if other.visible:
+		specimen.scale*=.58
+		other.scale=specimen.scale
+		specimen.scale.x*=-1.
+		specimen.position.x-=28.
+		other.position=specimen.position+Vector2(56,2)
 
 func _type(r: Rect2, words: String, fs: int, dye := PRINT) -> void:
 	while fs>11 and UI.FONT.get_string_size(words,0,-1,fs).x>r.size.x: fs-=1
@@ -141,7 +172,7 @@ func _draw() -> void:
 	draw_circle(at,65,Color("613b3b"),true,-1,true)
 	draw_circle(at,60,Color("3f2933"),true,-1,true)
 	var length_px := 124 if item.tab==0 else 94
-	UI.stamp(self,item.picture,Rect2(at-Vector2.ONE*length_px*.5,Vector2.ONE*length_px),4)
+	if not specimen.visible: UI.stamp(self,item.picture,Rect2(at-Vector2.ONE*length_px*.5,Vector2.ONE*length_px),4)
 	var rows = item.lines
 	for j in rows.size():
 		_type(Rect2(-210,342+j*30,420,30),rows[j].strip_edges(),22)
@@ -155,6 +186,8 @@ func _draw() -> void:
 			draw_style_box(UI.box(PRINT,MS.TINT[j],10,2),Rect2(x,y,207,50))
 			UI.text(self,Rect2(x+4,y+1,199,22),LocaleManager.text("GRADE"+str(j)),17,MS.TINT[j])
 			UI.text(self,Rect2(x+4,y+23,199,23),"+%d"%int(MS.STEP[item.stat]*(j+1))+unit,18)
+	elif item.stat==6:
+		_type(Rect2(-211,475,422,36),LocaleManager.text("WINTER"),22,SEAL)
 	else:
 		var amount := "+10%"+LocaleManager.text("PER_WAVE") if item.stat==4 else "×2"
 		_type(Rect2(-211,475,422,36),LocaleManager.text("GRADE1")+"   ·   "+amount,22,SEAL)

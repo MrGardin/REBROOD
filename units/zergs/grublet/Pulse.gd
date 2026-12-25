@@ -1,21 +1,15 @@
 extends Sprite2D
-
-@export_range(0.0, 0.15, 0.005) var pulse_strength: float = 0.025
-@export_range(0.1, 5.0, 0.1) var pulse_frequency: float = 1.4
-
-var _base_scale: Vector2
-var _pulse_time: float = 0.0
-
+## Movement and recoil are composed below the jump transform.
+var actor := preload("res://mutations/Hatchling.gd").new()
 
 func _ready() -> void:
-	_base_scale = scale
+	add_child(actor)
+	self_modulate.a=0.
+	actor.dress(0)
 
+func dress(bits: int, coat: Material) -> void:
+	actor.dress(bits,coat)
+	actor._process(0.)
 
-func _process(delta: float) -> void:
-	_pulse_time += delta * pulse_frequency * TAU
-
-	var pulse: float = sin(_pulse_time) * pulse_strength
-	scale = Vector2(
-		_base_scale.x * (1.0 + pulse),
-		_base_scale.y * (1.0 - pulse)
-	)
+func react(flag: int) -> void:
+	actor.react(flag)

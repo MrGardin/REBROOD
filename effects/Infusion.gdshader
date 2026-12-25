@@ -3,11 +3,21 @@ render_mode unshaded;
 uniform vec2 tiles = vec2(1.0);
 uniform int traits = 0;
 uniform float cocoon = 0.0;
+uniform float feet = 0.;
+uniform vec2 tail_motion = vec2(0.);
 varying vec4 fade;
 void vertex(){fade=COLOR;}
 float band(float d,float width){return 1.-smoothstep(width,width+0.012,abs(d));}
 void fragment(){
- vec4 c=texture(TEXTURE,UV);
+ vec2 uv=UV;
+ if( feet != 0. ){
+  float legs=smoothstep(.63,.73,uv.y)*(1.-smoothstep(.77,.85,uv.y));
+  uv.x+=feet*legs*sin(39.*uv.x)*(1.-smoothstep(.50,.56,uv.x));
+ }
+ float tip=smoothstep(.48,.96,uv.x);
+ uv.y+=tip*(tail_motion.x+tail_motion.y*sin(14.*uv.x));
+ uv.x+=tip*tail_motion.y;
+ vec4 c=texture(TEXTURE,clamp(uv,vec2(0.),vec2(1.)));
  vec2 p=fract(UV*tiles)-0.5;
  float t=TIME*1.9;
  float l=dot(c.rgb,vec3(.3,.56,.14));

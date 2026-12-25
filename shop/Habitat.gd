@@ -1,5 +1,5 @@
 extends Control
-const RUBY = preload("res://art/shop/elements/web.svg")
+const RUBY = preload("res://art/shop/elements/web.png")
 const FLAMES = preload("res://art/shop/hearth.svg")
 const POOL = preload("res://art/shop/gel.svg")
 var bits := 0

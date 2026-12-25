@@ -34,6 +34,7 @@ func _ready() -> void:
 	check(hud.hp_bar.get_node("Badge").get_rect().get_center().y < HUDTheme.HP_BAR_H / 2, "heart raised")
 	game.wave_manager._finish_wave()
 	while not game._shop_instance or game._shop_instance._busy: await get_tree().process_frame
+	RunSession.coins=40
 	var shop = game._shop_instance
 	await shop._purchase_element(0)
 	var event := InputEventMouseButton.new()
@@ -43,7 +44,7 @@ func _ready() -> void:
 	await shop._modifier_input(event, 0)
 	check(ElementInventory.get_owned_ids().size() == 1 and RunSession.purchased_orbs.size() == 1, "only successful purchases")
 	var prizes: Array[Dictionary] = []
-	for i in 6: prizes.append(MutationSockets.prize(1))
+	for i in 6: prizes.append(MutationSockets.roll(1))
 	shop._slots_controller.receive_prizes(prizes)
 	await shop._modifier_input(event, 1)
 	check(RunSession.purchased_orbs.size() == 2, "reserve purchase, no prizes")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	game.add_child(bot)
 	bot.runtime_stats.take_damage(5000)
 	check(RunSession.robots_destroyed == 1, "kill counted")
+	RunSession.coins=99
 	for data in ElementInventory.get_catalog(): ElementInventory.purchase(data)
 	var stats: QueenRuntimeStats = game._get_queen_stats()
 	stats.add_experience(6)

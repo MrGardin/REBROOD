@@ -94,8 +94,9 @@ static func get_owned_ids() -> Array[StringName]:
 
 
 static func purchase(data: ElementData) -> bool:
-	if data == null or data.element_id == &"" or data.price > 0 or is_owned(data.element_id):
+	if data == null or data.element_id == &"" or is_owned(data.element_id):
 		return false
+	if not RunSession.spend(data.price): return false
 	var ids := get_owned_ids()
 	ids.append(data.element_id)
 	_store_ids(RUN_META_KEY, ids)

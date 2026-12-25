@@ -2,7 +2,7 @@ class_name ShopRelief
 extends Control
 ## Local silhouette inherits the owner's transform, alpha, z-index and visibility.
 static func mount(host: Control) -> void:
-	if host is ModifierTile or host.has_node("Relief"): return
+	if host is ModifierTile or host.has_node("Relief") or host.has_node("Hatchling"): return
 	if host is TextureRect or host is TextureButton:
 		var relief := ShopRelief.new()
 		relief.name = "Relief"

@@ -5,7 +5,7 @@ enum Category { EFFECT, CREATURE_EGG }
 @export var element_id: StringName
 @export var display_name := "Элемент"
 @export var icon: Texture2D
-@export_range(0, 999999, 1) var price := 0
+@export_range(1, 99, 1) var price := 5
 @export var effect_script: Script
 @export var parameters: Dictionary = {}
 @export var visual_material: ShaderMaterial

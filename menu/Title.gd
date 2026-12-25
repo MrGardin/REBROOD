@@ -49,8 +49,7 @@ func _store() -> void:
 
 func _start() -> void:
 	if LocaleManager._menu.visible: return
-	RunSession.start_new_run()
-	get_tree().change_scene_to_file("res://game/scenes/Game.tscn")
+	get_tree().change_scene_to_file("res://menu/Difficulty.tscn")
 
 func _show_guide() -> void:
 	if guide or LocaleManager._menu.visible: return

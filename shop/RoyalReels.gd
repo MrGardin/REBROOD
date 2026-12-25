@@ -1,8 +1,8 @@
 extends Control
-## The claim is atomic. Reels only reveal pre-rolled records, never reroll them.
+## Reserve the spin once, then reveal the single wardrobe reward on the third stop.
 const W = preload("res://menu/Widgets.gd")
 const UI = preload("res://scripts/BroodUI.gd")
-const QUEEN = preload("res://art/units/zergs/queen1.png")
+const QUEEN = preload("res://art/queen/portrait.png")
 const EGG = preload("res://art/units/zergs/egg.png")
 const GLINT = preload("res://art/shop/glint.svg")
 const KNOB := Vector2(512,191)
@@ -19,7 +19,9 @@ var grab_y := 0.0
 var held := false
 var expanded := true
 var stopped := 0
-var reels: Array[ModifierTile] = []
+const Strip = preload("res://shop/ReelStrip.gd")
+var reels: Array[Strip] = []
+var unlocked := false
 
 func _ready() -> void:
 	add_to_group("mutation_drag")
@@ -37,10 +39,8 @@ func _ready() -> void:
 		well.clip_contents = true
 		well.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(well)
-		var tile := ModifierTile.new()
-		tile.setup({"tier":0,"parameter":MutationSockets.PARAMETERS[i],"kind":"gain"})
-		tile.size = Vector2.ONE*86
-		tile.position = Vector2(14,13)
+		var tile := Strip.new()
+		tile.slide(10+4*i)
 		well.add_child(tile)
 		reels.append(tile)
 	get_viewport().size_changed.connect(layout)
@@ -107,23 +107,19 @@ func _process(dt: float) -> void:
 			var tile := reels[i]
 			var remaining := float(STOP[i])-elapsed
 			if remaining<=0:
-				tile._record = results[i]
-				tile.position.y = 13
-				tile.bloom = 0
-				tile.create_tween().tween_property(tile,"bloom",1.0,.52)
+				tile.land()
 				stopped+=1
 				Foley.cue("insert")
+				if stopped==3:
+					unlocked=RunSession.award_hat()
+					if unlocked:
+						slots.receive_prizes([{"kind":"copy","tier":3,"value":0,"growth":0,"parameter":&""}])
+						Foley.cue("collect")
 			else:
-				var travel := remaining*7.5 + remaining*remaining*3.2
-				tile.position.y = 13+110*(roundf(travel)-travel)
-				tile._record.parameter = MutationSockets.PARAMETERS[(i+roundi(travel))%4]
-				tile._record.tier = (i+floori(travel))%4
-				tile.queue_redraw()
-		if elapsed>=3.12:
+				tile.slide((10.+4.*i)*pow(remaining/float(STOP[i]),1.55))
+		if elapsed>=3.65:
 			hide()
-			expanded = false
-			slots.receive_prizes(results)
-			Foley.cue("collect")
+			expanded=false
 			set_process(false)
 	queue_redraw()
 
@@ -161,9 +157,7 @@ func _draw() -> void:
 		var r := Rect2(72+i*125,202,125,125)
 		draw_style_box(UI.box(Color("201728"),Color("995b62"),19,3),r.grow(-3))
 		if i<stopped:
-			var tint: Color = MutationSockets.TINT[results[i].tier]
-			draw_style_box(UI.box(Color("391d34"),tint,10,2),Rect2(101+i*125,309,66,33))
-			UI.text(self,Rect2(102+i*125,309,64,33),"+"+str(results[i].value),22,tint)
+			draw_style_box(UI.box(Color.TRANSPARENT,UI.UP,17,4),r.grow(-2))
 	for j in 14:
 		var p := Vector2(76+j*27.6,188)
 		var lit := int(clock*6+j)%4==0
@@ -173,7 +167,7 @@ func _draw() -> void:
 	for x in [106,316]: UI.stamp(self,EGG,Rect2(x,57,91,100),5)
 	W.relief(self,Rect2(84,120,342,55),W.GREEN,UI.RIM,17,5)
 	UI.text(self,Rect2(98,120,314,55),LocaleManager.text("REELS"),32)
-	var key := "PULL" if results.is_empty() else ("WON" if stopped==3 else "ROLLING")
+	var key := "PULL" if results.is_empty() else (("WON" if unlocked else "DUPLICATE") if stopped==3 else "ROLLING")
 	UI.text(self,Rect2(65,353,380,55),LocaleManager.text(key),27,UI.UP if stopped==3 else UI.PAPER)
 	if results.is_empty():
 		W.relief(self,MINIMIZE,W.WALNUT,UI.RIM,13,4)

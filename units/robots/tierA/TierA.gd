@@ -48,13 +48,15 @@ func _ready() -> void:
 		rank=2 if kind==R.TIDE else int(kind>=R.STAG)
 		if rank>0: add_to_group("boss" if rank==2 else "elite")
 		var d: Array=R.DATA[kind]
+		const B = preload("res://game/scripts/Balance.gd")
+		var mode := RunSession.difficulty-1
 		var level: int=director.number-1
-		runtime_stats.set_max_health(roundf(R.hp(kind,director.number)*(.34 if mini else 1.)),true)
+		runtime_stats.set_max_health(roundf(R.hp(kind,director.number)*B.HP[mode]*.01*(.34 if mini else 1.)),true)
 		if rank>0:
 			runtime_stats.shell_rate=runtime_stats.max_health*(.042 if rank==2 else .086)
 			runtime_stats.reserve=runtime_stats.shell_rate
-		runtime_stats.damage=roundf((d[2]+(0 if rank else level*1.7))*(.69 if mini else 1.))
-		runtime_stats.move_speed=d[3]+(0 if rank else level*1.8)
+		runtime_stats.damage=roundf((d[2]+(0 if rank else level*1.32))*B.HIT[mode]*.01*(.69 if mini else 1.))
+		runtime_stats.move_speed=(d[3]+(0 if rank else level*1.5))*B.SPEED[mode]*.01
 		runtime_stats.experience_reward=0 if mini else d[4]
 		var disk:=CircleShape2D.new()
 		disk.radius=visual.width*(.22 if rank==2 else .249)

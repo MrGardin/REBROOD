@@ -92,7 +92,7 @@ func _show_queen(previous: ProcessMode) -> void:
 
 func start_new_run() -> void:
 	if hatching: return
-	RunSession.start_new_run()
+	RunSession.start_new_run(RunSession.difficulty)
 	$Queen/SwarmSpawner.suspended = false
 	_cleanup_in_progress = false
 	_shop_transition_in_progress = false
@@ -111,6 +111,9 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 		return
 
 	_cleanup_in_progress = true
+	var end_stats := _get_queen_stats()
+	var saved_hp := float(end_stats.health)/maxf(1.,end_stats.max_health)
+	var kills := RunSession.robots_destroyed
 	forage.stop(wave_number)
 	_stop_queen_logic()
 	$Queen/QueenWASD.input_enabled = false
@@ -177,7 +180,7 @@ func run_wave_end_cleanup(wave_number: int) -> void:
 	if stats != null:
 		queen_snapshot = stats.get_run_snapshot()
 
-	var has_next_wave: bool = RunSession.finish_wave(wave_number, queen_snapshot)
+	var has_next_wave: bool = RunSession.finish_wave(wave_number, queen_snapshot, saved_hp, kills)
 	if has_next_wave:
 		await _open_shop_overlay()
 	else:

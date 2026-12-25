@@ -90,7 +90,8 @@ const RESET_TEXT_OUTLINE_SIZE := 18
 # Upgrade widget is placed in the unused lower tray of the shop panel.
 
 # Верхний ряд магазина: кнопка сброса + три компактные карточки.
-const RESET_COST := 0
+const B = preload("res://game/scripts/Balance.gd")
+var reset_cost := 1
 const RESET_POSITION := Vector2(776.0, 244.0)
 const RESET_GROUP_SIZE := Vector2(92.0, 108.0)
 const RESET_BUTTON_POSITION := Vector2(-25.0, 20.0)
@@ -114,9 +115,6 @@ const ELEMENT_BUTTON_POSITION := Vector2((ELEMENT_CARD_SIZE.x - ELEMENT_BUTTON_S
 
 const MAX_SHOP_OFFERS := 3
 
-const MONEY_PROPERTY_NAMES: Array[String] = [
-	"money", "cash", "coins", "currency", "gold", "current_money"
-]
 
 @export_file("*.tscn") var gameplay_scene_path: String = "res://game/scenes/Game.tscn"
 var _news_layer: CanvasLayer
@@ -157,6 +155,13 @@ var _modifier_cards: Array[Control] = []
 var _modifier_stock: Array[Dictionary] = []
 var _offer_faces: Array[Dictionary] = []
 var _totals: MutationTotals
+const Hatchling = preload("res://mutations/Hatchling.gd")
+const WinterWidgets = preload("res://menu/Widgets.gd")
+var wardrobe := preload("res://shop/Wardrobe.gd").new()
+var wardrobe_button: Button
+var bill := Control.new()
+var _pastime := preload("res://shop/Pastime.gd").new()
+var _previous_bits := -1
 var _shop_animation_time := 0.0
 var _hover_tweens: Dictionary = {}
 
@@ -165,6 +170,22 @@ func _ready() -> void:
 	# Единый шрифт по умолчанию для всех подписей интерфейса.
 	add_theme_font_override("font", CONTINUE_FONT)
 	_build_shop()
+	wardrobe.slots=_slots_controller
+	_make_layer(130,"Outfits").add_child(wardrobe)
+	_slots_controller.copy_requested.connect(_open_wardrobe)
+	var top := Control.new()
+	top.mouse_filter=MOUSE_FILTER_IGNORE
+	_foreground_layer.add_child(top)
+	wardrobe_button=WinterWidgets.make(top,Rect2(0,0,287,54),"Dress",Color("854060"),23,"",_open_wardrobe)
+	wardrobe_button.caption=LocaleManager.text("WARDROBE")
+	wardrobe_button.draw.connect(_hat_badge)
+	RunSession.outfit_changed.connect(wardrobe_button.queue_redraw)
+	_track(wardrobe_button)
+	_foreground_layer.add_child(bill)
+	bill.size=Vector2(662,54)
+	bill.mouse_filter=MOUSE_FILTER_IGNORE
+	bill.draw.connect(_income)
+	_track(bill)
 	_track(_make_texture_rect(_art_layer,"Wallet",preload("res://art/shop/purse.svg")))
 	_art_layer.get_node("Wallet").add_child(preload("res://shop/CoinTag.gd").new())
 	_podium_grublet_layer.add_child(_inspect)
@@ -331,6 +352,10 @@ func _populate_animated_glyphs(
 
 
 func _retranslate_interface() -> void:
+	if wardrobe_button:
+		wardrobe_button.caption=LocaleManager.text("WARDROBE")
+		wardrobe_button.queue_redraw()
+		bill.queue_redraw()
 	if is_instance_valid(_shop_title_label):
 		_shop_title_label.text = LocaleManager.text("SHOP_TITLE")
 	if is_instance_valid(_continue_label):
@@ -386,6 +411,14 @@ func _build_shop() -> void:
 	_twin = _make_texture_rect(_podium_grublet_layer, "PodiumTwin", podium_texture)
 	_twin.stretch_mode = _podium_grublet.stretch_mode
 	_track(_twin)
+	for pet in [_podium_grublet,_twin]:
+		var animal := Hatchling.new()
+		animal.sibling = pet==_twin
+		pet.add_child(animal)
+		pet.self_modulate.a=0.
+	_pastime.style=RunSession.current_wave-3
+	_pastime.name="Pastime"
+	_podium_grublet_layer.add_child(_pastime)
 	_track(_make_texture_rect(_art_layer, "ShopPanel", SHOP_PANEL_TEXTURE))
 	_track(_make_texture_rect(_foreground_layer, "TopLeftControlPlaceholder", TOP_LEFT_TEXTURE))
 	_build_shop_headings()
@@ -406,6 +439,7 @@ func _build_shop() -> void:
 		_interaction_locked
 	)
 	_update_podium_skin()
+	RunSession.coins_changed.connect(_funds_changed)
 	_build_reset_control()
 	_build_element_cards()
 	_quota = Label.new()
@@ -575,7 +609,7 @@ func _build_reset_control() -> void:
 	_reset_button.add_child(price_plaque)
 
 	var price := preload("res://shop/CoinTag.gd").new()
-	price.amount = RESET_COST
+	price.amount = reset_cost
 	price_plaque.add_child(price)
 
 
@@ -637,7 +671,7 @@ func _build_element_cards() -> void:
 		button.add_child(price)
 
 	_build_modifier_cards()
-	_update_offers(0)
+	_update_offers(maxi(0,RunSession.current_wave-2)*3)
 
 
 func _build_modifier_cards() -> void:
@@ -680,6 +714,7 @@ func _roll_modifiers() -> void:
 		var record := MutationSockets.roll(wave)
 		_modifier_stock.append(record)
 		var card := _modifier_cards[i]
+		card.get_node("BuyButton/PriceText").amount=B.cost(record)
 		card.visible = true
 		card.modulate.a = 1.0
 		card.scale = Vector2.ONE * _get_scale_factor()
@@ -711,6 +746,7 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 	if not card.visible or _modifier_stock[index].is_empty():
 		return
 	get_viewport().set_input_as_handled()
+	if not RunSession.spend(B.cost(_modifier_stock[index])): return
 	Foley.cue("buy")
 	_purchasing = true
 	_reset_hover_scale(card)
@@ -723,6 +759,7 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 	if _slots_controller.can_stock():
 		purchased = await _slots_controller.add_purchased_modifier(record, card)
 		if not purchased:
+			RunSession.coins+=B.cost(record)
 			_modifier_stock[index] = record
 			card.show()
 	else:
@@ -791,7 +828,7 @@ func _refresh_element_card(index: int, data: ElementData) -> void:
 		icon.material = foil
 	icon.visible = true
 	button.disabled = (
-		ElementInventory.is_owned(data.element_id) or not _slots_controller.can_buy_mutation()
+		ElementInventory.is_owned(data.element_id) or data.price>RunSession.coins or not _slots_controller.can_buy_mutation()
 	)
 	price_label.amount = maxi(data.price, 0)
 	card.mouse_default_cursor_shape = (
@@ -803,51 +840,18 @@ func _refresh_reset_button_state() -> void:
 	if not is_instance_valid(_reset_button):
 		return
 	var catalogue := ElementInventory.get_catalog()
-	_reset_button.disabled = _purchasing or catalogue.is_empty()
+	_reset_button.get_node("ResetPricePlaque").get_child(0).amount=reset_cost
+	_reset_button.disabled = _purchasing or catalogue.is_empty() or RunSession.coins<reset_cost
 	_reset_button.mouse_default_cursor_shape = (
 		Control.CURSOR_POINTING_HAND if not _reset_button.disabled else Control.CURSOR_ARROW
 	)
 
 
-func _find_money_property_name() -> String:
-	for property_info in RunSession.get_property_list():
-		var property_name := String(property_info.get("name", ""))
-		if not MONEY_PROPERTY_NAMES.has(property_name):
-			continue
-
-		var value: Variant = RunSession.get(property_name)
-		if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
-			return property_name
-
-	return ""
-
-
-func _try_spend_reset_cost() -> bool:
-	var money_property := _find_money_property_name()
-	if money_property.is_empty():
-		push_warning(
-			(
-				"Shop: не найдено числовое поле денег в RunSession. "
-				+ "Добавьте имя поля в MONEY_PROPERTY_NAMES."
-			)
-		)
-		return false
-
-	var current_money: Variant = RunSession.get(money_property)
-	if float(current_money) < float(RESET_COST):
-		return false
-
-	if typeof(current_money) == TYPE_INT:
-		RunSession.set(money_property, int(current_money) - RESET_COST)
-	else:
-		RunSession.set(money_property, float(current_money) - float(RESET_COST))
-
-	return true
-
-
 func _on_reset_pressed() -> void:
 	if _interaction_locked():
 		return
+	if not RunSession.spend(reset_cost): return
+	reset_cost=mini(3,reset_cost+1)
 	Foley.cue("deal")
 	_purchasing = true
 	_refresh_reset_button_state()
@@ -877,7 +881,7 @@ func _fade_offer_cards(showing: bool) -> void:
 
 
 func _interaction_locked() -> bool:
-	return _busy or _purchasing or (machine and machine.expanded) or (_slots_controller != null and _slots_controller.is_busy)
+	return wardrobe.visible or _busy or _purchasing or (machine and machine.expanded) or (_slots_controller != null and _slots_controller.is_busy)
 func _on_element_card_gui_input(event: InputEvent, index: int) -> void:
 	if _purchasing or index < 0 or index >= _offered_elements.size():
 		return
@@ -913,6 +917,11 @@ func _purchase_element(index: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _busy or wardrobe.visible or (machine and machine.expanded):
+		if _pastime.active: _pastime.cancel()
+	else:
+		_pastime.advance(delta)
+		if _pastime.wait_time<=0.: _start_pastime()
 	for pet in [_podium_grublet,_twin]:
 		var t := _shop_animation_time * 2.7 + (1.7 if pet==_twin else 0.0)
 		var breath := 0.032*sin(t)+0.045*pow(maxf(0.0,sin(t*0.46)),12)
@@ -983,7 +992,21 @@ func _update_podium_skin() -> void:
 	_podium_grublet.get_node("Habitat").set_items(equipped)
 	_twin.texture = _podium_grublet.texture
 	_twin.material = _podium_grublet.material
-	_twin.visible = (styles.mask(equipped) & styles.TWIN) != 0
+	var bits: int=styles.mask(equipped)
+	_twin.visible = (bits & styles.TWIN) != 0
+	for pet in [_podium_grublet,_twin]:
+		var doll = pet.get_node("Hatchling")
+		doll.set_process(pet.visible)
+		doll.dress(bits,pet.material)
+		doll._process(0.)
+	if bits!=_previous_bits:
+		_pastime.cancel()
+		if bits and _previous_bits>=0 and not _busy: _start_pastime()
+		_previous_bits=bits
+
+func _start_pastime() -> void:
+	var pet := _twin if _twin.visible and _pastime.style%2==1 else _podium_grublet
+	_pastime.start(pet.get_node("Hatchling"))
 
 
 func _on_slots_changed() -> void:
@@ -1032,6 +1055,12 @@ func _layout_shop_ui() -> void:
 		return
 
 	var scale_factor := _get_scale_factor()
+	if wardrobe_button:
+		wardrobe_button.pivot_offset=Vector2.ZERO
+		wardrobe_button.position=Vector2(244,15)*scale_factor
+		wardrobe_button.scale=Vector2.ONE*scale_factor
+		bill.position=Vector2(681,6)*scale_factor
+		bill.scale=Vector2.ONE*scale_factor
 	_set_rect(
 		_news_layer.get_node("NewsUnderPodiumAndOrbit") as Control,
 		NEWS_POSITION,
@@ -1048,7 +1077,7 @@ func _layout_shop_ui() -> void:
 	_set_rect(_art_layer.get_node("Podium") as Control, PODIUM_POSITION, PODIUM_SIZE, scale_factor)
 	var center := PODIUM_POSITION + PODIUM_SIZE * 0.5 + podium_grublet_offset
 	_set_rect(_podium_grublet, center - podium_grublet_size * 0.5, podium_grublet_size, scale_factor)
-	_set_rect(_twin, center + Vector2(46,32) - podium_grublet_size * 0.25, podium_grublet_size * 0.5, scale_factor)
+	_set_rect(_twin, center - podium_grublet_size * 0.5, podium_grublet_size, scale_factor)
 	_set_rect(
 		_art_layer.get_node("ShopPanel") as Control,
 		SHOP_PANEL_POSITION,
@@ -1184,6 +1213,7 @@ func play_entry() -> void:
 
 
 func play_exit() -> void:
+	_pastime.cancel()
 	Foley.cue("close")
 	_continue_button.disabled = true
 	var tween := create_tween().set_parallel(true)
@@ -1276,3 +1306,24 @@ func _pause_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		LocaleManager.pause_game()
+
+func _funds_changed(_n: int) -> void:
+	_slots_controller._refresh_visuals()
+	_refresh_reset_button_state()
+	_refresh_all_element_cards()
+
+func _hat_badge() -> void:
+	var pic := preload("res://art/winter/hat.png") if RunSession.outfit==&"winter" else preload("res://art/queen/crown.svg")
+	BroodUI.stamp(wardrobe_button,pic,Rect2(9,3,55,46))
+
+func _open_wardrobe(slot := -1) -> void:
+	if _interaction_locked(): return
+	_inspect.hide()
+	wardrobe.open(slot)
+
+func _income() -> void:
+	var r:=RunSession.receipt
+	if r.is_empty(): return
+	bill.draw_style_box(BroodUI.box(Color("322036ec"),Color("c48765"),14,2),Rect2(0,0,662,54))
+	BroodUI.text(bill,Rect2(9,2,644,26),LocaleManager.text("BILL")%[r.wave,r.net,r.hunt,r.guard,r.interest,r.task],18,Color("ffe395"))
+	BroodUI.text(bill,Rect2(9,27,644,23),LocaleManager.text("DETAIL")%[r.kills,r.hp],15)

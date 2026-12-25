@@ -47,7 +47,7 @@ func _ready() -> void:
 		check(rate>prev,"increasing chance")
 		prev = rate
 		check(wm.duration_for_wave(wave)==roundf(25+65*(wave-1)/15.0)+12,"duration")
-		check(q.count==0 and q.need==75 and q.field.covered==0 and wm.is_wave_running,"fresh quest")
+		check(q.count==0 and q.need==preload("res://game/scripts/Balance.gd").goal(wave,1) and q.field.covered==0 and wm.is_wave_running,"fresh quest")
 		var success := wave!=2
 		if success:
 			q.elapsed = q.duration*.72
@@ -73,7 +73,7 @@ func _ready() -> void:
 			q._process(.1)
 			check(z.covered==first*2,"revisit")
 			preload("res://tests/NectarRoute.gd").complete(q)
-			check(q.finished and q.count==75 and z.covered*100>=75*z.area,"complete")
+			check(q.finished and q.count==q.need and z.covered*100>=q.need*z.area,"complete")
 			var earned := RunSession.quests_completed
 			q._process(.1)
 			check(earned==RunSession.quests_completed,"only one prize")
@@ -109,12 +109,21 @@ func _ready() -> void:
 			if machine.results.is_empty(): break
 			var n := bag.reserve.size()+bag.loose.size()
 			while machine.visible: await get_tree().process_frame
-			check(bag.reserve.size()+bag.loose.size()==n+3,"exactly three orbs")
-			for r in machine.results: check(r.kind=="gain" and r.value is int,"integer prize")
+			check(bag.reserve.size()+bag.loose.size()==n+(1 if wave==1 else 0),"no duplicate reward")
+			check(RunSession.outfit==(&"winter" if wave==1 else &"crown"),"preserve chosen outfit")
+			check(machine.stopped==3 and machine.reels.all(func(strip): return strip.offset==0),"all hats centered")
+			for r in machine.results: check(r.kind=="hat" and r.id==&"winter","hat prize")
 		if wave==1:
+			check(bag.loose[0].kind=="copy","special loose orb")
+			var gains: Array[Dictionary]=[MutationSockets.roll(1),MutationSockets.roll(1)]
+			ctrl.receive_prizes(gains)
+			check(ctrl.copy_orb(0,gains[0]),"copy loose stat")
+			shop._open_wardrobe()
+			shop.wardrobe._wear(&"crown")
+			shop.wardrobe.close()
 			await shop._purchase_element(0)
 			var extra: Array[Dictionary]=[]
-			for i in 5: extra.append(MutationSockets.prize(wave))
+			for i in 5: extra.append(MutationSockets.roll(wave))
 			ctrl.receive_prizes(extra)
 			check(ctrl.free_inventory_count()==0 and bag.reserve.size()==3,"overflow")
 			var next: Dictionary=bag.reserve[0]

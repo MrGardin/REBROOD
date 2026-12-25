@@ -31,8 +31,6 @@ position = Vector2(-1.5377998e-05, 0.24999762)
 scale = Vector2(0.436, 0.43699998)
 texture = ExtResource("1_sbcf0")
 script = ExtResource("5_318lc")
-pulse_strength = 0.015
-pulse_frequency = 0.4
 
 [node name="YSort" type="Node" parent="." node_paths=PackedStringArray("sort_origin")]
 script = ExtResource("5_q11hg")

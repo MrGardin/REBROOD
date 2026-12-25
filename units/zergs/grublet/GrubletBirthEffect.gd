@@ -537,7 +537,7 @@ func _spawn_grublet_at(hatch_position: Vector2) -> void:
 		var bounce := skin.create_tween()
 		bounce.tween_method(func(u: float):
 			skin.offset = offset+Vector2.UP*(680*u*(1-u)-72*(1-u))
-			skin.self_modulate.a = smoothstep(0,.22,u)
+			skin.modulate.a = smoothstep(0,.22,u)
 		,0.0,1.0,.34)
 		bounce.tween_property(skin,"offset:y",offset.y-23,.072).set_trans(Tween.TRANS_SINE)
 		bounce.tween_property(skin,"offset",offset,.092).set_trans(Tween.TRANS_SINE)

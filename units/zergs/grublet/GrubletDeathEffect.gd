@@ -65,7 +65,7 @@ func play_death() -> void:
 	body.flip_v = visual.flip_v
 	body.texture_filter = visual.texture_filter
 	body.material = visual.material
-	var tint := visual.self_modulate
+	var tint := Color.WHITE
 	var layer: CanvasItem = visual
 	var depth := visual.z_index
 	var z_relative := visual.z_as_relative
@@ -81,7 +81,14 @@ func play_death() -> void:
 		if layer != null:
 			depth += layer.z_index
 			z_relative = layer.z_as_relative
-	body.self_modulate = tint
+	body.modulate = tint
+	var doll = visual.get_node_or_null("Hatchling")
+	if doll:
+		body.self_modulate.a = 0.
+		doll.reparent(body,false)
+		doll.manual=true
+		doll.dying=true
+		doll.animate(0.)
 	var color := puddle_color
 	if auto_color:
 		color = _sample_color(visual) * tint

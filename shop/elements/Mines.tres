@@ -9,3 +9,4 @@ category = 1
 element_id = &"mines"
 display_name = "Мины"
 icon = ExtResource("2")
+price = 6

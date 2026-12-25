@@ -9,3 +9,4 @@ category = 1
 element_id = &"twins"
 display_name = "Двойная кладка"
 icon = ExtResource("2")
+price = 9

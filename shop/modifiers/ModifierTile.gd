@@ -1,8 +1,9 @@
 class_name ModifierTile
 extends TextureRect
 const ICONS := {
-	&"double":preload("res://art/shop/stat-double.svg"),
-	&"feed":preload("res://art/shop/stat-feed.svg"),
+	&"copy":preload("res://art/winter/bauble.png"),
+	&"double":preload("res://art/shop/stat-double.png"),
+	&"feed":preload("res://art/shop/stat-feed.png"),
 	&"damage":preload("res://art/shop/damage.tres"),
 	&"summon_rate":preload("res://art/shop/summon_rate.tres"),
 	&"max_health":preload("res://art/shop/max_health.tres"),

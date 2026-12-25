@@ -60,8 +60,8 @@ func _ready() -> void:
 		check(book!=null and title.art.reading and not title.buttons.START.visible,"open")
 		if not book: break
 		var start: float = title.art.clock
-		check(book.entries.size()==19,"whole catalogue")
-		for i in 19:
+		check(book.entries.size()==20,"whole catalogue")
+		for i in 20:
 			var entry: Dictionary = book.entries[i]
 			check(entry.name!="" and entry.icon and entry.picture and entry.lines.size()>0 and entry.lines.size()<=4,"illustrated "+entry.name)
 			check(not "{" in " ".join(entry.lines) and not "DESC_" in " ".join(entry.lines),"copy")
@@ -70,7 +70,7 @@ func _ready() -> void:
 			key(KEY_RIGHT)
 		check(title.art.clock>start and book.page==0,"animation and wrap")
 		click(book.get_node("Prev"))
-		check(book.page==18,"reverse")
+		check(book.page==19,"reverse")
 		click(book.get_node("ELEM"))
 		check(book.page==7,"second chapter")
 		click(book.get_node("Index10"))
@@ -82,6 +82,9 @@ func _ready() -> void:
 		await get_tree().process_frame
 	lm._select_locale("ru")
 	click(title.buttons.START)
+	await get_tree().scene_changed
+	await get_tree().process_frame
+	get_tree().current_scene.cards[0].pressed.emit()
 	await get_tree().scene_changed
 	var game = get_tree().current_scene
 	var q = game.forage

@@ -2,6 +2,8 @@ extends Node
 class_name MutationSlotsController
 ## Owns mutation inventory/game slots, unlock UI, drag/drop, persistence and slot layout.
 
+const B = preload("res://game/scripts/Balance.gd")
+signal copy_requested(index: int)
 signal slots_changed
 signal upgrade_requested
 signal hover_target_created(control: Control)
@@ -442,13 +444,16 @@ func _refresh_visuals() -> void:
 		_slot_locks[i].visible = not unlocked
 		_slots[i].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 	if is_instance_valid(_upgrade_button):
-		_upgrade_button.disabled = _upgrade_animating or _unlocked_count >= SLOT_COUNT
+		_upgrade_price_plaque.visible = _unlocked_count < SLOT_COUNT
+		_upgrade_price_plaque.get_child(0).amount=B.unlock(_unlocked_count)
+		_upgrade_button.disabled = _upgrade_animating or _unlocked_count >= SLOT_COUNT or RunSession.coins<B.unlock(_unlocked_count)
 		_upgrade_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if _upgrade_button.disabled else Control.CURSOR_POINTING_HAND
 	_retranslate_interface()
 
 func _on_upgrade_pressed() -> void:
 	if is_busy or _blocked_by_shop() or _unlocked_count >= SLOT_COUNT:
 		return
+	if not RunSession.spend(B.unlock(_unlocked_count)): return
 	Foley.cue("unlock")
 	_upgrade_animating = true
 	upgrade_requested.emit()
@@ -525,9 +530,13 @@ func _on_slot_input(event: InputEvent, index: int, inventory: bool) -> void:
 	if _blocked_by_shop() or is_busy: return
 	var items := _inventory_items if inventory else _slot_items
 	if index < 0 or index >= items.size() or not is_instance_valid(items[index]): return
-	if not _contains(_inventory_slots[index] if inventory else _slots[index],_mouse_canvas_position()): return
+	var hit_slot := _inventory_slots[index] if inventory else _slots[index]
+	if mouse.position.distance_to(hit_slot.size*.5)>hit_slot.size.x*.5: return
 	if not inventory and not is_game_slot_unlocked(index): return
 	get_viewport().set_input_as_handled()
+	if inventory and items[index] is ModifierTile and items[index].get_meta("modifier").kind=="copy":
+		copy_requested.emit(index)
+		return
 	_start_drag(index, inventory)
 
 func _start_drag(index: int, inventory: bool) -> void:
@@ -957,3 +966,38 @@ func _retranslate_interface() -> void:
 		for icon in _slot_items:
 			if is_instance_valid(icon): used+=1
 		_upgrade_counter.text = LocaleManager.text("SHOP_SLOT_COUNTER") % [used,_unlocked_count]
+
+func copy_options() -> Array[Dictionary]:
+	var choices: Array[Dictionary]=[]
+	for index in _inventory_items.size():
+		var item := _inventory_items[index]
+		if item is ModifierTile:
+			var record: Dictionary=item.get_meta("modifier")
+			if record.kind=="gain":
+				choices.append({"record":record,"slot":index+1,"id":&""})
+	for host in _inventory_items+_slot_items:
+		var id := _icon_id(host)
+		if id==&"" or not ElementInventory.is_owned(id): continue
+		var ring := _sockets.faces(id)
+		for face in MutationSockets.COUNT:
+			if ring.has(face) and ring[face].kind=="gain":
+				choices.append({"record":ring[face],"slot":face+1,"id":id})
+	return choices
+
+func copy_orb(index: int, source: Dictionary) -> bool:
+	if is_busy or not has_inventory_item(index): return false
+	var tile := _inventory_items[index] as ModifierTile
+	if not tile or tile._record.kind!="copy": return false
+	for entry in copy_options():
+		if not is_same(source,entry.record): continue
+		if source.parameter not in MutationSockets.PARAMETERS or source.value<=0: return false
+		var clone := source.duplicate(true)
+		tile._record=clone
+		tile.set_meta("modifier",clone)
+		tile.bloom=0.
+		tile.create_tween().tween_property(tile,"bloom",1.,.55)
+		_persist()
+		slots_changed.emit()
+		Foley.cue("collect")
+		return true
+	return false

@@ -9,3 +9,4 @@ category = 1
 element_id = &"artillery"
 display_name = "Артиллерия"
 icon = ExtResource("2")
+price = 7

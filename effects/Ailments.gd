@@ -128,7 +128,7 @@ func on_kill() -> void:
 	var pool := []
 	for i in 4:
 		if MutationSockets.room(MutationSockets.PARAMETERS[i],base[i],1)>0: pool.append(i)
-	if pool.is_empty(): return
+	if pool.is_empty() or not RunSession.take_nectar(): return
 	var index: int = pool.pick_random()
 	var key: StringName = MutationSockets.PARAMETERS[index]
 	var value := MutationSockets.room(key,base[index],MutationSockets.STEP[index])

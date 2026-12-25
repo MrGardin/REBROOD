@@ -19,10 +19,10 @@ const DATA := [
 	[86, 116, 32, 109, 2, 5.4],
 	[84, 110, 32, 143, 2, 4.6],
 	[98, 163, 28, 71, 3, 6.4],
-	[187, 1050, 56, 97, 9, 3.6],
-	[204, 2950, 64, 115, 13, 3.3],
-	[220, 5450, 75, 96, 18, 3.0],
-	[350, 12500, 87, 110, 30, 2.9],
+	[187, 880, 56, 97, 9, 3.6],
+	[204, 2200, 64, 115, 13, 3.3],
+	[220, 4300, 75, 96, 18, 3.0],
+	[350, 8200, 87, 110, 30, 2.9],
 ]
 # Each slot is a sustained population target. Support units are deliberately scarce.
 const WAVES := [
@@ -46,5 +46,5 @@ const WAVES := [
 const LEADERS := {4:STAG,8:BEE,12:SPIDER,16:TIDE}
 
 static func hp(kind: int, wave: int) -> float:
-	var level := maxf(0,wave-3)
-	return roundf(DATA[kind][1]*(1.0 if kind>=STAG else 1.0+.023*level*level))
+	var level := maxf(0,wave-2)
+	return roundf(DATA[kind][1]*(1.0 if kind>=STAG else 1.0+.05*level+.011*level*level))

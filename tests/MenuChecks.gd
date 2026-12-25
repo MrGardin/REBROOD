@@ -67,6 +67,9 @@ func _ready() -> void:
 	check(not get_tree().paused and not m._menu.visible,"title back")
 	click(title.buttons.START)
 	await get_tree().scene_changed
+	await get_tree().process_frame
+	get_tree().current_scene.cards[0].pressed.emit()
+	await get_tree().scene_changed
 	var game = get_tree().current_scene
 	var wave = game.wave_manager
 	await get_tree().process_frame
@@ -150,6 +153,9 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	check(get_tree().current_scene.name=="Title" and not get_tree().paused,"main menu")
 	click(get_tree().current_scene.buttons.START)
+	await get_tree().scene_changed
+	await get_tree().process_frame
+	get_tree().current_scene.cards[0].pressed.emit()
 	await get_tree().scene_changed
 	await wait(.25)
 	check(RunSession.current_wave==1 and ElementInventory.get_equipped_elements().is_empty(),"new run reset")

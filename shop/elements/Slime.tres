@@ -20,3 +20,4 @@ parameters = {
 "z_index": -3600
 }
 visual_material = ExtResource("module")
+price = 4

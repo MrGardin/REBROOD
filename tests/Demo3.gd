@@ -14,6 +14,9 @@ func _ready() -> void:
 	await wait(2.25)
 	title.buttons.START.pressed.emit()
 	await get_tree().scene_changed
+	await get_tree().process_frame
+	get_tree().current_scene.cards[0].pressed.emit()
+	await get_tree().scene_changed
 	var game = get_tree().current_scene
 	await wait(2.9)
 	game.forage.dismiss()
@@ -32,6 +35,7 @@ func _ready() -> void:
 	LocaleManager.resume()
 	await wait(1.35)
 	var board: Array[StringName]=[&"fire",&"", &"slime",&"", &"", &"", &"", &"spark"]
+	RunSession.coins=99
 	for id in [&"fire",&"slime",&"spark"]: ElementInventory.purchase(ElementInventory.find_element(id))
 	RunSession.set_meta(ElementInventory.ORDER_KEY,[0,2,7,1,3,4,6,5])
 	ElementInventory.set_mutation_slot_state([],board,3)
@@ -44,7 +48,7 @@ func _ready() -> void:
 	var c := b.duplicate()
 	c.kind="feed"
 	RunSession.mutation_sockets.attachments[&"fire"]={0:b,4:c}
-	RunSession.coins=317
+	RunSession.coins=37
 	await get_tree().create_timer(0.4).timeout
 	game.wave_manager._finish_wave()
 	while game._shop_instance==null or game._shop_instance._busy: await get_tree().process_frame

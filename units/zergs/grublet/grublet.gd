@@ -34,7 +34,7 @@ const Brood = preload("res://mutations/Brood.gd")
 var brood
 var _behavior: SwarmBehavior
 var _normal_texture: Texture2D
-var _pulse_enabled := false
+
 
 func emits_trail() -> bool:
 	return brood != null and brood.dash_time > 0
@@ -54,7 +54,6 @@ func _set_form(form: ElementData) -> void:
 	velocity = Vector2.ZERO
 	if visual != null:
 		visual.texture = form.creature_texture if form != null and form.creature_texture != null else _normal_texture
-		visual.set_process(_behavior.allow_pulse and _pulse_enabled)
 	_pose(_behavior.idle_height, 0.0, 0.0)
 	_behavior.enter(self)
 
@@ -65,7 +64,6 @@ func _ready() -> void:
 
 	if visual != null:
 		_normal_texture = visual.texture
-		_pulse_enabled = visual.is_processing()
 		_visual_base = visual.position
 		_scale_base = visual.scale
 		_tilt_base = visual.rotation
@@ -76,6 +74,7 @@ func _ready() -> void:
 	if brood and brood.bits & Styles.TWIN: call_deferred("_twin_bloom")
 
 func _twin_bloom() -> void:
+	if visual: visual.react(Styles.TWIN)
 	if brood and is_instance_valid(brood.field): brood.field.fx.flash(global_position,46,"twin")
 
 func _exit_tree() -> void:
@@ -96,6 +95,7 @@ func refresh_elements() -> void:
 		_pose(0,0,0)
 	if visual: visual.texture = Styles.form(bits,_normal_texture)
 	_set_element_skin(ElementInventory.active_skin(equipped))
+	if visual: visual.dress(bits,visual.material)
 	_element_effects.clear()
 
 	for element in equipped:
@@ -147,6 +147,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_jump_sound() -> void:
+	if visual: visual.react(0)
 	Foley.cue("jump")
 
 
@@ -214,6 +215,7 @@ func _find_robot() -> void:
 
 
 func _hit() -> void:
+	if visual: visual.react(0)
 	if not _has_target():
 		return
 

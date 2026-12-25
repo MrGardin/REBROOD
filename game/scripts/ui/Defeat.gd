@@ -85,7 +85,7 @@ func _leave(retry: bool) -> void:
 		leaving = false
 		push_error(error_string(result))
 		return
-	if retry: RunSession.start_new_run()
+	if retry: RunSession.start_new_run(RunSession.difficulty)
 	tree.paused = false
 
 func _draw() -> void:
@@ -98,7 +98,7 @@ func _draw_summary() -> void:
 	draw_circle(center, 57, UI.RIM, true, -1, true)
 	draw_circle(center, 54, Color("5c303b"), true, -1, true)
 	var portrait: Texture2D = hit.get("portrait")
-	if portrait == null: portrait = preload("res://art/units/zergs/queen1.png")
+	if portrait == null: portrait = preload("res://art/queen/portrait.png")
 	UI.stamp(self, portrait, Rect2(56, 116, 98, 98), 4)
 	if hit.is_empty():
 		UI.text(self, Rect2(170, 115, 192, 98), LocaleManager.text("QUEEN_FELL"), 24, UI.DOWN)

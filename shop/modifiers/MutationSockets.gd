@@ -15,14 +15,6 @@ static func jackpot_odds(wave: int) -> float:
 	var t := clampf((wave-1)/15.0,0,1)
 	return .005 + .115*t*t
 
-static func prize(wave: int) -> Dictionary:
-	var t := clampf((wave-1)/15.0,0,1)
-	var p := randf() - jackpot_odds(wave)
-	var tier := 3 if p<0 else (2 if p<.05+.16*t else (1 if p<.27+.24*t else 0))
-	var i := randi_range(0,3)
-	return {"kind":"gain","tier":tier,"parameter":PARAMETERS[i],
-		"value":STEP[i]*(tier+1),"growth":0}
-
 const TINT := [Color("ffe1a1"), Color("54baff"), Color("d08aff"), Color("ffac32")]
 var attachments := {}
 var loose := {}
@@ -50,10 +42,10 @@ static func roll(wave: int, guaranteed := false) -> Dictionary:
 	elif wave >= 6 and p < 0.18: tier = 2
 	elif wave >= 3 and p < 0.43: tier = 1
 	var kind := "gain"
-	if tier == 1: kind = "feed" if randf()<0.58 else "double"
+	if tier == 1 and randf()<.52: kind = "feed" if randf()<0.58 else "double"
 	var index := randi_range(0,3)
 	return {"kind":kind, "tier":tier, "parameter":PARAMETERS[index],
-		"value":STEP[index]*[1,1,3,4][tier], "growth":0}
+		"value":STEP[index]*[1,2,3,4][tier], "growth":0}
 
 # Keep previews, arrows and settlement on the same clockwise ordering.
 static func links(ring: Dictionary) -> Dictionary:

@@ -8,6 +8,14 @@ func _init() -> void:
 	doll.position = -Vector2(665,615)
 	doll.texture_filter = TEXTURE_FILTER_LINEAR
 
+func _ready() -> void:
+	RunSession.outfit_changed.connect(_dress)
+	_dress()
+
+func _dress() -> void:
+	doll.dress(0,false)
+	if RunSession.outfit==&"winter": doll.winter()
+
 func present(clock: float, center: Vector2, width: float, tilt: float, look: Vector2,
 		reaction: StringName = &"", bounce := 0.) -> void:
 	position = center

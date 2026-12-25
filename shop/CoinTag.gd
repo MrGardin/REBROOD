@@ -1,5 +1,5 @@
 extends Control
-const COIN = preload("res://art/shop/coin.svg")
+const COIN = preload("res://art/shop/coin.png")
 var amount := 0:
 	set(n):
 		amount = n
@@ -13,6 +13,7 @@ func _ready() -> void:
 	if wallet:
 		RunSession.coins_changed.connect(_sync)
 		_sync(RunSession.coins)
+	RunSession.coins_changed.connect(func(_n): queue_redraw())
 	resized.connect(queue_redraw)
 
 func _sync(n: int) -> void:
@@ -32,4 +33,4 @@ func _draw() -> void:
 	var x := (w-d-gap-field)*0.5
 	var cy := units*0.467
 	BroodUI.stamp(self,COIN,Rect2(x,cy-d*0.5,d,d),1.2)
-	BroodUI.text(self,Rect2(x+d+gap,cy-units/2,w-2*x-d-gap,units),s,fs,Color("ffdd89") if wallet else BroodUI.PAPER)
+	BroodUI.text(self,Rect2(x+d+gap,cy-units/2,w-2*x-d-gap,units),s,fs,Color("ffdd89") if wallet else (BroodUI.PAPER if amount<=RunSession.coins else Color("ff867a")))
