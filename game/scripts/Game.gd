@@ -274,6 +274,7 @@ func close_shop_overlay(shop: Node) -> void:
 		await game_hud.animate_for_shop(true)
 
 	_restore_queen_runtime_state()
+	RunSession.outfit_changed.emit()
 	$Queen/SwarmSpawner.suspended = false
 	_shop_transition_in_progress = false
 	_cleanup_in_progress = false
@@ -335,6 +336,8 @@ func _find_swarm_stats_recursive(node: Node) -> SwarmRuntimeStats:
 func _forage_done() -> void:
 	if _cleanup_in_progress or not wave_manager.is_wave_running: return
 	if RunSession.prize_wave == RunSession.current_wave: return
+	RunSession.family.quest=forage.kind
+	RunSession.family.celebrate=2.2
 	RunSession.quests_completed += 1
 	RunSession.prize_wave = RunSession.current_wave
 	if RunSession.current_wave == RunSession.TOTAL_WAVES:

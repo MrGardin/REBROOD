@@ -63,6 +63,8 @@ func dress_doll(target: Doll) -> void:
 		target.streamer.texture = custom_ribbon
 		target.streamer.show()
 	target.glint.hide()
+	target.jewels.solo=true
+	target.adorn(RunSession.family.wardrobe,RunSession.family)
 
 func _ready() -> void:
 	self_modulate.a = 0.
@@ -108,7 +110,14 @@ func _level(_value: int) -> void:
 
 func _place(width: float) -> void:
 	flip_h = facing>0.
-	doll.scale = Vector2(-facing*width,1.)*Doll.SIZE
+	var g:=RunSession.family
+	var fat:=.05*g.stage(2)+(.12 if g.has("glutton") else 0.)
+	var dash:=.09*pace if g.stage(5)>=2 else 0.
+	dash+=.26*g.dash
+	if g.stage(2)>=2: fat+=.025*pace*sin(stride*2.)
+	var lay:=.09*g.pulse if g.stages[1]>=2 else 0.
+	doll.scale = Vector2(-facing*width*(1.+fat+dash+.26*g.molt+lay),1.+fat*.5-dash*.42-.49*g.molt+lay)*Doll.SIZE
+	if g.has("only"): doll.scale*=.87
 	doll.position = -Doll.CENTER*doll.scale
 
 func _process(dt: float) -> void:
@@ -132,6 +141,9 @@ func _process(dt: float) -> void:
 	var dir := travel.normalized()
 	if absf(dir.x)>.12 and signf(dir.x)!=facing:
 		facing = signf(dir.x)
+		var g:=RunSession.family
+		if g.wardrobe.get("body")==1: g.spray(29,last,4,29,71)
+		elif g.wardrobe.get("trail")==1: g.spray(30,last,5,36,67)
 		turn = .19
 	# Filter sub-physics frames at high display refresh rates.
 	if distance>.01:

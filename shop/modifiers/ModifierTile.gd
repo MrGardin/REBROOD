@@ -1,6 +1,7 @@
 class_name ModifierTile
 extends TextureRect
-const ICONS := {
+static var ICONS := {
+	&"dodge":RoyalArt.get_pic(0),&"haste":RoyalArt.get_pic(1),
 	&"copy":preload("res://art/winter/bauble.png"),
 	&"double":preload("res://art/shop/stat-double.png"),
 	&"feed":preload("res://art/shop/stat-feed.png"),
@@ -18,6 +19,7 @@ var bloom := 1.0:
 		queue_redraw()
 
 static func glyph(r: Dictionary) -> Texture2D:
+	if Genes.ICON.has(r.kind): return RoyalArt.get_pic(Genes.ICON[r.kind])
 	return ICONS[r.parameter if r.kind == "gain" else StringName(r.kind)]
 
 func setup(record: Dictionary, _offer := false) -> void:
@@ -27,24 +29,36 @@ func setup(record: Dictionary, _offer := false) -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	resized.connect(func(): pivot_offset = size*0.5; queue_redraw())
 
+const RIMS=[preload("res://family/cream.svg"),preload("res://family/azure.svg"),preload("res://family/amethyst.svg"),preload("res://family/honey.svg"),preload("res://family/fang.svg"),preload("res://family/pearl.svg")]
+var clock:=0.
+func _process(dt:float)->void:
+	if _record.is_empty() or _record.tier==0 or not is_visible_in_tree(): return
+	clock+=dt
+	queue_redraw()
+
 func _draw() -> void:
-	var d := minf(size.x,size.y)
+	var d:=minf(size.x,size.y)
 	if d<3: return
-	var c := size*0.5
-	var empty := _record.is_empty()
-	var col: Color = Color("d7ad75") if empty else MutationSockets.TINT[_record.tier]
-	draw_circle(c+Vector2.DOWN*d*0.047,d*0.49,BroodUI.CAST,true,-1,true)
-	draw_circle(c,d*0.49,BroodUI.INK,true,-1,true)
-	draw_circle(c,d*0.45,col.darkened(0.32),true,-1,true)
-	draw_circle(c-Vector2.DOWN*d*0.025,d*0.439,col,true,-1,true)
-	draw_circle(c,d*0.376,Color("39252a").lerp(col,0.09),true,-1,true)
-	draw_arc(c,d*0.413,3.7,5.2,18,Color("fff5cf"),d*0.043,true)
-	if empty: return
-	var s := Vector2.ONE*d*0.655
-	BroodUI.stamp(self,glyph(_record),Rect2(c-s*0.5,s),d*0.036)
+	var c:=size*.5
+	var grade:int=_record.get("tier",0)
+	var pulse:=sin(clock*4.)
+	if grade==4: d*=1.+.037*pulse
+	var box:=Rect2(c-Vector2.ONE*d*.5,Vector2.ONE*d)
+	draw_texture_rect(RIMS[grade],box,false)
+	if _record.is_empty(): return
+	var tex:=glyph(_record)
+	var side:=.68*d*(1.+(.06*pulse if grade==5 else 0.))
+	var s:=tex.get_size()*side/maxf(tex.get_width(),tex.get_height())
+	var y:float=sin(clock*3.2+Genes.QUEST.find(_record.kind))*.046*d if grade==5 else 0.
+	BroodUI.stamp(self,tex,Rect2(c-s*.5+Vector2(0,y),s),d*.039)
+	if grade>0:
+		var u:=fposmod(clock*.44,1.)
+		var p:=c+Vector2.UP.rotated(4.*u-2.)*d*.414
+		var span:=Vector2.ONE*d*(.35 if grade==3 else .23)*sin(u*PI)
+		draw_texture_rect(GLINT,Rect2(p-span*.5,span),false,MutationSockets.TINT[grade].lightened(.46))
 	if bloom<1:
 		# Warm reflection on the rim and staggered drifting glints.
-		draw_circle(c,d*0.45,Color(col,0.48*(1-bloom)),true,-1,true)
+		draw_texture_rect(GLINT,box,false,Color(MutationSockets.TINT[grade],.48*(1.-bloom)))
 		for j in 3:
 			var u := clampf((bloom-j*0.105)/0.79,0,1)
 			var v := Vector2.UP.rotated([-0.93,0.68,0.04][j]+u*0.23)

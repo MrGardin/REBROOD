@@ -169,6 +169,8 @@ func _ready() -> void:
 	# Единый шрифт по умолчанию для всех подписей интерфейса.
 	add_theme_font_override("font", CONTINUE_FONT)
 	_build_shop()
+	# Restore active recipes on entry, before the first change to a socket.
+	_on_slots_changed()
 	wardrobe.slots=_slots_controller
 	_make_layer(130,"Outfits").add_child(wardrobe)
 	_slots_controller.copy_requested.connect(_open_wardrobe)
@@ -705,7 +707,7 @@ func _roll_modifiers() -> void:
 	var wave := RunSession.current_wave if RunSession.final_stop else RunSession.current_wave-1
 	for i in _modifier_cards.size():
 		_offer_faces.append({})
-		var record := MutationSockets.roll(wave)
+		var record := MutationSockets.offer(wave)
 		_modifier_stock.append(record)
 		var card := _modifier_cards[i]
 		card.get_node("BuyButton/PriceText").amount=B.cost(record)
@@ -763,6 +765,7 @@ func _modifier_input(event: InputEvent, index: int) -> void:
 		_quota.modulate = Color("89ffcb")
 		ping.tween_property(_quota,"modulate",Color("ffdd98"),0.25)
 	if purchased:
+		if record.tier>=2: Foley.cue(["coin","insert","link","unlock","curse","collect"][record.tier])
 		RunSession.purchased_orbs.append(record.duplicate(true))
 	_purchasing = false
 	_refresh_all_element_cards()
@@ -834,8 +837,8 @@ func _refresh_reset_button_state() -> void:
 	if not is_instance_valid(_reset_button):
 		return
 	var catalogue := ElementInventory.get_catalog()
-	_reset_button.get_node("ResetPricePlaque").get_child(0).amount=reset_cost
-	_reset_button.disabled = _purchasing or catalogue.is_empty() or RunSession.coins<reset_cost
+	_reset_button.get_node("ResetPricePlaque").get_child(0).amount=0 if RunSession.family.free>0 else reset_cost
+	_reset_button.disabled = _purchasing or catalogue.is_empty() or (RunSession.family.free<=0 and RunSession.coins<reset_cost)
 	_reset_button.mouse_default_cursor_shape = (
 		Control.CURSOR_POINTING_HAND if not _reset_button.disabled else Control.CURSOR_ARROW
 	)
@@ -844,8 +847,10 @@ func _refresh_reset_button_state() -> void:
 func _on_reset_pressed() -> void:
 	if _interaction_locked():
 		return
-	if not RunSession.spend(reset_cost): return
-	reset_cost=mini(3,reset_cost+1)
+	if RunSession.family.free>0: RunSession.family.free-=1
+	else:
+		if not RunSession.spend(reset_cost): return
+		reset_cost=mini(3,reset_cost+1)
 	Foley.cue("deal")
 	_purchasing = true
 	_refresh_reset_button_state()
@@ -1004,6 +1009,8 @@ func _start_pastime() -> void:
 
 
 func _on_slots_changed() -> void:
+	RunSession.family.scan(RunSession.mutation_sockets,MutationSockets.current())
+	RunSession.outfit_changed.emit()
 	_refresh_quota()
 	_totals.refresh()
 	_update_podium_skin()
@@ -1051,7 +1058,7 @@ func _layout_shop_ui() -> void:
 	var scale_factor := _get_scale_factor()
 	if wardrobe_button:
 		wardrobe_button.pivot_offset=Vector2.ZERO
-		wardrobe_button.position=Vector2(244,15)*scale_factor
+		wardrobe_button.position=Vector2(456,21)*scale_factor
 		wardrobe_button.scale=Vector2.ONE*scale_factor
 	_set_rect(
 		_news_layer.get_node("NewsUnderPodiumAndOrbit") as Control,
@@ -1305,7 +1312,7 @@ func _funds_changed(_n: int) -> void:
 	_refresh_all_element_cards()
 
 func _hat_badge() -> void:
-	var pic := preload("res://art/winter/hat.png") if RunSession.outfit==&"winter" else preload("res://art/queen/crown.svg")
+	var pic:=preload("res://family/Regalia.gd").badge(0,RunSession.family.wardrobe.get("head",0))
 	wardrobe_button.get_node("Emblem").texture=pic
 
 func _open_wardrobe(slot := -1) -> void:

@@ -1,6 +1,15 @@
 extends Node
 
 const B = preload("res://game/scripts/Balance.gd")
+var family:=Genes.new()
+func configure_family(d:Dictionary)->void:
+	family.wardrobe=d.duplicate(true)
+	outfit=&"winter" if d.get("head")==1 else &"crown"
+	outfit_changed.emit()
+
+func prize_kind()->String:
+	return Genes.REWARDS[family.quest] if family.quest>=0 else "copy"
+
 signal outfit_changed
 var owned_hats := {}
 var outfit := &"crown"
@@ -25,7 +34,7 @@ func spend(price: int) -> bool:
 	return true
 
 func wear(id: StringName) -> void:
-	if id!=&"crown" and not owned_hats.has(id): return
+	family.wardrobe.head=1 if id==&"winter" else 0
 	outfit = id
 	outfit_changed.emit()
 
@@ -34,10 +43,10 @@ func award_hat() -> Dictionary:
 	if not shop_pending or claimed_wave<=awarded_wave or claimed_wave!=prize_wave: return {}
 	awarded_wave=claimed_wave
 	var first:=not owned_hats.has(&"winter")
-	if first:
+	if first and family.quest<0:
 		owned_hats[&"winter"]=true
 		wear(&"winter")
-	return {"unlocked":first,"orb":{"kind":"copy","tier":3,"value":0,"growth":0,"parameter":&""}}
+	return {"unlocked":first,"orb":Genes.make(prize_kind())}
 
 signal wave_changed(wave_number: int)
 signal coins_changed(amount: int)
@@ -76,7 +85,7 @@ func claim_spin() -> Array[Dictionary]:
 	var awards: Array[Dictionary] = []
 	if not machine_ready(): return awards
 	claimed_wave = prize_wave
-	for i in 3: awards.append({"kind":"hat","id":&"winter"})
+	for i in 3: awards.append(Genes.make(prize_kind()))
 	return awards
 
 var settled_wave := 0
@@ -106,6 +115,7 @@ func start_new_run(level := 1) -> void:
 	last_kills=0
 	awarded_wave=0
 	receipt.clear()
+	family=Genes.new()
 	owned_hats.clear()
 	wear(&"crown")
 	defeated = false
@@ -214,10 +224,34 @@ func settle_shop() -> Dictionary:
 	if not shop_pending or settled_wave == current_wave: return {}
 	settled_wave = current_wave
 	var result := mutation_sockets.resolve()
+	apply_numbers(result)
+	family.scan(mutation_sockets,MutationSockets.current())
+	if family.has("treasure"): family.free+=1
+	if family.has("purse"): coins+=2
+	if family.has("glutton"): coins-=3
+	family.reborn=false
+	family.shield=false
+	family.lays=0
+	family.running=0
+	family.invulnerable=0
+	family.charge=0
+	family.slip=0
+	family.molt=0
+	family.struck=0
+	family.attack=0
+	family.dash=0
+	family.last_fx.clear()
+	family.ghost=null
+	outfit_changed.emit()
+	return result
+
+func apply_numbers(result:Dictionary)->Dictionary:
 	var v := MutationSockets.current()
 	for k in result.delta:
 		result.delta[k] = MutationSockets.room(k,v[k],result.delta[k])
 		v[k] += result.delta[k]
+	family.extra.dodge=v.dodge
+	family.extra.haste=v.haste
 	set_swarm_profile({"damage":v.damage})
 	var missing := float(queen_snapshot.get("max_health",v.max_health))-float(queen_snapshot.get("health",v.max_health))
 	queen_snapshot.merge({"health":v.max_health-missing, "max_health":v.max_health,

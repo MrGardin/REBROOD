@@ -24,6 +24,8 @@ func _ready() -> void:
 	size = Vector2(1232,706)
 	add_child(specimen)
 	add_child(other)
+	specimen.preview=true
+	other.preview=true
 	var preview := preload("res://shop/Inspect.gd").new()
 	for category in [ElementData.Category.CREATURE_EGG,ElementData.Category.EFFECT]:
 		for item in ElementInventory.get_catalog():
@@ -36,13 +38,21 @@ func _ready() -> void:
 				"icon":item.icon,"picture":picture,"stat":-1,"bits":Styles.mask([item])})
 	preview.free()
 	for i in 6:
-		var id := "gain"+str(i) if i<4 else ("feed" if i==4 else "double")
-		var glyph: Texture2D = ModifierTile.ICONS[MS.PARAMETERS[i] if i<4 else StringName(id)]
-		entries.append({"tab":2,"name":LocaleManager.text(id.to_upper()),"lines":LocaleManager.text("DESC_"+id).split("\n"),
-			"icon":glyph,"picture":glyph,"stat":i})
-	var ball: Texture2D=ModifierTile.ICONS[&"copy"]
-	entries.append({"tab":2,"name":LocaleManager.text("BAUBLE"),"lines":LocaleManager.text("BAUBLE_PAGE").split("\n"),
-		"icon":ball,"picture":ball,"stat":6})
+		var glyph:Texture2D=ModifierTile.ICONS[MS.PARAMETERS[i]]
+		var parts:=["Сила атак грублетов","Яйца в минуту","Максимум HP","Здоровье за 10 секунд","Шанс избежать удара, %","Бонус к скорости, %"]
+		entries.append({"tab":2,"name":Genes.STATS[i],"lines":[parts[i],"Ступени  •  %d / %d / %d"%Genes.THRESH[i]],"icon":glyph,"picture":glyph,"stat":i})
+	for k in Genes.special()+Genes.HEX+Genes.QUEST:
+		var record:=Genes.make(k)
+		var pic:=ModifierTile.glyph(record)
+		var lines:=[]
+		var last:=""
+		for word in Genes.BOOK[k][1].split(" "):
+			if (last+word).length()>32:
+				lines.append(last.strip_edges())
+				last=""
+			last+=word+" "
+		lines.append(last.strip_edges())
+		entries.append({"tab":2,"name":Genes.title(record),"lines":lines,"icon":pic,"picture":pic,"stat":6,"grade":record.tier})
 	for i in 3:
 		var tab := W.make(self,Rect2(254+i*247,45,230,54),TABS[i],W.BERRY,24,"",_chapter.bind(i))
 		tab.caption = LocaleManager.text(TABS[i])
@@ -100,7 +110,7 @@ func select(n: int) -> void:
 	var j := 0
 	for i in entries.size():
 		var tile: Button = tiles[i]
-		tile.visible = entries[i].tab==chapter
+		tile.visible = entries[i].tab==chapter and (chapter!=2 or floori((i-13)/9.)==floori((page-13)/9.))
 		if not tile.visible: continue
 		tile.position = Vector2(160+(j%3)*146,205+floori(j/3.0)*131)
 		tile.face = W.GREEN if i==page else W.WALNUT
@@ -160,7 +170,7 @@ func _draw() -> void:
 	for y in [173,310,447,569]:
 		draw_line(Vector2(607,y),Vector2(626,y),PRINT,7,true)
 		draw_line(Vector2(607,y-1),Vector2(626,y-1),UI.RIM,4,true)
-	_type(Rect2(157,133,426,51),LocaleManager.text("BOOK"),30,SEAL)
+	_type(Rect2(157,133,426,51),(LocaleManager.text("BOOK") if item.tab!=2 else "Кружочки   %d / 46"%(page-12)),30,SEAL)
 	for i in tiles.size():
 		if tiles[i].visible:
 			_type(Rect2(tiles[i].position+Vector2(-5,96),Vector2(140,29)),entries[i].name,17,SEAL if page==i else PRINT)
@@ -178,7 +188,7 @@ func _draw() -> void:
 		_type(Rect2(-210,342+j*30,420,30),rows[j].strip_edges(),22)
 	if item.tab<2:
 		_type(Rect2(-211,476,422,36),LocaleManager.text("BASE")%int(MS.SWARM.damage),19,SEAL)
-	elif item.stat<4:
+	elif item.stat<6:
 		var unit := LocaleManager.text("EGG_UNIT") if item.stat==1 else (LocaleManager.text("HP_UNIT") if item.stat==3 else "")
 		for j in 4:
 			var x := -207+(j%2)*211
@@ -187,7 +197,7 @@ func _draw() -> void:
 			UI.text(self,Rect2(x+4,y+1,199,22),LocaleManager.text("GRADE"+str(j)),17,MS.TINT[j])
 			UI.text(self,Rect2(x+4,y+23,199,23),"+%d"%int(MS.STEP[item.stat]*(j+1))+unit,18)
 	elif item.stat==6:
-		_type(Rect2(-211,475,422,36),LocaleManager.text("WINTER"),22,SEAL)
+		_type(Rect2(-211,475,422,36),Genes.GRADES[item.grade],22,SEAL)
 	else:
 		var amount := "+10%"+LocaleManager.text("PER_WAVE") if item.stat==4 else "×2"
 		_type(Rect2(-211,475,422,36),LocaleManager.text("GRADE1")+"   ·   "+amount,22,SEAL)

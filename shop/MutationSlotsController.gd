@@ -34,8 +34,7 @@ class CircleDropHighlight extends Control:
 		if size.x <= 0.0 or size.y <= 0.0:
 			return
 		var short_side := minf(size.x, size.y)
-		draw_circle(size*0.5,short_side*0.47,Color(tint,0.15),true,-1,true)
-		draw_circle(size*0.5,short_side*0.46,tint,false,short_side*0.05,true)
+		draw_texture_rect(preload("res://family/pearl.svg"),Rect2((size-Vector2.ONE*short_side)*.5,Vector2.ONE*short_side),false,Color(tint,.72))
 
 @export var orbit_radii := Vector2(202.0, 202.0)
 @export var slot_size := Vector2(90.0, 90.0)
@@ -259,6 +258,20 @@ func cancel_drag() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
+		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed and not is_busy and not _blocked_by_shop() and not LocaleManager._menu.visible:
+			var over:=inspect_at(mouse.position)
+			if over.has("face"):
+				get_viewport().set_input_as_handled()
+				var host:TextureRect=(_inventory_items if over.inventory else _slot_items)[over.index]
+				var ring:=_sockets.faces(over.id)
+				_sockets.reserve.push_front(ring[over.face])
+				ring.erase(over.face)
+				ModifierTile.add_faces(host,ring,1. if over.inventory else 1./GAME_SLOT_ICON_SCALE)
+				_refill()
+				_persist()
+				slots_changed.emit()
+				Foley.cue("return")
+				return
 		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed and not LocaleManager._menu.visible and not is_busy and not _blocked_by_shop():
 			var hit := inspect_at(mouse.position)
 			if hit.has("tile") and hit.has("face"):
@@ -534,7 +547,7 @@ func _on_slot_input(event: InputEvent, index: int, inventory: bool) -> void:
 	if mouse.position.distance_to(hit_slot.size*.5)>hit_slot.size.x*.5: return
 	if not inventory and not is_game_slot_unlocked(index): return
 	get_viewport().set_input_as_handled()
-	if inventory and items[index] is ModifierTile and items[index].get_meta("modifier").kind=="copy":
+	if inventory and items[index] is ModifierTile and items[index].get_meta("modifier").kind in Genes.QUEST:
 		copy_requested.emit(index)
 		return
 	_start_drag(index, inventory)
@@ -611,6 +624,7 @@ func _finish_drag(cancelled: bool, point: Vector2 = Vector2.ZERO) -> void:
 			if ring.has(target.face): ring[_moving_face] = ring[target.face]
 			else: ring.erase(_moving_face)
 			ring[target.face] = old
+			slots_changed.emit()
 			ModifierTile.add_faces(owner_icon,ring,1.0 if _drag_source_inventory else 1.0/GAME_SLOT_ICON_SCALE,target.face)
 			_persist()
 		else:
@@ -975,6 +989,8 @@ func copy_options() -> Array[Dictionary]:
 			var record: Dictionary=item.get_meta("modifier")
 			if record.kind=="gain":
 				choices.append({"record":record,"slot":index+1,"id":&""})
+	for j in _sockets.reserve.size():
+		if _sockets.reserve[j].kind=="gain": choices.append({"record":_sockets.reserve[j],"slot":j+1,"id":&"","reserve":true})
 	for host in _inventory_items+_slot_items:
 		var id := _icon_id(host)
 		if id==&"" or not ElementInventory.is_owned(id): continue
@@ -1001,3 +1017,83 @@ func copy_orb(index: int, source: Dictionary) -> bool:
 		Foley.cue("collect")
 		return true
 	return false
+
+func _remove_at(i:int)->void:
+	var tile:=_inventory_items[i]
+	tile.hide()
+	tile.queue_free()
+	_inventory_items[i]=null
+
+func erase_number(record:Dictionary)->bool:
+	for i in _inventory_items.size():
+		var item:=_inventory_items[i]
+		if item is ModifierTile and is_same(item._record,record):
+			_remove_at(i)
+			return true
+	for ring in _sockets.attachments.values():
+		for j in ring.keys():
+			if is_same(ring[j],record):
+				ring.erase(j)
+				return true
+	for i in _sockets.reserve.size():
+		if is_same(_sockets.reserve[i],record):
+			_sockets.reserve.remove_at(i)
+			return true
+	return false
+
+func redeem(index:int,token:Dictionary,choice:Dictionary)->bool:
+	if is_busy or not has_inventory_item(index): return false
+	var tile:=_inventory_items[index] as ModifierTile
+	if not tile or not is_same(tile._record,token) or token.kind not in Genes.QUEST: return false
+	var src:Dictionary=choice.get("record",{})
+	var stat:int=choice.get("stat",-1)
+	var k:String=token.kind
+	var gifts:Array[Dictionary]=[]
+	if k in ["seed","plush","nectar_q","bubble","copy"]:
+		if not copy_options().any(func(x):return is_same(x.record,src)): return false
+		if k=="copy": return copy_orb(index,src)
+		if k in ["seed","plush"] and src.tier>=3: return false
+		if k=="plush":
+			var partner:Dictionary=choice.partner
+			if is_same(partner,src) or partner.tier!=src.tier or partner.parameter!=src.parameter or not erase_number(partner): return false
+			src.growth+=partner.growth
+		if k in ["seed","plush","bubble"]:
+			if k=="bubble" and (stat<0 or stat>=6 or MutationSockets.PARAMETERS[stat]==src.parameter): return false
+			var next:=Genes.number(stat if k=="bubble" else MutationSockets.PARAMETERS.find(src.parameter),src.tier+(0 if k=="bubble" else 1))
+			next.growth=roundi(float(src.growth)*next.value/maxi(1,src.value))
+			src.merge(next,true)
+		if k=="nectar_q": src.growth+=src.value*5
+	elif k=="candy": RunSession.family.free+=3
+	elif k=="gear" and _unlocked_count<SLOT_COUNT:
+		_unlocked_count+=1
+		Foley.cue("unlock")
+	elif k=="gear" or k=="mother":
+		if stat<0 or stat>=6: return false
+		for i in (2 if k=="mother" else 1): gifts.append(Genes.number(stat,2 if k=="gear" else 0))
+	elif k=="overload":
+		var key:StringName=choice.host
+		var board:=MutationSockets.new()
+		board.equipped.append(key)
+		board.attachments[key]=_sockets.faces(key)
+		var plan:=board.resolve(false)
+		if plan.delta.is_empty(): return false
+		RunSession.apply_numbers(plan)
+	elif choice.has("mutation"):
+		var data:ElementData=choice.mutation
+		if k!="wing" or ElementInventory.is_owned(data.element_id): return false
+		var ids:=ElementInventory.get_owned_ids()
+		ids.append(data.element_id)
+		ElementInventory._store_ids(ElementInventory.RUN_META_KEY,ids)
+		_sockets.attachments[data.element_id]={}
+	elif choice.has("gift"):
+		gifts.append(Genes.make(choice.gift))
+	else: return false
+	_remove_at(index)
+	if choice.has("mutation"): _attach(create_item_icon(choice.mutation),index,true)
+	for i in gifts.size():
+		_sockets.reserve.insert(i,gifts[i])
+	_persist()
+	refresh()
+	slots_changed.emit()
+	Foley.cue("collect")
+	return true

@@ -68,7 +68,7 @@ func tick(u, dt: float) -> void:
 			pulse = period*1.5
 			u.visual.react(WAVE)
 			field.wave(u,bits,p)
-		if bits & DASH and cooldown<=0 and windup<=0 and dash_time<=0 and u._behavior.can_dash() and p.distance_to(aim)<245:
+		if bits & DASH and cooldown<=0 and windup<=0 and dash_time<=0 and u._behavior.can_dash() and p.distance_to(aim)<(335 if RunSession.family.evo(0) else 245):
 			goal = aim
 			windup = 0.12
 			if bits & WELL:

@@ -70,12 +70,13 @@ func _ready() -> void:
 	click(shop.wardrobe_button)
 	check(shop.wardrobe.visible,"open wardrobe by click")
 	for key in ["winter","crown"]:
-		var btn=shop.wardrobe.actions.get_node(key)
-		check(btn.get_node("HatName").text==LocaleManager.text(key.to_upper()) and btn.has_node("HatArt"),"wardrobe label")
-	click(shop.wardrobe.actions.get_node("crown"))
+		var btn=shop.wardrobe.actions.get_node("Pick1" if key=="winter" else "Pick0")
+		check(btn.get_node("Title").text.length()>0 and btn.has_node("Art"),"wardrobe label")
+	click(shop.wardrobe.actions.get_node("Pick0"))
+	click(shop.wardrobe.actions.get_node("Apply"))
 	check(RunSession.outfit==&"crown" and not pet.cap.visible and queen.hat.texture==queen.CROWN,"crown toggle")
 	check(RunSession.owned_hats.size()==1 and RunSession.mutation_sockets.loose[0].kind=="copy","keeps bonus")
-	click(shop.wardrobe.actions.get_node("Back"))
+	check(not shop.wardrobe.visible,"apply returns to shop")
 	click(ctrl._inventory_slots[0])
 	check(shop.wardrobe.visible and shop.wardrobe.options.is_empty(),"empty chooser")
 	shop.wardrobe.close()
@@ -102,7 +103,7 @@ func _ready() -> void:
 	click(shop.wardrobe.actions.get_node("BY_RARITY"))
 	check(shop.wardrobe.options[0].record.tier==2,"return to rarity")
 	if shop.wardrobe.actions.has_node("Source0"):
-		check(shop.wardrobe.actions.get_node("Source0/Stat").text.contains("+9"),"copy label")
+		check(shop.wardrobe.actions.get_node("Source0/Title").text.contains("+9"),"copy label")
 		click(shop.wardrobe.actions.get_node("Source0"))
 	var copy: Dictionary=RunSession.mutation_sockets.loose[0]
 	check(copy==original and not is_same(copy,original) and not shop.wardrobe.visible,"copy epic HP from mutation")

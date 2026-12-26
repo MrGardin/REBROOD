@@ -114,7 +114,9 @@ func _process(dt: float) -> void:
 					var prize:=RunSession.award_hat()
 					if not prize.is_empty():
 						unlocked=prize.unlocked
-						slots.receive_prizes([prize.orb])
+						var bonus:Array[Dictionary]=[prize.orb]
+						if prize.orb.kind!="copy": bonus.append(Genes.make("copy"))
+						slots.receive_prizes(bonus)
 						Foley.cue("collect")
 			else:
 				tile.slide((10.+4.*i)*pow(remaining/float(STOP[i]),1.55))
@@ -169,7 +171,7 @@ func _draw() -> void:
 	W.relief(self,Rect2(84,120,342,55),W.GREEN,UI.RIM,17,5)
 	UI.text(self,Rect2(98,120,314,55),LocaleManager.text("REELS"),32)
 	var key := "PULL" if results.is_empty() else (("WON" if unlocked else "DUPLICATE") if stopped==3 else "ROLLING")
-	UI.text(self,Rect2(65,353,380,55),LocaleManager.text(key),27,UI.UP if stopped==3 else UI.PAPER)
+	UI.text(self,Rect2(65,353,380,55),(Genes.BOOK[RunSession.prize_kind()][0]+" + шар" if stopped==3 else LocaleManager.text(key)),22,UI.UP if stopped==3 else UI.PAPER)
 	if results.is_empty():
 		W.relief(self,MINIMIZE,W.WALNUT,UI.RIM,13,4)
 		UI.text(self,MINIMIZE,LocaleManager.text("LATER"),21)

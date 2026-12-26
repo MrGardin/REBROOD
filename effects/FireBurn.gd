@@ -61,7 +61,7 @@ func apply_burn(
 	_source_ref = weakref(attacker) if is_instance_valid(attacker) else null
 	_damage_per_tick = maxf(damage_per_tick, 0.0)
 	_interval = maxf(interval, 0.05)
-	_remaining = maxf(duration, _interval)
+	_remaining = maxf(duration*(1.55 if RunSession.family.evo(7) else 1.), _interval)
 	_tick_clock = 0.0
 	_ensure_coat(tint)
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="250" viewBox="0 0 560 250">
+<defs><linearGradient id="weave" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fa7478"/><stop offset=".52" stop-color="#cd2442"/><stop offset=".95" stop-color="#842139"/></linearGradient></defs>
+<g stroke="#3a132e" stroke-linejoin="round" stroke-width="18">
+<path fill="url(#weave)" d="M22 197C174 42 223 184 378 83Q436 39 533 70L499 111L541 137C418 112 387 186 299 198C193 215 165 134 51 233Z"/>
+</g>
+<path fill="#ffadb3" d="M90 155C200 79 251 187 378 96C285 198 207 115 90 155"/>
+<path fill="#ffe6b3" d="M412 76L438 71L455 135L433 141ZM451 67L463 67L481 128L470 128Z"/>
+</svg>

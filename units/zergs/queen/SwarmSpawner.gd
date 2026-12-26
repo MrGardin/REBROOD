@@ -49,7 +49,7 @@ func _refresh_spawn_timer() -> void:
 	if suspended or _queen_stats == null or _queen_stats.is_dead():
 		return
 
-	var interval := maxf(0.1,_queen_stats.spawn_after_time)
+	var interval := maxf(0.1,_queen_stats.spawn_after_time*RunSession.family.interval())
 
 	# Не сбрасываем отсчёт из-за изменения других характеристик.
 	if is_equal_approx(interval, _last_spawn_interval) and not _spawn_timer.is_stopped():
@@ -72,17 +72,25 @@ func _spawn_grublet() -> void:
 
 	var styles = preload("res://mutations/Styles.gd")
 	var count := 2 if styles.mask(ElementInventory.get_equipped_elements()) & styles.TWIN else 1
+	count=RunSession.family.clutch(_queen_stats,count)
 	for i in count:
 		var birth_effect := GRUBLET_BIRTH_EFFECT_SCRIPT.new() as GrubletBirthEffect
 		birth_effect.setup(GRUBLET_SCENE)
 		current_scene.add_child(birth_effect)
 		birth_effect.add_to_group("brood_eggs")
 		birth_effect.global_position = global_position + Vector2.RIGHT * (i*42 - (count-1)*21)
+		birth_effect.guardian=RunSession.family.link(5) and RunSession.family.lays%4==0 and i==0
+		if RunSession.family.link(8) and RunSession.family.running>0:
+			birth_effect.egg_flight_arc=17
+			birth_effect.egg_start_offset=-get_parent().velocity.normalized()*54.
 		birth_effect.play()
 
 	# Следующая попытка спавна идёт по интервалу королевы.
 	_spawn_timer.wait_time = maxf(_last_spawn_interval, 0.1)
 
+
+func _physics_process(_dt:float)->void:
+	if RunSession.family.link(8) and not suspended: _refresh_spawn_timer()
 
 func _stop_spawning() -> void:
 	if _spawn_timer != null:

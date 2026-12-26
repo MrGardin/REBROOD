@@ -25,7 +25,7 @@ func play(plan: Dictionary, slots: MutationSlotsController, panel: MutationTotal
 			if phase == 2:
 				var label: Label = panel.labels[e[3]]
 				b = label.get_global_transform()*(label.size*0.5)
-				color = [Color("ff9961"),Color("ffe8a3"),Color("ff7187"),Color("95ef84")][MutationSockets.PARAMETERS.find(e[3])]
+				color = [Color("ff9961"),Color("ffe8a3"),Color("ff7187"),Color("95ef84"),Color("83d7ff"),Color("ffb259")][MutationSockets.PARAMETERS.find(e[3])]
 			else: b = group[e[3]]
 			if phase==1:
 				if fed.has(e[1]):

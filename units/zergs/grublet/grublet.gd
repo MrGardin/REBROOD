@@ -235,7 +235,7 @@ func _damage_robot(robot: RobotChaser, hit_position: Vector2, multiplier: float 
 	if get_tree().has_group("rebound"): get_tree().call_group("rebound","rebound",self,hit_position)
 	var victim := robot.runtime_stats
 	var health_before := victim.health
-	var damage := stats.damage * multiplier
+	var damage := RunSession.family.damage(stats.damage*multiplier,hit_position)
 	for effect in _element_effects:
 		damage = maxf(0.0, effect.modify_damage(self, victim, damage, false))
 	victim.take_damage(damage, false)
@@ -247,6 +247,7 @@ func _damage_robot(robot: RobotChaser, hit_position: Vector2, multiplier: float 
 
 	if actual_damage <= 0.0 and not victim.webbed and not victim.allied: return
 	var proc_damage := maxf(0.0,damage-victim.armor) if victim.webbed or victim.allied else actual_damage
+	RunSession.family.hit(hit_position,actual_damage)
 	if actual_damage>0.0: _show_number(hit_position, actual_damage)
 
 	for effect in _element_effects:
@@ -284,7 +285,21 @@ func _show_number(pos: Vector2, amount: float) -> void:
 	BroodUI.style(label,damage_number_font_size)
 	Foley.cue("hit")
 	get_parent().add_child(label)
-	label.global_position = pos + damage_number_offset - label.size * 0.5
+	var center:=pos+damage_number_offset
+	# Keep consecutive damage ticks readable when several attacks land at once.
+	var occupied:=get_tree().get_nodes_in_group("brood_hit_text")
+	for lane in 3:
+		var taken:=false
+		for other in occupied:
+			if other.modulate.a<.3: continue
+			var separation:Vector2=(other.global_position+other.size*.5-center).abs()
+			if separation.x<damage_number_font_size*1.6 and separation.y<damage_number_font_size:
+				taken=true
+				break
+		if not taken: break
+		center.y-=damage_number_font_size*1.12
+	label.add_to_group("brood_hit_text")
+	label.global_position=center-label.size*.5
 
 	var life := maxf(0.01, damage_number_duration)
 	var tween := label.create_tween().set_parallel(true)

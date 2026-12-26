@@ -38,7 +38,7 @@ func _ready() -> void:
 	stats.set_health(200)
 	stats.add_experience(7)
 	check(game.game_hud._left_panel.exp_bar.level_number==2 and stats.experience==1,"XP level and carry")
-	check(MutationSockets.current()=={&"damage":40,&"max_health":200,&"health_regen":25,&"summon_rate":20},"starting stats")
+	check(MutationSockets.current()=={&"damage":40,&"max_health":200,&"health_regen":25,&"summon_rate":20,&"dodge":0,&"haste":0},"starting stats")
 	var prev := 0.0
 	for wave in range(1,17):
 		check(q.intro!=null,"briefing on each wave")
@@ -110,18 +110,31 @@ func _ready() -> void:
 			if machine.results.is_empty(): break
 			var n := bag.reserve.size()+bag.loose.size()
 			while machine.visible: await get_tree().process_frame
-			check(bag.reserve.size()+bag.loose.size()==n+1,"one copy ornament per spin")
+			check(bag.reserve.size()+bag.loose.size()==n+2,"quest and copy per spin")
 			check(RunSession.award_hat().is_empty(),"same spin cannot pay twice")
-			check(RunSession.outfit==(&"winter" if wave==1 else &"crown"),"preserve chosen outfit")
+			check(RunSession.outfit==&"crown","preserve chosen outfit")
 			check(machine.stopped==3 and machine.reels.all(func(strip): return strip.offset==0),"all hats centered")
-			for r in machine.results: check(r.kind=="hat" and r.id==&"winter","hat prize")
+			for r in machine.results: check(r.kind=="nectar_q","task prize")
 		if wave==1:
-			check(bag.loose[0].kind=="copy","special loose orb")
+			check(bag.loose[0].kind=="nectar_q" and bag.loose[1].kind=="copy","two different prizes")
+			ctrl._start_drag(0,true)
+			await ctrl._finish_drag(false,ctrl._inventory_slots[1].get_global_rect().get_center())
 			var gains: Array[Dictionary]=[MutationSockets.roll(1),MutationSockets.roll(1)]
 			ctrl.receive_prizes(gains)
+			shop.wardrobe.open(1)
+			check(not shop.wardrobe.choices.is_empty(),"nectar can target loose stat")
+			shop.wardrobe._redeem(shop.wardrobe.choices[0])
+			gains[0]=bag.loose[2]
 			check(ctrl.copy_orb(0,gains[0]),"copy loose stat")
 			shop._open_wardrobe()
-			shop.wardrobe._wear(&"crown")
+			shop.wardrobe._choose("head",2)
+			shop.wardrobe._choose("neck",1)
+			shop.wardrobe._choose("back",3)
+			shop.wardrobe._choose("tail",1)
+			shop.wardrobe._choose("pet",1)
+			shop.wardrobe._choose("body",1)
+			shop.wardrobe._choose("kid",5)
+			shop.wardrobe._apply()
 			shop.wardrobe.close()
 			await shop._purchase_element(0)
 			var extra: Array[Dictionary]=[]
@@ -130,13 +143,13 @@ func _ready() -> void:
 			check(ctrl.free_inventory_count()==0 and bag.reserve.size()==3,"overflow")
 			var next: Dictionary=bag.reserve[0]
 			var slot := ElementInventory.unlock_order()[0] as int
-			ctrl._start_drag(3,true)
+			ctrl._start_drag(1,true)
 			check(bag.reserve.size()==3,"pickup does not refill")
 			await ctrl._finish_drag(true)
-			check(bag.reserve.size()==3 and not bag.loose.has(3),"cancel")
-			ctrl._start_drag(3,true)
+			check(bag.reserve.size()==3 and not bag.loose.has(1),"cancel")
+			ctrl._start_drag(1,true)
 			await ctrl._finish_drag(false,ctrl._slots[slot].get_global_rect().get_center())
-			check(bag.reserve.size()==2 and bag.loose[3]==next,"equip consumes one")
+			check(bag.reserve.size()==2 and bag.loose[1]==next,"equip consumes one")
 			next=bag.reserve[0]
 			ctrl._start_drag(0,true)
 			check(bag.reserve.size()==2,"no early refill")
@@ -149,6 +162,9 @@ func _ready() -> void:
 		await shop._on_continue_pressed()
 		while game._shop_transition_in_progress: await get_tree().process_frame
 		check(wm.is_wave_running,"resume")
+		var model=game.queen.get_node("Visual").doll
+		check(model.jewels.pins.has_all(["hat","ribbon","wing0","wing1","pet","tip","fill0"]) and not model.hat.visible,"combat wardrobe after shop")
+		check(RunSession.family.wardrobe.kid==5,"heredity choice survived shop")
 		print("WAVE ",wave," OK, inventory=",bag.loose.size()," queue=",bag.reserve.size())
 		if wave==16:
 			check(not q.visible and wm.get_wave_time_left()<=remaining and wm.get_wave_time_left()>remaining-1,"final wave resumes")

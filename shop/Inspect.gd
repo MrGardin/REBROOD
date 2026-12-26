@@ -69,6 +69,12 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 		if record.is_empty():
 			symbol = data.icon
 			describe(data)
+			var evo:=Genes.IDS.find(String(id))
+			if evo>=0 and not stock:
+				var need:StringName=MS.PARAMETERS[Genes.NEED[evo]]
+				var progress:=ring.values().filter(func(r):return r.kind=="gain" and r.parameter==need).size()
+				rows.append("Эволюция • "+Genes.STATS[Genes.NEED[evo]]+"  %d/3"%mini(progress,3))
+				rows.append(Genes.POWER[evo])
 		else:
 			_modifier(record,face,ring,&"twins" in sockets.equipped)
 		_typeset()
@@ -117,9 +123,35 @@ func _copy(id: String, values := {}) -> void:
 
 func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 	symbol = ModifierTile.glyph(r)
-	grade = LocaleManager.text("GRADE"+str(r.tier))
+	grade = LocaleManager.text("GRADE"+str(r.tier)) if r.tier<4 else Genes.GRADES[r.tier]
 	accent = MS.TINT[r.tier]
 	var links := MS.links(ring)
+	if r.kind not in ["gain","feed","double","copy"]:
+		title=Genes.title(r)
+		var words: String=Genes.BOOK[r.kind][1]
+		if r.kind=="bond" and face>=0:
+			var test:=MS.new()
+			test.equipped.append(&"preview")
+			test.attachments[&"preview"]=ring.duplicate()
+			for j in ring:
+				if ring[j].kind=="bond" and j!=face: test.attachments[&"preview"].erase(j)
+			var preview:=Genes.new()
+			preview.scan(test,MS.current())
+			if preview.pairs.size():
+				var recipe:Array=Genes.LINKS[preview.pairs.keys()[0]]
+				value=recipe[2]
+				words=recipe[3]
+			else: value="Нужны два числа"
+		if r.kind in Genes.QUEST: words+=" Нажмите в сумке."
+		else: words+=" ПКМ по гнезду снимает."
+		var line:=""
+		for word in words.split(" "):
+			if (line+word).length()>29:
+				rows.append(line.strip_edges())
+				line=""
+			line+=word+" "
+		rows.append(line.strip_edges())
+		return
 	match r.kind:
 		"copy":
 			grade=LocaleManager.text("WINTER")
@@ -138,10 +170,14 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 				rows.append(line.strip_edges())
 		"gain":
 			var i := MS.PARAMETERS.find(r.parameter)
-			title = LocaleManager.text("GAIN"+str(i))
+			title = LocaleManager.text("GAIN"+str(i)) if i<4 else Genes.STATS[i]
 			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,int(r.value)+floori(r.growth/10.0),twins)
 			value = UI.signed_amount(amount)
 			tint = UI.change(amount)
+			if i>3:
+				value+="%"
+				rows.append("Бонус до конца забега")
+				return
 			if i==1: value += LocaleManager.text("EGG_UNIT")
 			if i==3: value += LocaleManager.text("HP_UNIT")
 			if is_zero_approx(amount):
@@ -160,7 +196,7 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 				if links.has(face):
 					var target: Dictionary = ring[links[face]]
 					target_icon = ModifierTile.glyph(target)
-					value = LocaleManager.text("FEED")+"  +20%" if target.kind=="feed" else LocaleManager.text("GAIN"+str(MS.PARAMETERS.find(target.parameter)))+"  ·  "+UI.signed_amount(_preview(ring,links[face],twins))
+					value = LocaleManager.text("FEED")+"  +20%" if target.kind=="feed" else Genes.title(target)+"  ·  "+UI.signed_amount(_preview(ring,links[face],twins))
 					tint = accent
 				else:
 					value = LocaleManager.text("NO_TARGET")
@@ -238,7 +274,7 @@ func _draw() -> void:
 
 func _amount(r: Dictionary, raw: float, twins: bool) -> float:
 	var gain := MS.room(r.parameter,MS.current()[r.parameter],roundi(raw))
-	return gain*2 if twins and r.parameter==&"summon_rate" else gain
+	return gain*(3 if RunSession.family.evo(5) else 2) if twins and r.parameter==&"summon_rate" else gain
 
 func _preview(ring: Dictionary, face: int, twins: bool) -> float:
 	var preview := MS.new()

@@ -32,15 +32,20 @@ func _ready() -> void:
 	add_child(pool)
 	pool.show_behind_parent = true
 	add_child(queen)
+	var d:=preload("res://family/Regalia.gd").random_look()
+	var empty:=Genes.new()
+	queen.preview(d,empty)
 	front.name = "FrontRow"
 	front.draw.connect(_front_row)
 	add_child(front)
 	for i in 8:
 		var pet := Doll.new()
 		add_child(pet)
+		pet.try_on(d,empty)
 		cast.append(pet)
 		var sibling := Doll.new()
 		add_child(sibling)
+		sibling.try_on(d,empty)
 		siblings.append(sibling)
 		actors.append({"p":CENTER,"v":Vector2.ZERO,"radius":0.0,"stage":-1 if i%3==0 else [0,1,2,4,7,5,6,8][i],"pop":0.0,"depth":0.0})
 

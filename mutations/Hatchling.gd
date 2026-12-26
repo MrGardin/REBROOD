@@ -27,6 +27,13 @@ var irises: Array[Texture2D] = []
 var manual := false
 var cap := preload("res://mutations/WinterCap.gd").new()
 var reading := 0.
+var ornaments:=preload("res://family/Inheritance.gd").new()
+var costume:Dictionary={}
+var model:Genes
+func try_on(d:Dictionary,g:Genes)->void:
+	model=g
+	costume=d
+	_outfit()
 var preview := false
 var sibling := false
 var wink := 0.
@@ -42,6 +49,8 @@ func _init() -> void:
 	for piece in [far,near,body,eyes[0],eyes[1],jaw]:
 		layers.add_child(piece)
 	layers.add_child(cap)
+	ornaments.host=self
+	layers.add_child(ornaments)
 	ink.shader = preload("res://effects/Infusion.gdshader")
 	body.material = ink
 	phase = float(get_instance_id() % 101)*.061
@@ -51,7 +60,10 @@ func _ready() -> void:
 	_outfit()
 
 func _outfit() -> void:
-	cap.visible=RunSession.outfit==&"winter" and not preview
+	if mask<0: return
+	if model: ornaments.fit(costume,model)
+	elif preview: ornaments.fit({},Genes.new())
+	else: ornaments.fit(RunSession.family.wardrobe,RunSession.family)
 
 func _part(tex: Texture2D, cell: int, bounds: Array) -> AtlasTexture:
 	var tile := AtlasTexture.new()
@@ -87,6 +99,7 @@ func dress(bits: int, coat: Material = null) -> void:
 		_hinge(far,FAR,anchor.far,Vector2(.78,.88))
 		_hinge(near,NEAR,anchor.near,Vector2(.09,.86))
 	animate(0.)
+	_outfit()
 
 func _hinge(wing: Sprite2D, pic: Texture2D, r: Array, pivot: Vector2) -> void:
 	wing.texture=pic
@@ -110,7 +123,8 @@ func _process(dt: float) -> void:
 	var host := get_parent()
 	if host is Sprite2D:
 		position=host.offset
-		scale.x=-1. if host.flip_h else 1.
+		if ornaments.large and not ornaments.giant: scale.y=1.36
+		scale.x=(-1. if host.flip_h else 1.)*scale.y
 		if followed and dt>0:
 			var dist := last_position.distance_to(host.get_parent().global_position)
 			running=lerpf(running,clampf(dist/(dt*120.),0,1),minf(1.,14.*dt))
@@ -160,6 +174,7 @@ func animate(dt: float) -> void:
 	var blink := maxf(0.,1.-absf(fposmod(t,2.47)-1.21)*11.)
 	if dying: blink=1.
 	expression(sing,maxf(blink,wink),t)
+	ornaments.move(t,stride)
 
 func _local(r: Array) -> Vector2:
 	return (Vector2(r[0],r[1])+Vector2(r[2],r[3])*.5)*anchor.k+Vector2(anchor.x,anchor.y)-CENTER

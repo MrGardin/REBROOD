@@ -25,9 +25,9 @@ func _ready() -> void:
 			if wave>2: check(R.hp(0,wave)>R.hp(0,wave-1),"HP ramp")
 			if level>1: check(B.HP[level-1]>B.HP[level-2] and B.HIT[level-1]>B.HIT[level-2] and B.SPEED[level-1]>B.SPEED[level-2],"mode order")
 	for wave in [1,8,16]:
-		var buckets := [0,0,0,0]
+		var buckets := [0,0,0,0,0]
 		for i in 50000:
-			var r:=MS.roll(wave)
+			var r:=MS.offer(wave)
 			buckets[r.tier]+=1
 			if r.kind=="gain": check(r.value==MS.STEP[MS.PARAMETERS.find(r.parameter)]*(r.tier+1),"tier value")
 			check(B.cost(r)>0,"paid")
@@ -67,7 +67,7 @@ func _ready() -> void:
 						sockets.attachments[data.element_id]={}
 				for i in 3:
 					if used>=sockets.equipped.size()*5: break
-					var rec:=MS.roll(wave)
+					var rec:=MS.offer(wave)
 					if not RunSession.spend(B.cost(rec)): continue
 					sockets.attachments[sockets.equipped[floori(used/5.)]][used%5]=rec
 					used+=1

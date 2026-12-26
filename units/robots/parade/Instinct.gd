@@ -41,7 +41,7 @@ func airborne() -> bool:
 func tick(dt: float) -> void:
 	var queen: Node2D=unit._queen
 	var here: Vector2=unit.global_position
-	var diff: Vector2=queen.global_position-here
+	var diff: Vector2=RunSession.family.focus(queen)-here
 	var dist:=diff.length()
 	var dir:=diff.normalized()
 	var stats: RobotRuntimeStats=unit.runtime_stats
@@ -119,7 +119,7 @@ func _prepare(here: Vector2, dir: Vector2, dist: float) -> bool:
 	wait=.21
 	if dist>530. and unit.rank==0: return false
 	aim=dir
-	spot=unit._queen.global_position
+	spot=RunSession.family.focus(unit._queen)
 	move=""
 	duration=.56
 	match kind:

@@ -157,6 +157,7 @@ func take_damage(incoming_damage: float, attacker: RobotChaser = null) -> float:
 		return 0.0
 
 	var damage_taken := maxi(roundi(incoming_damage - armor), 0)
+	damage_taken=RunSession.family.incoming(self,attacker,damage_taken)
 	if damage_taken <= 0.0:
 		return 0.0
 
@@ -174,6 +175,7 @@ func heal(amount: float) -> float:
 	if amount <= 0.0 or health <= 0.0:
 		return 0.0
 
+	amount=RunSession.family.healing(self,amount)
 	var previous_health: float = health
 	set_health(health + amount)
 
@@ -302,6 +304,7 @@ func _on_regen_timer_timeout() -> void:
 		_update_regen_timer()
 		return
 
+	if RunSession.family.has("hunger"): return
 	regen_credit += roundi(health_regen)
 	heal(floori(regen_credit / 10.0))
 	regen_credit %= 10

@@ -12,9 +12,16 @@ func _ready() -> void:
 	RunSession.outfit_changed.connect(_dress)
 	_dress()
 
+var costume:Dictionary={}
+var model:Genes
+func preview(d:Dictionary,g:Genes)->void:
+	costume=d
+	model=g
+	_dress()
+
 func _dress() -> void:
 	doll.dress(0,false)
-	if RunSession.outfit==&"winter": doll.winter()
+	doll.adorn(costume if model else RunSession.family.wardrobe,model if model else RunSession.family)
 
 func present(clock: float, center: Vector2, width: float, tilt: float, look: Vector2,
 		reaction: StringName = &"", bounce := 0.) -> void:

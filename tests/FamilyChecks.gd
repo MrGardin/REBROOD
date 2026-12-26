@@ -60,8 +60,8 @@ func _ready() -> void:
 		check(book!=null and title.art.reading and not title.buttons.START.visible,"open")
 		if not book: break
 		var start: float = title.art.clock
-		check(book.entries.size()==20,"whole catalogue")
-		for i in 20:
+		check(book.entries.size()==59,"whole catalogue")
+		for i in 59:
 			var entry: Dictionary = book.entries[i]
 			check(entry.name!="" and entry.icon and entry.picture and entry.lines.size()>0 and entry.lines.size()<=4,"illustrated "+entry.name)
 			check(not "{" in " ".join(entry.lines) and not "DESC_" in " ".join(entry.lines),"copy")
@@ -70,7 +70,7 @@ func _ready() -> void:
 			key(KEY_RIGHT)
 		check(title.art.clock>start and book.page==0,"animation and wrap")
 		click(book.get_node("Prev"))
-		check(book.page==19,"reverse")
+		check(book.page==58,"reverse")
 		click(book.get_node("ELEM"))
 		check(book.page==7,"second chapter")
 		click(book.get_node("Index10"))

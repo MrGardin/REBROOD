@@ -107,7 +107,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	var direction := global_position.direction_to(_queen.global_position)
+	var direction := global_position.direction_to(RunSession.family.focus(_queen))
 	var speed := 100.0
 
 	if runtime_stats != null:
@@ -236,6 +236,9 @@ func _on_died() -> void:
 			var stats := queen.get_node_or_null("QueenRuntimeStats") as QueenRuntimeStats
 			if stats and not stats.is_dead():
 				RunSession.robots_destroyed += 1
+				if rank==2:
+					RunSession.family.boss_bloom=1.
+					if RunSession.family.wardrobe.get("back")==1: RunSession.family.spray(70,queen.global_position,8,47,149)
 				if is_instance_valid(director): director.wrecked.emit(global_position)
 				stats.add_experience(runtime_stats.experience_reward)
 	velocity = Vector2.ZERO

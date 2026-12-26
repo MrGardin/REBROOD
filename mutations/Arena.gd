@@ -79,10 +79,17 @@ func spawn(kind: String, u, bits: int, p: Vector2, life: float, radius: float) -
 
 func fire(u,bits,p: Vector2,direction: Vector2) -> void:
 	var e := spawn("spit",u,bits,p,0.88,15)
+	if RunSession.family.evo(1):
+		var second:=spawn("spit",u,bits,p,0.88,15)
+		second.v=direction.normalized().rotated(.115)*670.
 	e.v = (direction.normalized() if direction.length()>0 else Vector2.LEFT)*670.0
 
 func arc(u,bits,p,target,robot=null) -> Dictionary:
 	var e := spawn("arc",u,bits,p,0.58,90)
+	if RunSession.family.evo(2):
+		var echo:=spawn("arc",u,bits,p,.78,84)
+		echo.goal=target+Vector2(36.,-18.)
+		echo.robot=null
 	e.goal = target
 	e.robot = robot
 	return e
@@ -96,12 +103,12 @@ func cluster(e, distance: float) -> void:
 		mine(e.u,e.bits,e.p+offset).power = e.power
 
 func well(u,bits,p: Vector2,power: float=-1) -> void:
-	var e := spawn("well",u,bits,p,1.05,132)
+	var e := spawn("well",u,bits,p,1.68 if RunSession.family.evo(6) else 1.05,181 if RunSession.family.evo(6) else 132)
 	if power>=0: e.power = power
 	if bits & S.MINE and bits & S.WELL: cluster(e,34)
 
 func wave(u,bits,p: Vector2,power: float=-1) -> void:
-	var e := spawn("wave",u,bits,p,0.38,150)
+	var e := spawn("wave",u,bits,p,0.38,204 if RunSession.family.evo(4) else 150)
 	if power>=0: e.power = power
 	if bits & S.WELL: well(u,bits,p,e.power)
 	if bits & S.MINE: cluster(e,80)
@@ -114,7 +121,7 @@ func hurt(e,r,scale_factor: float) -> void:
 		if get_tree().has_group("rebound"): get_tree().call_group("rebound","rebound",null,r.global_position)
 		var victim = r.runtime_stats
 		var effects := []
-		var amount: float = e.power*scale_factor
+		var amount: float = RunSession.family.damage(e.power*scale_factor,r.global_position)
 		for item in ElementInventory.get_equipped_elements():
 			if not item.effect_script: continue
 			var effect = item.effect_script.new()
@@ -124,6 +131,7 @@ func hurt(e,r,scale_factor: float) -> void:
 		var before: float = victim.health
 		victim.take_damage(amount,false)
 		var impact: float = maxf(0.0,amount-victim.armor) if victim.webbed or victim.allied else before-victim.health
+		RunSession.family.hit(r.global_position,before-victim.health)
 		for effect in effects:
 			if effect is FireEffect:
 				var p: Dictionary = effect.data.parameters
@@ -142,7 +150,7 @@ func sweep(u,a: Vector2,b: Vector2,hits: Dictionary) -> void:
 		if hits.has(id): continue
 		if Geometry2D.get_closest_point_to_segment(r.global_position,a,b).distance_to(r.global_position)<=reach:
 			hits[id] = true
-			u._damage_robot(r,r.global_position,1.35)
+			u._damage_robot(r,r.global_position,1.95 if RunSession.family.evo(0) else 1.35)
 
 func impact(e,r) -> void:
 	var bits: int = e.bits
@@ -182,7 +190,7 @@ func advance(e,dt: float,pulls: Dictionary) -> bool:
 				if e.bits & S.MINE: cluster(e,42)
 		"mine":
 			if e.age>=0.19 and _trigger(e.p):
-				burst(e,66,0.52)
+				burst(e,97 if RunSession.family.evo(3) else 66,0.52)
 				return false
 		"wave":
 			for r in nearby(e.p,e.radius*t):

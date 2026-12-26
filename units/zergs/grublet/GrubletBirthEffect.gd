@@ -64,6 +64,7 @@ var foot := Vector2.ZERO
 @export var grublet_offset: Vector2 = Vector2.ZERO
 
 
+var guardian:=false
 var short_lived := false
 var _grublet_scene: PackedScene
 var _egg_sprite: Sprite2D
@@ -88,6 +89,20 @@ func play() -> void:
 
 	_has_started = true
 
+	var g:=RunSession.family
+	var d:=g.wardrobe
+	if d.get("egg",0) or d.get("body")==2 or d.get("neck")==2 or d.get("pet")==1:
+		egg_texture=preload("res://family/Regalia.gd").shell(d)
+	if g.has("barren"): egg_texture=RoyalArt.get_pic(21)
+	elif g.evo(5): egg_texture=RoyalArt.get_pic(57)
+	if g.has("clock"): incubation_time*=.7
+	# The alternate shells are tightly cropped. Leave room for the queen and her brood.
+	if egg_texture is AtlasTexture:
+		egg_display_size_px *= .53
+		shadow_display_size_px *= .64
+	if g.link(0):
+		egg_display_size_px*=1.48
+		shadow_display_size_px*=1.32
 	if not _create_egg():
 		queue_free()
 		return
@@ -125,6 +140,10 @@ func _create_egg() -> bool:
 	_egg_sprite.z_index = 0
 	_egg_sprite.z_as_relative = false
 	add_child(_egg_sprite)
+	var g:=RunSession.family
+	if g.link(6) or g.link(0) or g.wardrobe.get("trail")==1:
+		var badge:=RoyalArt.piece(_egg_sprite,32 if g.link(6) else (67 if g.link(0) else 30),Vector2.ZERO,texture_size.x*(.55 if g.link(6) else 1.18))
+		badge.modulate.a=.89 if g.link(6) else .42
 	_update_egg_y_sort(_get_projected_ground_position(egg_start_offset))
 
 	return true
@@ -534,6 +553,16 @@ func _spawn_grublet_at(hatch_position: Vector2) -> void:
 		push_error("GrubletBirthEffect: не найдена текущая сцена.")
 		return
 
+	var g:=RunSession.family
+	var d:=g.wardrobe
+	var art:=-99
+	if d.get("body")==1: art=29
+	elif d.get("head")==1: art=-1
+	elif d.get("neck")==2 or d.get("egg")==1: art=71
+	elif d.get("trail")==1: art=30
+	elif g.link(16): art=51
+	if art!=-99: g.spray(art,hatch_position,4,28,54)
+	if g.merge_child(world,hatch_position): return
 	var instance: Node = _grublet_scene.instantiate()
 	var grublet := instance as Node2D
 	if grublet == null:
@@ -544,6 +573,13 @@ func _spawn_grublet_at(hatch_position: Vector2) -> void:
 	if short_lived: grublet.get_node("SwarmRuntimeStats").lifetime = 1.5
 	world.add_child(grublet)
 	grublet.global_position = hatch_position + grublet_offset
+	if g.has("only"):
+		grublet.get_node("SwarmRuntimeStats").lifetime=999.
+		grublet.get_node("Visual").actor.ornaments.grow(int(g.charge))
+	if guardian:
+		grublet.get_node("Visual").actor.ornaments.protect()
+		grublet.get_node("Visual").actor.ornaments.guard.modulate=Color("bfffff")
+		grublet.get_node("SwarmRuntimeStats").lifetime+=1.8
 	# Animate the sprite offset only. Movement, targeting and life timers start at birth.
 	var skin := grublet.get_node_or_null("Visual") as Sprite2D
 	if skin:

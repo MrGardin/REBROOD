@@ -13,6 +13,11 @@ var page := 0
 var pages := 1
 var leaving := false
 var victory := false
+var portrait_node:=preload("res://scripts/QueenPortrait.gd").new()
+var clock:=0.
+func _process(dt:float)->void:
+	clock+=dt
+	portrait_node.present(clock,Vector2(111,176),99.,0.,Vector2(.2,.2),&"joy" if victory else &"calm")
 
 func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
 	victory=won
@@ -21,6 +26,13 @@ func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
 	level = queen_level
 	hit = {} if victory else fatal_hit
 	heading = LocaleManager.text("WON" if victory else "DEFEAT")
+	var g:=RunSession.family
+	for i in g.evolved:
+		items.append({"label":"Эволюция • "+Genes.EVO[i],"icon":ElementInventory.find_element(Genes.IDS[i]).icon,"count":1,"tint":UI.UP})
+	for i in g.pairs:
+		items.append({"label":Genes.LINKS[i][2],"icon":RoyalArt.get_pic(6),"count":1,"tint":UI.UP})
+	for k in Genes.HEX:
+		if g.has(k): items.append({"label":Genes.BOOK[k][0],"icon":ModifierTile.glyph(Genes.make(k)),"count":1,"tint":UI.DOWN})
 	for id in ElementInventory.get_owned_ids():
 		var data := ElementInventory.find_element(id)
 		if data:
@@ -35,7 +47,7 @@ func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
 		if groups.has(group):
 			groups[group].count += 1
 			continue
-		var label := LocaleManager.text(key)
+		var label := Genes.title(orb)
 		if orb.kind == "gain": label += " +" + str(orb.value)
 		var item := {"label": label, "icon": ModifierTile.glyph(orb),
 			"count": 1, "tint": MutationSockets.TINT[orb.tier]}
@@ -44,6 +56,7 @@ func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
 	pages = maxi(1, ceili(float(items.size()) / PER_PAGE))
 
 func _ready() -> void:
+	add_child(portrait_node)
 	var retry := W.make(self, Rect2(55, 494, 384, 60), "Retry", W.GREEN, 27, "play", _leave.bind(true))
 	retry.caption = LocaleManager.text("RETRY")
 	var home := W.make(self, Rect2(461, 494, 384, 60), "Home", W.COPPER, 27, "back", _leave.bind(false))
@@ -99,9 +112,8 @@ func _draw_summary() -> void:
 	var center := Vector2(105, 165)
 	draw_circle(center, 57, UI.RIM, true, -1, true)
 	draw_circle(center, 54, Color("5c303b"), true, -1, true)
-	var portrait: Texture2D = hit.get("portrait")
-	if portrait == null: portrait = preload("res://art/queen/portrait.png")
-	UI.stamp(self, portrait, Rect2(56, 116, 98, 98), 4)
+	if hit.get("portrait"): UI.stamp(self,hit.portrait,Rect2(326,111,37,37),2)
+	UI.text(self,Rect2(46,216,320,26),RunSession.family.build(),19,UI.RIM)
 	if victory:
 		var snapshot:=RunSession.queen_snapshot
 		UI.text(self,Rect2(165,122,198,39),LocaleManager.text("GAIN2"),21,UI.RIM)
@@ -128,7 +140,7 @@ func _draw_purchases() -> void:
 	var leaf := Rect2(383, 106, 484, 363)
 	draw_style_box(UI.box(Color("c3875d"), PRINT, 19), Rect2(leaf.position + Vector2.DOWN * 5, leaf.size))
 	draw_style_box(UI.box(PAPER, Color("ce9463"), 19, 3), leaf)
-	UI.text(self, Rect2(402, 115, 446, 43), LocaleManager.text("PURCHASES"), 26, SEAL)
+	UI.text(self, Rect2(402, 115, 446, 43), "Сборка и покупки", 26, SEAL)
 	draw_line(Vector2(411, 164), Vector2(839, 164), Color("cc9669"), 2, true)
 	if items.is_empty():
 		UI.stamp(self, preload("res://art/units/zergs/grublet.png"), Rect2(557, 201, 136, 136), 4)

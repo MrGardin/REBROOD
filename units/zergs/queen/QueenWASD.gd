@@ -37,5 +37,6 @@ func _physics_process(_delta: float) -> void:
 	if runtime_stats != null and is_instance_valid(runtime_stats):
 		move_speed = runtime_stats.move_speed
 
+	if input_enabled and runtime_stats: move_speed*=RunSession.family.tick(queen,runtime_stats,_delta,direction!=Vector2.ZERO)
 	queen.velocity = direction * move_speed
 	queen.move_and_slide()

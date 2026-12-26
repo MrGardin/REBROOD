@@ -21,7 +21,7 @@ func on_hit(attacker: Node2D, victim: Node, _p: Vector2, damage: float, _crit: b
 	var seen := [origin]
 	var field := attacker.get_tree().current_scene.get_node_or_null("BroodArena")
 	var power := damage*0.5
-	for hop in 3:
+	for hop in (5 if RunSession.family.evo(8) else 3):
 		var near: Array = field.nearby(origin.global_position,160) if field else attacker.get_tree().get_nodes_in_group("enemies")
 		var distance := 160.0*160.0
 		var next: Node2D

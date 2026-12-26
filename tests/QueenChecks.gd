@@ -100,6 +100,18 @@ func _ready() -> void:
 	for i in 5: await get_tree().process_frame
 	check(before==v.doll.points,"pause")
 	get_tree().paused = false
+	var feedback: QueenContactDamageArea = queen.get_node("ContactDamageArea")
+	feedback._show_amount_number(20,false)
+	feedback._show_amount_number(15,false)
+	feedback._show_amount_number(2,true)
+	var hurt: Label = feedback.get_node("DamageNumber")
+	var healed: Label = feedback.get_node("HealingNumber")
+	check(hurt.text=="-35" and healed.text=="+2","burst totals per sign")
+	check(not hurt.get_rect().intersects(healed.get_rect()),"healing and damage lanes")
+	await get_tree().create_timer(feedback.damage_number_duration+.1).timeout
+	check(not feedback.has_node("DamageNumber"),"combat text expires")
+	feedback._show_amount_number(12,false)
+	check(feedback.has_node("DamageNumber") and feedback.get_node("DamageNumber").text=="-12","next burst starts cleanly")
 	queen.queue_free()
 	await get_tree().process_frame
 	print("QUEEN CHECKS ",n," failures=",failures)

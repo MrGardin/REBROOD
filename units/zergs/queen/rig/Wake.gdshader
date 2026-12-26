@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform vec4 samples[19];
 uniform int count;
+uniform vec4 pigment : source_color = vec4(1.);
 varying vec2 plane;
 void vertex(){
 	plane = VERTEX / vec2(1., .66);
@@ -42,5 +43,5 @@ void fragment(){
 	float sparkle=smoothstep(.05,.66,sin(along*.151+age*3.));
 	float gloss=smoothstep(.38,.91,sheen)*smoothstep(-8.,-5.,field)*(1.-smoothstep(-4.,-2.,field));
 	color=mix(color,vec3(1.,.94,.79),gloss*(.49+.51*sparkle));
-	COLOR=vec4(color,.76*alpha);
+	COLOR=vec4(color*mix(vec3(1.),pigment.rgb,.72),.76*alpha);
 }

@@ -16,6 +16,7 @@ class_name QueenContactDamageArea
 
 var _enemies_in_contact: Array[Node2D] = []
 var _damage_timer: Timer
+var _fades := {}
 
 
 func _ready() -> void:
@@ -140,43 +141,38 @@ func _show_amount_number(amount: float, is_healing: bool) -> void:
 	if amount <= 0.0:
 		return
 
-	var label := Label.new()
-	label.name = "HealingNumber" if is_healing else "DamageNumber"
-
-	var prefix := "+" if is_healing else "-"
-	label.text = "%s%s" % [prefix, _format_amount(amount)]
-
-	label.position = damage_number_offset - Vector2(50.0, 18.0)
-	label.size = Vector2(100.0, 36.0)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-
-	BroodUI.style(label,damage_number_font_size,BroodUI.UP if is_healing else BroodUI.DOWN)
+	# One lane per sign. Combine near-simultaneous hits and healing ticks.
+	var key: StringName = &"HealingNumber" if is_healing else &"DamageNumber"
+	var label := get_node_or_null(NodePath(key)) as Label
+	if label and label.is_queued_for_deletion():
+		label.name = &"FadedNumber"
+		label = null
+	if not label:
+		label = Label.new()
+		label.name = key
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.z_as_relative = false
+		label.z_index = 3800
+		add_child(label)
+		BroodUI.style(label,damage_number_font_size,BroodUI.UP if is_healing else BroodUI.DOWN)
+	elif _fades.has(is_healing):
+		var previous: Tween = _fades[is_healing]
+		if previous.get_total_elapsed_time() < damage_number_duration*.40:
+			amount += float(label.get_meta("value",0.0))
+		previous.kill()
+	label.set_meta("value",amount)
+	label.text = ("+" if is_healing else "-")+_format_amount(amount)
+	label.modulate.a=1.
+	label.size=label.get_combined_minimum_size()
+	var side:=1. if is_healing else -1.
+	label.position=damage_number_offset-label.size*.5+Vector2(side*(label.size.x*.5+12.),-24.)
 	Foley.cue("heal" if is_healing else "hurt")
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.size = label.get_minimum_size().max(Vector2(100,36))
-	label.position = damage_number_offset-label.size*0.5
-	label.z_as_relative = false
-	label.z_index = 3800
-	add_child(label)
-
-	var tween := create_tween()
-	tween.set_parallel(true)
-
-	tween.tween_property(
-		label,
-		"position",
-		label.position + Vector2(0, -48),
-		damage_number_duration
-	)
-
-	tween.tween_property(
-		label,
-		"modulate:a",
-		0.0,
-		damage_number_duration
-	)
-
+	var tween:=label.create_tween().set_parallel(true)
+	_fades[is_healing]=tween
+	tween.tween_property(label,"position:y",label.position.y-68.,damage_number_duration)
+	tween.tween_property(label,"modulate:a",0.,damage_number_duration*.64).set_delay(damage_number_duration*.36)
 	tween.finished.connect(label.queue_free)
 
 

@@ -27,13 +27,13 @@ func apply(id: StringName) -> void:
 		&"spark": shock = 0.31
 		&"web":
 			if normal and web<=0:
-				web = 5.5
+				web = 3.1 if RunSession.family.evo(9) else 5.5
 				host.modulate.a = 1.0
 				host.runtime_stats.webbed = true
 				host.velocity = Vector2.ZERO
 		&"curse":
 			if normal and curse<=0:
-				curse = 3.0
+				curse = 5.0 if RunSession.family.evo(10) else 3.0
 				host.runtime_stats.allied = true
 	refresh()
 
@@ -131,7 +131,7 @@ func on_kill() -> void:
 	if pool.is_empty() or not RunSession.take_nectar(): return
 	var index: int = pool.pick_random()
 	var key: StringName = MutationSockets.PARAMETERS[index]
-	var value := MutationSockets.room(key,base[index],MutationSockets.STEP[index])
+	var value := MutationSockets.room(key,base[index],MutationSockets.STEP[index]*(2 if RunSession.family.evo(12) else 1))
 	var total := int(base[index])+value
 	match index:
 		0:

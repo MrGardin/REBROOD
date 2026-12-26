@@ -30,11 +30,15 @@ func clear() -> void:
 	hide()
 
 func advance(current: Vector2, delta_pos: Vector2, dt: float) -> void:
+	var g:=RunSession.family
+	var tint:int=g.wardrobe.get("trail",0)
+	if tint==0 and g.wardrobe.get("body")==2: tint=6
+	ink.set_shader_parameter("pigment",Color(["ffffff","8cdafa","eaf870","64dcff","ff88ac","ffb342","c450ff"][tint]))
 	var here := (current+FOOT)/PROJECTION
 	var delta_ground := delta_pos/PROJECTION
 	var path := delta_ground.length()
 	# Bound the visible length, including after speed upgrades.
-	while not history.is_empty() and travel+path-history[0].w>165.:
+	while not history.is_empty() and travel+path-history[0].w>165.+g.stage(5)*31.:
 		history.remove_at(0)
 	var moving := path>.01
 	if history.is_empty() and not moving: return

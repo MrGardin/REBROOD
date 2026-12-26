@@ -12,7 +12,7 @@ static func goal(wave: int, level: int) -> int:
 	return 60 + roundi(16.0*(wave-1)/15.) + 2*(level-1)
 
 static func cost(record: Dictionary) -> int:
-	return ORB[record.tier] if record.kind=="gain" else 4
+	return ORB[record.tier] if record.kind=="gain" else [2,4,5,7,3,0][record.tier]
 
 static func unlock(count: int) -> int:
 	return count+1

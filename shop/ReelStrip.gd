@@ -24,7 +24,7 @@ func land() -> void:
 func _draw() -> void:
 	var start := floori(offset)
 	for j in range(start,start+2):
-		var tex: Texture2D=SYMBOLS[posmod(j,3)]
+		var tex: Texture2D=ModifierTile.glyph(Genes.make(RunSession.prize_kind())) if posmod(j,3)==0 else SYMBOLS[posmod(j,3)]
 		var span := tex.get_size()*(97./maxf(tex.get_width(),tex.get_height()))
 		var c:=Vector2(57,56+(float(j)-offset)*112)
 		BroodUI.stamp(self,tex,Rect2(c-span*.5,span),4.)

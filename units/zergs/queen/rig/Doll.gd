@@ -41,6 +41,11 @@ var mouth: Sprite2D
 var tongue: Sprite2D
 var eyes: Array[Sprite2D] = []
 var brows: Array[Sprite2D] = []
+var jewels:=preload("res://family/Regalia.gd").new()
+func adorn(d:Dictionary,g:Genes)->void:
+	jewels.host=self
+	jewels.fit(d,g)
+
 var expression := &"joy"
 
 func _sprite(host: Node2D, part: String, tex: Texture2D, at: Vector2) -> Sprite2D:
@@ -53,6 +58,7 @@ func _sprite(host: Node2D, part: String, tex: Texture2D, at: Vector2) -> Sprite2
 
 func _init() -> void:
 	name = "Doll"
+	add_child(jewels)
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_bind_skin()
 	neck.name = "Neck"
@@ -130,6 +136,7 @@ func _skin(t: float, stride: float, pace: float, bounce: float) -> void:
 		-15.*sin(t*3.1-.7)+44.*pace*sin(stride-1.62)+bounce*40.)
 	var tail := Vector2(25.*sin(stride-2.3)*pace,
 		-11.*sin(t*3.1-1.3)+36.*pace*sin(stride-2.9)-18.*pace)
+	jewels.pose(t,stride,pace,expression,back,tail)
 	var grip := Vector2.ZERO
 	for column in GRID.x+1:
 		var phase := stride-rest[column].x*.011

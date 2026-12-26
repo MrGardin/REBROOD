@@ -87,7 +87,7 @@ var _tracked: Dictionary = {} # Target id -> WeakRef, never a potentially freed 
 
 func configure(world_position: Vector2, radius_arg: float, duration_arg: float, slow_arg: float, color_arg: Color, z_arg: int = 0) -> void:
 	global_position = world_position
-	radius = maxf(radius_arg, 4.0)
+	radius = maxf(radius_arg*(1.4 if RunSession.family.evo(11) else 1.), 4.0)
 	duration = maxf(duration_arg, 0.1)
 	slow_fraction = clampf(slow_arg, 0.0, 0.95)
 	puddle_color = color_arg
