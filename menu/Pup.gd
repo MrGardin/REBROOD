@@ -1,8 +1,7 @@
 extends Control
-## The five silhouettes share a baseline. A split below the flippers separates
-## the overlapping bounding boxes of the three rightmost drawings.
-const SHEET = preload("res://art/menu/pup.svg")
-const FRAMES := [[20,280,280],[286,537,537],[540,798,780],[780,1050,1073],[1050,1327,1327]]
+const PupArt = preload("res://art/menu/SealFrames.gd")
+# Keep a shared ground contact and similar head sizes across the five poses.
+const WIDTH := [258.,224.,252.,278.,269.]
 const REACTIONS := [2,1,4,3,0,1,3,4,2,1,0,4,1,3,2,4,0,1]
 const SOUND := ["pup_chirp","pup_trill","pup_chirp","pup_sigh","pup_laugh"]
 var clock := 0.0
@@ -19,6 +18,7 @@ var segment := -1
 
 func _ready() -> void:
 	name = "Pup"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	size = Vector2(138,122)
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_process(0)
@@ -92,19 +92,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var k := (.49+.035*attention)*(1+.013*sin(clock*4))
 	var face_left := position.x>547 if segment>=2 or talking>0 else left
-	var flip := -1 if face_left==(pose==0) else 1
+	var flip := 1. if face_left else -1.
 	draw_set_transform(Vector2(69,118),tilt,Vector2(flip*k*(1-stretch*.6),k*(1+stretch)))
-	var frame: Array = FRAMES[pose]
-	var center := (int(frame[0])+int(frame[1]))*.5
-	var scale_px := SHEET.get_width()/1344.0
-	for drop in [12,0]:
-		for strip in 2:
-			var start := int(frame[0])
-			if pose==3 and strip==0: start=800
-			if pose==4 and strip==1: start=1073
-			var src := Rect2(start,258 if strip==0 else 448,int(frame[strip+1])-start,190 if strip==0 else 62)
-			var dst := Rect2(src.position-Vector2(center,505-drop),src.size)
-			draw_texture_rect_region(SHEET,dst,Rect2(src.position*scale_px,src.size*scale_px),Color("1c0b2099") if drop else Color("fff5f9"))
+	var src: Rect2 = PupArt.FRAMES[pose]
+	var extent := src.size*(float(WIDTH[pose])/src.size.x)
+	var dst := Rect2(Vector2(-extent.x*.5,-extent.y),extent)
+	draw_texture_rect_region(PupArt.SHEET,Rect2(dst.position+Vector2.DOWN*12.,extent),src,Color("1c0b2099"))
+	draw_texture_rect_region(PupArt.SHEET,dst,src)
 	draw_set_transform(Vector2.ZERO)
 	if talking<=0: return
 	var above := position.y>117

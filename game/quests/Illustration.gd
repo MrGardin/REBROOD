@@ -4,7 +4,7 @@ const NEW=preload("res://art/quests/Meadow.png")
 const FX=preload("res://units/robots/parade/Ripples.gd")
 const CROPS:={0:Rect2(14,69,392,287),4:Rect2(428,19,401,375),12:Rect2(874,23,347,366),26:Rect2(19,437,387,381),27:Rect2(423,484,405,291),28:Rect2(890,427,313,392),29:Rect2(849,860,383,376)}
 const PAGE = preload("res://art/quests/Nursery.png")
-const PUP = preload("res://art/menu/pup.svg")
+const PupArt = preload("res://art/menu/SealFrames.gd")
 const R = preload("res://art/units/parade/scouts.png")
 const T = preload("res://art/units/parade/leaders.png")
 const Q = preload("res://art/queen/portrait.png")
@@ -36,10 +36,9 @@ static func icon(i: int) -> Texture2D:
 			19: icons[i]=region(T,Rect2(512,0,512,512))
 			20: icons[i]=region(R,Rect2(1024,0,512,512))
 			21: icons[i]=region(R,Rect2(0,0,512,512))
-			22,24,25:
-				var b: Rect2={22:Rect2(20,258,260,252),24:Rect2(286,258,251,252),25:Rect2(540,258,250,252)}[i]
-				var k:=PUP.get_width()/1344.
-				icons[i]=region(PUP,Rect2(b.position*k,b.size*k))
+			22: icons[i]=region(PupArt.SHEET,PupArt.FRAMES[PupArt.REST])
+			24: icons[i]=region(PupArt.SHEET,PupArt.FRAMES[PupArt.BEG])
+			25: icons[i]=region(PupArt.SHEET,PupArt.FRAMES[PupArt.DIZZY])
 			23: icons[i]=preload("res://art/shop/elements/nectar.png")
 			_: icons[i]=region(PAGE,BOX[i])
 	return icons[i]
@@ -82,19 +81,23 @@ static func pond(c: CanvasItem, p: Vector2, w: float, time: float, seal: bool, e
 static func waterline(time: float) -> float:
 	return .043*cos(time*1.33)+.034+.02*sin(time*4.3)
 
+static func pup_position(p: Vector2,w: float,time: float) -> Vector2:
+	return p+w*Vector2(sin(time*1.33)*.075+.045*cos(time*1.33),waterline(time))
+
 static func swimmer(c: CanvasItem,p: Vector2,w: float,time: float,eating: float) -> void:
 	var phase:=time*1.33
 	var dive:=pow(maxf(0.,sin(time*1.83)),5.)*(1.-eating)
-	var at:=p+w*Vector2(sin(phase)*.138,waterline(time))
-	var swim:=.12*cos(phase)
-	var frame: AtlasTexture=icon(24 if eating>.38 else 22)
-	var size:=w*(.41+.055*eating)
-	# Clip the body at a gently moving waterline. The wake trails behind.
-	var cut:=.66+.23*eating-.48*dive
-	var src:=frame.region
-	src.size.y*=cut
-	c.draw_set_transform(at,swim,Vector2(1 if cos(phase)>0. else -1,1))
-	c.draw_texture_rect_region(PUP,Rect2(-size*.5,-size*cut,size,size*cut),src)
+	var at:=pup_position(p,w,time)
+	var catch_fish:=eating>.37
+	var src: Rect2=PupArt.FRAMES[PupArt.CATCH_FISH if catch_fish else PupArt.PADDLE]
+	# Anchor the face, not the raised tail, to keep it steady on turns.
+	var pivot:=.35 if catch_fish else .335
+	var width:=w*(.395+.036*eating if catch_fish else .43)
+	var depth:=lerpf(.625,.89,eating) if catch_fish else .755
+	var height:=width*src.size.y/src.size.x
+	var flip:= -1. if cos(phase)>0. else 1.
+	c.draw_set_transform(at,0.,Vector2(flip,1.))
+	_water_edge(c,src,Vector2(width,height),pivot,depth*(1.-.81*dive),time)
 	c.draw_set_transform(Vector2.ZERO)
 	for i in 3:
 		var u:=fposmod(time*1.2+i/3.,1.)
@@ -105,6 +108,35 @@ static func swimmer(c: CanvasItem,p: Vector2,w: float,time: float,eating: float)
 				var a:=.14+k*.175
 				points.append(center+Vector2(j*cos(a),.2*sin(a))*(.089+.105*u)*w)
 			c.draw_polyline(points,Color(.74,1.,.97,.78*(1.-u)),maxf(1.,w*.01),true)
+
+# Use the same moving edge for the visible silhouette and its submerged part.
+static func _water_edge(c: CanvasItem,src: Rect2,extent: Vector2,pivot: float,cut: float,t: float) -> void:
+	var origin:=-extent*Vector2(pivot,cut)
+	var sheet_size:=PupArt.SHEET.get_size()
+	var line:=PackedVector2Array()
+	var coords:=PackedVector2Array()
+	var count:=18
+	for j in count+1:
+		var x:=float(j)/count
+		var y:=cut+.021*sin(x*11.+t*4.3)+.017*sin(x*5.-t*3.)-.26*(x-.5)*(x-.5)
+		var uv:=Vector2(x,y)
+		line.append(origin+extent*uv)
+		coords.append((src.position+src.size*uv)/sheet_size)
+	var top:=line.duplicate()
+	var uv_top:=coords.duplicate()
+	top.append(origin+Vector2(extent.x,0))
+	top.append(origin)
+	uv_top.append((src.position+Vector2(src.size.x,0))/sheet_size)
+	uv_top.append(src.position/sheet_size)
+	c.draw_colored_polygon(top,Color.WHITE,uv_top,PupArt.SHEET)
+	var tint:=PackedColorArray()
+	tint.resize(count+1)
+	tint.fill(Color(.44,1.,.94,.56))
+	for j in range(count,-1,-1):
+		line.append(line[j]+Vector2(0,extent.y*.086))
+		coords.append(coords[j]+Vector2(0,src.size.y*.086/sheet_size.y))
+		tint.append(Color(.23,.82,.89,0.))
+	c.draw_polygon(line,tint,coords,PupArt.SHEET)
 
 static func bubble(c: CanvasItem,p: Vector2,w: float,t: float) -> void:
 	var u:=sin(t*3.)

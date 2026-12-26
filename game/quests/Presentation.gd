@@ -53,7 +53,9 @@ static func prop(c: Node2D,s,i: int) -> void:
 	var bob:=sin(t*4.)
 	var alive: bool=s.score<s.goal
 	if s.kind==J.FISH and i==0:
-		A.swimmer(c,h,264.,t,sin(s.flash*PI))
+		var meal: float=1.-s.flash
+		var rise:=smoothstep(.04,.61,meal)*(1.-smoothstep(.83,1.,meal))
+		A.swimmer(c,h,264.,t,rise)
 		return
 	if not alive and s.kind!=J.GARDEN: return
 	match s.kind:
@@ -195,7 +197,11 @@ static func _effects(c: CanvasItem,s) -> void:
 		match e.key:
 			"jump","return":
 				var w:=155. if e.art==2 else 74.
-				if e.key=="return": w=lerpf(45.,74.,smoothstep(0.,.5,u))
+				if e.key=="return":
+					w=lerpf(45.,74.,smoothstep(0.,.5,u))
+					# Aim for the moving mouth as the fish descends.
+					p=e.a.lerp(A.pup_position(e.b,264.,s.t),smoothstep(0.,.82,u))
+					arc=sin(PI*minf(u,.89))
 				A.pic(c,e.art,p+Vector2.UP*arc*106.,w*(1.-smoothstep(.7,1.,u)),u*TAU,Vector2(e.get("mirror",1.),1.))
 			"burst","splash":
 				FX._stamp(c,FX.POP,p,(54.+78.*u),u,1.-u,Vector2(1,.66))
