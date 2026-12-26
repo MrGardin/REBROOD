@@ -54,28 +54,24 @@ func _ready() -> void:
 	var shop=game._shop_instance
 	var ctrl: MutationSlotsController=shop._slots_controller
 	check(RunSession.receipt.hp==51 and RunSession.coins==40,"pay pre-heal kills, HP, quest and savings")
+	RunSession.family.quest=-1 # Exercise the legacy copy token separately.
 	shop.machine.spin()
 	while shop.machine.visible: await get_tree().process_frame
 	var pet=shop._podium_grublet.get_node("Hatchling")
 	var queen=game.queen.get_node("Visual").doll
-	check(pet.cap.visible and queen.winter_hat.visible and not queen.hat.visible and queen.winter_hat.texture==pet.cap.texture,"both wear hats")
-	var before_swing: Vector2=queen.winter_hat.pom_motion
-	queen.winter_hat.sway(1.7,2.,.7,.1)
-	check(not before_swing.is_equal_approx(queen.winter_hat.pom_motion),"pompom swing")
+	check(not pet.cap.visible and not queen.winter_hat.visible,"no seasonal gear")
 	check(RunSession.award_hat().is_empty(),"cannot replay a settled spin")
+	check(not RunSession.closet.fresh.is_empty(),"new traits notified")
+	click(shop.wardrobe_button)
+	check(shop.wardrobe.visible and RunSession.closet.fresh.is_empty(),"open clears alert")
+	click(shop.wardrobe.actions.get_node("Pick1"))
+	click(shop.wardrobe.actions.get_node("Apply"))
+	check(queen.jewels.pins.has("hat"),"crest")
 	for mask in 128:
 		pet.dress(mask)
-		check(pet.cap.visible and pet.cap.scale.x>0 and pet.cap.position.is_finite(),"cap "+str(mask))
+		var crest=pet.ornaments.clasp
+		check(crest!=null and crest.scale.x>0 and crest.position.is_finite(),"crest "+str(mask))
 	pet.dress(0)
-	click(shop.wardrobe_button)
-	check(shop.wardrobe.visible,"open wardrobe by click")
-	for key in ["winter","crown"]:
-		var btn=shop.wardrobe.actions.get_node("Pick1" if key=="winter" else "Pick0")
-		check(btn.get_node("Title").text.length()>0 and btn.has_node("Art"),"wardrobe label")
-	click(shop.wardrobe.actions.get_node("Pick0"))
-	click(shop.wardrobe.actions.get_node("Apply"))
-	check(RunSession.outfit==&"crown" and not pet.cap.visible and queen.hat.texture==queen.CROWN,"crown toggle")
-	check(RunSession.owned_hats.size()==1 and RunSession.mutation_sockets.loose[0].kind=="copy","keeps bonus")
 	check(not shop.wardrobe.visible,"apply returns to shop")
 	click(ctrl._inventory_slots[0])
 	check(shop.wardrobe.visible and shop.wardrobe.options.is_empty(),"empty chooser")

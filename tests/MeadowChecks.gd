@@ -172,6 +172,11 @@ func _ready() -> void:
 				for i in count:
 					move_to(s.pos,1.)
 					check(s.held,"carry")
+					for turn in [-1.,1.,-1.]:
+						visual.facing=turn
+						visual._place(1.)
+						s._sort_props()
+						check(s.props[2].visible and s.props[2].z_index>hero.z_index and s.carry_point().is_finite(),"cargo above queen at turn")
 					move_to(s.home,1.)
 					await get_tree().process_frame
 				if id==J.GARDEN:

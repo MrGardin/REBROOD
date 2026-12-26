@@ -264,7 +264,7 @@ func close_shop_overlay(shop: Node) -> void:
 	if queen is CharacterBody2D: queen.velocity = Vector2.ZERO
 	queen.reset_physics_interpolation()
 	if game_camera != null and is_instance_valid(game_camera):
-		var duration: float = bite.begin(false,RunSession.current_wave)
+		var duration: float = .72 if RunSession.final_stop else bite.begin(false,RunSession.current_wave)
 		await game_camera.call("animate_back_to_queen", duration)
 
 	_restore_queen_state()

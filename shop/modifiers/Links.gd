@@ -26,11 +26,11 @@ func _draw() -> void:
 		lane+=1
 		var w := maxf(1.7,unit*0.034)
 		# A travelling chain of droplets marks the clockwise receiver.
-		var tex:=RoyalArt.get_pic(30)
+		var tex:=preload("res://art/morph/quest/15.png")
 		for step in 9:
 			var phase:=fposmod(clock*.53+step/9.,1.)
 			var pos:=points[roundi(phase*n)]
 			var span:=Vector2.ONE*w*(1.4+1.76*phase)*sin(phase*PI)
 			draw_texture_rect(tex,Rect2(pos-span*.5,span),false)
 		var badge:=Vector2.ONE*w*4.4
-		draw_texture_rect(RoyalArt.get_pic(6),Rect2(points[-1]-badge*.5,badge),false)
+		draw_texture_rect(preload("res://art/morph/shop/double.png"),Rect2(points[-1]-badge*.5,badge),false)

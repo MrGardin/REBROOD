@@ -13,6 +13,31 @@ func _ready()->void:
 	seed(49256)
 	var g:=RunSession.family
 	var board:=RunSession.mutation_sockets
+	var good_runs:=0
+	var early_gold:=0
+	var late_gold:=0
+	for trial in 10000:
+		var lucky:=false
+		for offer in 9:
+			var gift:=MutationSockets.offer(1+floori(offer/3.))
+			if gift.tier in [2,3]: lucky=true
+			if gift.tier==3: early_gold+=1
+			if MutationSockets.offer(15).tier==3: late_gold+=1
+		if lucky: good_runs+=1
+	print("First three shops, no rerolls, 10000 runs: ",good_runs," with epic or legendary. Gold per 90000 early/late: ",early_gold," / ",late_gold)
+	check(good_runs>2200 and good_runs<3800 and early_gold>0 and late_gold>early_gold*8,"rarity curve")
+	for i in Genes.REWARDS.size():
+		RunSession.shop_pending=true
+		RunSession.family.quest=i
+		RunSession.current_wave=i+2
+		RunSession.prize_wave=i+1
+		var prize:=RunSession.claim_spin()
+		RunSession.family.quest=-1
+		var award:=RunSession.award_hat()
+		check(prize.size()==3 and prize.all(func(r):return r==award.orb) and award.orb.kind==Genes.REWARDS[i] and RunSession.award_hat().is_empty(),"reserved spin "+str(i))
+	RunSession.start_new_run()
+	g=RunSession.family
+	seed(49256)
 	var variants:={}
 	var types:={}
 	for j in 30000:
@@ -69,6 +94,12 @@ func _ready()->void:
 	var c:MutationSlotsController=shop._slots_controller
 	g=RunSession.family
 	w.open()
+	w._choose("head",2)
+	check(not w.draft.has("head"),"empty inventory blocks crest")
+	w.close()
+	for key in Genes.BOOK: board.reserve.append(Genes.make(key))
+	for i in 6: board.reserve.append(Genes.number(i,0))
+	w.open()
 	var total:=0
 	for i in 9:
 		w._section(i)
@@ -77,16 +108,9 @@ func _ready()->void:
 			w._process(.1)
 			total+=1
 			check(w.portrait.doll.jewels.look[F.KEYS[i]]==j+1,"preview")
-	check(total==36 and g.wardrobe.get("head")==0,"preview isolated")
-	w._save()
-	w._reset()
-	w._load()
+	check(total==36 and g.wardrobe.get("head",0)==0,"preview isolated")
 	w._apply()
 	check(g.wardrobe.head==4 and g.wardrobe.pet==3,"apply")
-	w.open()
-	w._info()
-	for j in 5: w._page(1)
-	w.close()
 	for k in Genes.QUEST:
 		ElementInventory.set_mutation_slot_state([],[],3)
 		board.loose.clear()
@@ -102,14 +126,11 @@ func _ready()->void:
 		c.refresh()
 		w.open(0)
 		check(not w.choices.is_empty(),k+" choices")
-		w._theme()
-		check(w.visible and w.index==-1 and board.loose[0].kind==k,"preview without consumption")
-		w.close()
-		w.open(0)
-		if w.choices.is_empty(): continue
+		check(w.index==0 and not w.actions.has_node("Theme"),"no appearance tab")
 		w._redeem(w.choices[0])
 		if k=="bubble": w._redeem(w.choices[0])
 		check(not w.visible,k+" redeemed")
+		check(RunSession.family.wardrobe==RunSession.closet.validate(RunSession.family.wardrobe),"consumed traits")
 		match k:
 			"copy": check(board.loose[0].growth==9,"growth copied")
 			"seed": check(board.loose[1].tier==2,"upgraded")
@@ -136,7 +157,7 @@ func _ready()->void:
 	check(g.has("rage") and g.link(12),"socket activation")
 	await get_tree().process_frame
 	shop._inspect.show_info(Vector2(80,80),1.,ElementInventory.find_element(id_),board.faces(id_)[2],2,false)
-	check(shop._inspect.value==Genes.LINKS[12][2],"preview recipe")
+	check(shop._inspect.value==LocaleManager.text("PAIR12"),"preview recipe")
 	shop._inspect.hide()
 	var mouse:=InputEventMouseButton.new()
 	mouse.position=c._face_center(c._slot_items[host_slot],0)

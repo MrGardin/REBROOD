@@ -1,10 +1,13 @@
 extends RefCounted
 const A=preload("Illustration.gd")
 const J=preload("Tasks.gd")
+const PERIOD:=6.6
+const SHADOW=preload("res://art/game/contact.tres")
+const FERN=preload("res://art/game/fields/fern.svg")
 ## Same assets and action order as the outdoor quests. Local time is independent
 ## of the frozen wave, both before play and on the pause page.
 static func show_case(c: CanvasItem,id: int,clock: float) -> void:
-	var t:=fposmod(clock,4.2)/4.2
+	var t:=fposmod(clock,PERIOD)/PERIOD
 	var u:=smoothstep(.06,.78,t)
 	var r:=smoothstep(.19,.65,t)
 	var f:=smoothstep(.59,.86,t)
@@ -15,19 +18,17 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 	var tilt:=.06*sin(clock*10.)
 	var hop:=absf(sin(clock*6.))
 	var p:=Vector2.ZERO
-	for i in 10:
-		p=Vector2(57+(i*123)%199,126+(i*71)%122)
-		c.draw_line(p,p+Vector2(-3,-4),Color("639466"),2.,true)
-		c.draw_line(p,p+Vector2(3,-6),Color("639466"),2.,true)
+	for i in 7:
+		p=Vector2(51+(i*137)%221,123+(i*71)%137)
+		A.sprite(c,FERN,p,19.+i%3*5.,.32*sin(clock+i),Vector2.ONE,Color(1.,1.,1.,.54))
 	match id:
 		J.NECTAR:
 			A.oval(c,mid-Vector2(0,11),93.,.62,Color("27483f"))
 			A.oval(c,mid-Vector2(0,11),93.,.62,Color("ffda8b"),2.)
-			var route:=PackedVector2Array()
+
 			for j in range(1+floori(u*96)):
 				queen=mid-Vector2(0,11)+Vector2(1.,.56)*Vector2.from_angle(j*.182)*(78.-j*.77)
-				route.append(queen)
-			if route.size()>1: c.draw_polyline(route,Color("bb7ce9"),28.,true)
+				if j%2==0: A.pic(c,23,queen,32.,tilt,Vector2(1.,.82))
 		J.DUCK:
 			A.pond(c,right,80.,clock,false)
 			queen=left.lerp(right-Vector2(31,0),r)
@@ -42,7 +43,8 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 			A.pic(c,27,right,69.,0.,Vector2(1,.86))
 			queen=mid.lerp(right,smoothstep(.21,.58,t))
 			var h:=smoothstep(.08,.69,t)
-			A.pic(c,17,queen,57.,tilt,Vector2(-1,1))
+			A.sprite(c,SHADOW,queen+Vector2(0,16),53.,0.,Vector2(1.,.35))
+			A.pic(c,17,queen,57.,tilt,Vector2.ONE if id==J.GARDEN and t<.3 or id==J.FISH and t<.3 else Vector2(-1,1))
 			A.pic(c,3,queen+Vector2(0,12),53.*smoothstep(.49,.59,t))
 			A.pic(c,16,left.lerp(right,h)+Vector2.UP*67.*sin(PI*h),39.*(1.-smoothstep(.69,.76,t)),h*TAU)
 			A.pic(c,18,right,60.*smoothstep(.69,.79,t))
@@ -93,11 +95,15 @@ static func show_case(c: CanvasItem,id: int,clock: float) -> void:
 			if fish: A.pond(c,right,78.,clock,true,sin(PI*f))
 			else: A.pic(c,8+floori(3.*f),right,61.)
 			queen.y-=hop*4.
-			A.pic(c,17,queen,57.,tilt,Vector2(-1,1))
+			A.sprite(c,SHADOW,queen+Vector2(0,16),53.,0.,Vector2(1.,.35))
+			A.pic(c,17,queen,57.,tilt,Vector2.ONE if id==J.GARDEN and t<.3 or id==J.FISH and t<.3 else Vector2(-1,1))
 			if t<.26: A.pic(c,5 if fish else 7,left,42.)
 			else:
 				var prop: Vector2=(queen+Vector2(16,14)).lerp(right,f)-Vector2(0,32*sin(f*PI))
 				A.pic(c,5 if fish else 6,prop,(24. if fish else 20.)*(1.-f),f,Vector2(-1,1))
 				if not fish: A.pic(c,7,right-Vector2(6,42*(1.-f)),19.*sin(PI*f))
 			return
-	A.pic(c,17,queen-Vector2.DOWN*hop*4.,57.,tilt,Vector2(-1,1))
+	A.sprite(c,SHADOW,queen+Vector2(0,16),53.,0.,Vector2(1.,.35))
+	var facing:=Vector2(-1,1)
+	if id==J.LOOP and u>.5: facing.x=1.
+	A.pic(c,17,queen-Vector2.DOWN*hop*4.,57.,tilt,facing)

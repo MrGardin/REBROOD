@@ -12,7 +12,7 @@ const SETS=[
 {"head":3,"face":2,"neck":3,"back":4,"egg":3,"body":2,"kid":3},
 {"head":2,"face":3,"neck":1,"back":2,"body":4,"tail":1,"egg":4,"kid":7},
 {"face":1,"head":2,"back":5,"tail":3,"body":2,"egg":3,"kid":5}]
-var frame:=Image.create(1500,1120,false,Image.FORMAT_RGBA8)
+var frame:=Image.create(1500,1246,false,Image.FORMAT_RGBA8)
 var cache:={}
 func data(tex:Texture2D)->Image:
 	if not cache.has(tex):
@@ -96,8 +96,8 @@ func _ready()->void:
 		render(rig)
 		kid.dress([0,1,32,4,16,27][i])
 		kid.try_on(SETS[i],g)
-		kid.scale=Vector2.ONE*.30
-		kid.position=p+Vector2(83,274)
+		kid.scale=Vector2.ONE*.261
+		kid.position=p+Vector2(78,278)
 		kid.phase=.17
 		kid.animate(.64)
 		render(kid)
@@ -109,7 +109,12 @@ func _ready()->void:
 		var j:=i%12
 		var pt:=Vector2(90+j*120+(120 if i>=36 else 0),781+floori(i/12.)*94)
 		stamp(ModifierTile.RIMS[records[i].tier],pt,91)
-		stamp(ModifierTile.glyph(records[i]),pt,62)
+		var is_gold:bool=records[i].tier==3
+		stamp(ModifierTile.glyph(records[i]),pt+Vector2(0,5 if is_gold else 0),50 if is_gold else 57)
+	frame.fill_rect(Rect2i(0,1119,1500,127),Color("3d2843"))
+	for j in 12:
+		var tex:=preload("res://game/quests/Illustration.gd").icon(j+40)
+		stamp(tex,Vector2(90+j*120,1182),103.)
 	var args:=OS.get_cmdline_user_args()
 	print("Sheet ",frame.save_png(args[0] if args.size() else "user://Looks.png"))
 	Score.shutdown(0)

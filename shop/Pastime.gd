@@ -49,10 +49,14 @@ func advance(dt: float) -> void:
 	var bite := pow(maxf(0.,cos((age-.81)*TAU/.91)),3.)
 	if book:
 		actor.reading=u
+		if bites<3 and age>=.49+1.52*bites:
+			Foley.cue("leaf")
+			bites+=1
 		turn=smoothstep(.44,1.16,fposmod(age,1.52))
 		bite=0.
 	elif bites<3 and age>=.76+.91*bites:
 		actor.react(0)
+		Foley.cue("bite")
 		bites+=1
 		snack.set_shader_parameter("bites",bites)
 		if bites==3: actor.wink=1.
@@ -60,7 +64,7 @@ func advance(dt: float) -> void:
 	position=mouth.origin+Vector2(12.*sin(age*4.),(93.-74.*bite if not book else 117.)+80.*(1.-u))*k
 	rotation=.08*sin(age*4.)-.2*bite
 	scale=Vector2.ONE*maxf(.001,width*k*u)
-	visible=u>.01 and bites<3
+	visible=u>.01 and (book or bites<3)
 	queue_redraw()
 
 func _draw() -> void:

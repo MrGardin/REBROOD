@@ -136,6 +136,16 @@ func _ready() -> void:
 				r.tier=1
 			shop._inspect.show_info(Vector2(80,80),.85,null,r,-1,true)
 			check_card(shop._inspect)
+		for kind in Genes.BOOK:
+			shop._inspect.show_info(Vector2(80,80),.85,null,Genes.make(kind),-1,true)
+			check_card(shop._inspect)
+			check(not Genes.title(Genes.make(kind)).begins_with("ITEM_") and not Genes.description(kind).begins_with("EFFECT_"),"localized "+kind)
+		for n in 6:
+			shop._inspect.show_info(Vector2(80,80),.85,null,Genes.number(n,2),-1,true)
+			check_card(shop._inspect)
+		for j in 11:
+			for stage in ["STEP_A","STEP_B","STEP_C"]:
+				check(not m.text(stage+str(j)).begins_with("STEP"),code+" lesson")
 		shop._inspect.hide()
 	m._select_locale("ru")
 	esc()

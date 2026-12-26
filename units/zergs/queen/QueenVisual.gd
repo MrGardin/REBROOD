@@ -51,8 +51,7 @@ var facing := -1.
 
 func dress_doll(target: Doll) -> void:
 	target.dress(headwear,slime_scarf)
-	if RunSession.outfit==&"winter": target.winter()
-	elif custom_hat:
+	if custom_hat:
 		target.hat.texture = custom_hat
 		target.hat.position = Vector2(470,380)-Doll.HEAD
 		target.hat.show()
@@ -65,6 +64,11 @@ func dress_doll(target: Doll) -> void:
 	target.glint.hide()
 	target.jewels.solo=true
 	target.adorn(RunSession.family.wardrobe,RunSession.family)
+	if not RunSession.family.wardrobe.get("head",0):
+		target.hat.visible=headwear!=Hat.BARE or custom_hat!=null
+	if not RunSession.family.wardrobe.get("neck",0):
+		target.collar.visible=slime_scarf or custom_wrap!=null
+		target.streamer.visible=slime_scarf or custom_ribbon!=null
 
 func _ready() -> void:
 	self_modulate.a = 0.

@@ -22,6 +22,14 @@ var mouth := Vector2.ZERO
 var cue_index := 0
 var first_x := 0.0
 var spread := 1.0
+const R = preload("res://units/robots/parade/Roster.gd")
+const SHEETS = preload("res://units/robots/tierA/Pulse.gd").SHEETS
+const WARNING_TIME := 2.48
+var leader := -1
+var challenger := Node2D.new()
+var rig := preload("res://units/robots/parade/Joints.gd").new()
+var alert: Sprite2D
+var footprint: Sprite2D
 
 class Treat extends Node2D:
 	const DISPLAY := preload("res://luckiestguyrus_bel_ukr.otf")
@@ -67,6 +75,10 @@ func _sprite(parent: Node, texture: Texture2D, at: Vector2, size: Vector2) -> Sp
 
 func _ready() -> void:
 	hide()
+	footprint=_sprite($Table,SHADOW,Vector2.ZERO,Vector2(490,136))
+	$Table.add_child(challenger)
+	challenger.draw.connect(_leader_art)
+	alert=_sprite($Table,preload("res://art/morph/quest/14.png"),Vector2.ZERO,Vector2.ONE*106)
 	_sprite(plate,SHADOW,Vector2(0,132),Vector2(543,207))
 	_sprite(plate,TRAY,Vector2.ZERO,Vector2(486,406))
 	shade = _sprite(plate,SHADOW,Vector2(0,80),Vector2(432,110))
@@ -98,6 +110,9 @@ func _preview() -> void:
 	loop.tween_interval(TO_SHOP+.38)
 	loop.tween_callback(begin.bind(false,2))
 	loop.tween_interval(TO_WAVE+.64)
+	for wave in [4,8,12,16]:
+		loop.tween_callback(begin.bind(false,wave))
+		loop.tween_interval(WARNING_TIME+.5)
 
 func _prepare(label: String, shop: bool) -> void:
 	if caption==label and market==shop: return
@@ -118,12 +133,19 @@ func _prepare(label: String, shop: bool) -> void:
 
 func begin(shop: bool, wave: int) -> float:
 	_prepare(LocaleManager.text("SHOP_TITLE") if shop else str(wave),shop)
+	leader=-1 if shop else R.LEADERS.get(wave,-1)
+	challenger.visible=leader>=0
+	footprint.visible=leader>=0
+	alert.visible=leader>=0
+	if leader>=0:
+		rig.setup(leader)
+		for star in glints: star.hide()
 	eaten = 0
 	cue_index = 0
 	running = true
 	show()
 	_pose(0.)
-	var duration := TO_SHOP if market else TO_WAVE
+	var duration := WARNING_TIME if leader>=0 else (TO_SHOP if market else TO_WAVE)
 	if motion and motion.is_valid(): motion.kill()
 	motion = create_tween()
 	motion.tween_method(_pose,0.,1.,duration)
@@ -135,6 +157,9 @@ func _finish() -> void:
 	running=false
 
 func _pose(t: float) -> void:
+	if leader>=0:
+		_warning(t)
+		return
 	var arrive := 1.-pow(1.-clampf(t/.212,0.,1.),3.)
 	var leave := smoothstep(.861,1.,t)
 	var stretch := smoothstep(.314,.46,t)*(1.-smoothstep(.716,.78,t))
@@ -236,3 +261,67 @@ func _sparkles(t: float, close: float) -> void:
 		star.rotation=.5*p
 		star.scale=Vector2.ONE*(.3+.27*(i%2))*sin(PI*p)
 		star.visible=p>0. and p<1.
+
+func _leader_art()->void:
+	if leader<0: return
+	RenderingServer.canvas_item_add_triangle_array(challenger.get_canvas_item(),rig.triangles,rig.points,
+		PackedColorArray([Color.WHITE]),rig.uv,PackedInt32Array(),PackedFloat32Array(),SHEETS[floori(leader/6.)].get_rid())
+
+func _warning(t:float)->void:
+	var entry:=smoothstep(0.,.17,t)
+	var exit:=smoothstep(.87,1.,t)
+	var reveal:=smoothstep(.11,.36,t)
+	var flinch:=smoothstep(.31,.42,t)
+	var jump:=sin(PI*clampf((t-.32)/.19,0.,1.))
+	var brace:=smoothstep(.42,.56,t)*(1.-smoothstep(.56,.63,t))
+	var lunge:=smoothstep(.55,.63,t)*(1.-smoothstep(.63,.82,t))
+	var tremor:=sin(t*119.)*flinch
+	var air:=leader in [R.BEE,R.TIDE]
+	$Dusk.modulate.a=entry*(1.-exit)
+	$Table.modulate.a=entry*(1.-exit)
+	var lift:=52.+22.*sin(t*19.) if air else absf(sin(t*23.))*11.
+	challenger.position=Vector2(-286.+746.*reveal-40.*brace+123.*lunge,463.-lift+30.*brace-32.*lunge)
+	challenger.scale=Vector2(-1.,1.)*(1.31 if leader==R.TIDE else 1.12)
+	challenger.rotation=.04*sin(18.*t)-.1*brace+.14*lunge
+	footprint.position=Vector2(challenger.position.x,660.)
+	footprint.modulate.a=.84-lift*.005
+	if leader==R.TIDE: rig.set_cell([0,1,2,3,4,3,2,1][int(t*16.)%8])
+	rig.pose(t*21.,1.-.66*reveal,brace,lunge,0.,0.,float(air))
+	challenger.queue_redraw()
+	plate.position=Vector2(1090.+107.*flinch,537.+350.*(1.-entry)+380.*exit)
+	plate.rotation=0.
+	hero.position=Vector2(28.*lunge+6.*tremor,45.-93.*jump-23.*lunge)
+	hero.rotation=.16*flinch+.025*tremor+.07*lunge
+	var squash:=.16*exp(-pow((t-.51)*36.,2.))-.12*jump
+	hero.scale=Vector2(1.+squash,1.-squash)*.90
+	shade.scale=Vector2(.86-jump*.26,.22)
+	face.layers.scale=Vector2.ONE
+	face.expression(.83*flinch,exp(-pow((t-.505)*61.,2.)),t)
+	for eye in face.eyes:
+		eye.position+=Vector2(-11.,-5.)*reveal
+		eye.scale*=1.+flinch*.2
+	if t>.305:
+		face.jaw.texture=preload("res://art/queen/gasp.svg")
+		face.jaw.scale=Vector2.ONE*(.48+.09*tremor)
+		face.jaw.position+=Vector2(-13.,-8.)
+	alert.position=plate.position+Vector2(-154.,-372.-66.*jump)
+	alert.rotation=-.2+.06*tremor
+	alert.modulate.a=flinch*(1.-smoothstep(.68,.83,t))
+	var card:=sweets[0]
+	card.show()
+	card.modulate=Color.WHITE
+	card.scale=Vector2.ONE*.74
+	card.position=Vector2(800,134.-200.*(1.-entry))
+	card.rotation=.04*sin(t*9.)
+	if cue_index==0 and t>.16:
+		cue_index=1
+		Foley.cue("alarm")
+	if cue_index==1 and t>.33:
+		cue_index=2
+		Foley.cue("pup_chirp")
+	if cue_index==2 and t>.56:
+		cue_index=3
+		Foley.cue("bot_whoosh" if air else "bot_puff")
+	if cue_index==3 and t>.72:
+		cue_index=4
+		Foley.cue("pup_sigh")

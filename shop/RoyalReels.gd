@@ -90,6 +90,7 @@ func spin() -> void:
 	if not expanded or slots.is_busy or not results.is_empty(): return
 	results = RunSession.claim_spin()
 	if results.is_empty(): return
+	for i in 3: reels[i].result=ModifierTile.glyph(results[i])
 	Foley.cue("deal")
 	lever = 1
 
@@ -115,7 +116,6 @@ func _process(dt: float) -> void:
 					if not prize.is_empty():
 						unlocked=prize.unlocked
 						var bonus:Array[Dictionary]=[prize.orb]
-						if prize.orb.kind!="copy": bonus.append(Genes.make("copy"))
 						slots.receive_prizes(bonus)
 						Foley.cue("collect")
 			else:
@@ -137,23 +137,18 @@ func _pose_queen() -> void:
 func _draw() -> void:
 	if not expanded:
 		W.relief(self,Rect2(0,0,260,61),Color("784872"),UI.RIM,16,5)
-		UI.stamp(self,QUEEN,Rect2(2,-4,64,64))
+		UI.stamp(self,preload("res://art/morph/quest/11.png"),Rect2(2,-4,64,64))
 		UI.text(self,Rect2(66,0,183,61),LocaleManager.text("REELS"),21)
 		return
 	draw_rect(Rect2(-4000,-4000,8000,8000),Color("140f20a8"))
 	# Brass crank and translucent jelly knob.
 	var hub := Vector2(464,264)
 	var tip := KNOB+Vector2(16*sin(lever*PI),lever*144)
-	for band in [[UI.INK,24],[Color("ae673f"),16],[Color("ffe499"),7]]:
+	for band in [[UI.INK,24],[Color("9e4584"),16],[Color("f488bc"),7]]:
 		draw_line(hub,tip,band[0],band[1],true)
-	for layer in [[40,UI.INK],[34,Color("96522f")],[27,UI.RIM]]:
-		draw_circle(hub,layer[0],layer[1],true,-1,true)
-	for layer in [[32,UI.INK],[27,Color("9d3261")],[23,Color("fc6293")]]:
-		draw_circle(tip,layer[0],layer[1],true,-1,true)
-	draw_circle(tip-Vector2(8,10),8,Color("ffdbbe"),true,-1,true)
+	UI.stamp(self,preload("res://art/morph/quest/15.png"),Rect2(tip-Vector2.ONE*48,Vector2.ONE*96))
 	if results.is_empty() and not held:
-		var y := 252+9*sin(clock*6)
-		draw_polyline(PackedVector2Array([Vector2(498,y),Vector2(514,y+14),Vector2(530,y)]),UI.RIM,6,true)
+		preload("res://game/quests/Illustration.gd").sprite(self,preload("res://art/morph/quest/12.png"),Vector2(517,267+7*sin(clock*6)),52.,PI*.5)
 	W.relief(self,Rect2(31,126,447,286),Color("683c63"),UI.RIM,47,12)
 	W.relief(self,Rect2(47,174,416,177),Color("402335"),Color("d19154"),25,5)
 	for i in 3:
@@ -161,17 +156,11 @@ func _draw() -> void:
 		draw_style_box(UI.box(Color("201728"),Color("995b62"),19,3),r.grow(-3))
 		if i<stopped:
 			draw_style_box(UI.box(Color.TRANSPARENT,UI.UP,17,4),r.grow(-2))
-	for j in 14:
-		var p := Vector2(76+j*27.6,188)
-		var lit := int(clock*6+j)%4==0
-		draw_circle(p,6,UI.INK,true,-1,true)
-		draw_circle(p,4,Color("ffffc7") if lit else Color("da905d"),true,-1,true)
-		if lit: draw_texture_rect(GLINT,Rect2(p-Vector2.ONE*11,Vector2.ONE*22),false)
 	for x in [106,316]: UI.stamp(self,EGG,Rect2(x,57,91,100),5)
 	W.relief(self,Rect2(84,120,342,55),W.GREEN,UI.RIM,17,5)
 	UI.text(self,Rect2(98,120,314,55),LocaleManager.text("REELS"),32)
-	var key := "PULL" if results.is_empty() else (("WON" if unlocked else "DUPLICATE") if stopped==3 else "ROLLING")
-	UI.text(self,Rect2(65,353,380,55),(Genes.BOOK[RunSession.prize_kind()][0]+" + шар" if stopped==3 else LocaleManager.text(key)),22,UI.UP if stopped==3 else UI.PAPER)
+	var key := "PULL" if results.is_empty() else "ROLLING"
+	UI.text(self,Rect2(65,353,380,55),(Genes.title(results[0]) if stopped==3 else LocaleManager.text(key)),22,UI.UP if stopped==3 else UI.PAPER)
 	if results.is_empty():
 		W.relief(self,MINIMIZE,W.WALNUT,UI.RIM,13,4)
 		UI.text(self,MINIMIZE,LocaleManager.text("LATER"),21)

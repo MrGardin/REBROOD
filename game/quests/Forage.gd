@@ -70,7 +70,8 @@ func start(wave: int, seconds: float) -> void:
 	arena.process_mode = PROCESS_MODE_DISABLED
 	intro = preload("res://game/quests/QuestCard.gd").new()
 	add_child(intro)
-	intro.position = Vector2(645,278)
+	intro.position = Vector2(960,540)-Vector2(315,262)*1.24
+	intro.scale=Vector2.ONE*1.24
 	intro.setup(self,true)
 	queue_redraw()
 
@@ -185,9 +186,9 @@ func _arrow(p: Vector2,art: int,used: Array[Vector2]) -> void:
 	used.append(center)
 	var angle := (p-center).angle()
 	var dir:=Vector2.from_angle(angle)
-	var nose:=center+dir*(44.+3.*sin(elapsed*4.))
-	A.pic(self,28,nose,42.,angle-PI*.5)
-	preload("res://menu/Widgets.gd").relief(self,Rect2(center-Vector2(32,32),Vector2(64,64)),Color("2c5e57"),UI.RIM,15,4)
+	var nose:=center+dir*(47.+3.*sin(elapsed*4.))
+	A.sprite(self,preload("res://art/morph/quest/12.png"),nose,51.,angle)
+	A.sprite(self,ModifierTile.RIMS[5],center,79.)
 	A.pic(self,art,center,49.)
 
 func _nectar() -> void:

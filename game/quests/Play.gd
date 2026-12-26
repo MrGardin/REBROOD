@@ -67,15 +67,20 @@ func begin(controller, id: int, wave: int) -> void:
 	home=point(player,330,angle)
 	match kind:
 		J.DUCK:
-			home=point(player,835+factor*672,angle)
+			home=point(player,(835+factor*672)*.73,angle)
 			for i in 3:
-				objects.append(point(player,1050+factor*486,angle+(i+1)*PI*.5))
+				objects.append(point(player,(1050+factor*486)*.73,angle+(i+1)*PI*.5))
 			route.append(player)
 		J.CATCH:
 			add_to_group("rebound")
 		J.BROTHER:
 			home=point(player,670+factor*680,angle)
 			pos=point(player,605+factor*670,angle+PI)
+			# Keep the 128 px delivery radius out of the rolling distance.
+			var cut:=maxf(0.,pos.distance_to(home)-128.)*.20
+			var direction:=pos.direction_to(home)
+			pos+=direction*cut
+			home-=direction*cut
 			angle=0.
 		J.RAM:
 			_start_ram()
@@ -550,7 +555,7 @@ func _sort_props() -> void:
 		var node:=props[i]
 		node.visible=i<feet.size()
 		if node.visible:
-			node.z_index=clampi(int(feet[i]),-3000,3000)
+			node.z_index=3120 if i==2 and kind in [J.GARDEN,J.FISH] else clampi(int(feet[i]),-3000,3000)
 			node.queue_redraw()
 
 # Footprints include room for half the egg. The quest does not own eggs.

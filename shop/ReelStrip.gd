@@ -1,7 +1,6 @@
 extends Control
-## One continuous strip per clipped well. At offset zero the hat is centred.
-const HAT = preload("res://art/winter/hat.png")
-const SYMBOLS := [HAT,preload("res://art/winter/bauble.png"),preload("res://art/shop/glint.svg")]
+const SYMBOLS := [preload("res://art/morph/shop/seed.png"),preload("res://art/morph/shop/mother.png"),preload("res://art/morph/shop/wing.png")]
+var result:Texture2D
 var offset := 0.0
 var won := false
 
@@ -24,7 +23,7 @@ func land() -> void:
 func _draw() -> void:
 	var start := floori(offset)
 	for j in range(start,start+2):
-		var tex: Texture2D=ModifierTile.glyph(Genes.make(RunSession.prize_kind())) if posmod(j,3)==0 else SYMBOLS[posmod(j,3)]
+		var tex: Texture2D=result if result and posmod(j,3)==0 else SYMBOLS[posmod(j,3)]
 		var span := tex.get_size()*(97./maxf(tex.get_width(),tex.get_height()))
 		var c:=Vector2(57,56+(float(j)-offset)*112)
 		BroodUI.stamp(self,tex,Rect2(c-span*.5,span),4.)

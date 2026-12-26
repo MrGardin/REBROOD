@@ -1,14 +1,53 @@
 class_name ModifierTile
 extends TextureRect
 static var ICONS := {
-	&"dodge":RoyalArt.get_pic(0),&"haste":RoyalArt.get_pic(1),
-	&"copy":preload("res://art/winter/bauble.png"),
-	&"double":preload("res://art/shop/stat-double.png"),
-	&"feed":preload("res://art/shop/stat-feed.png"),
-	&"damage":preload("res://art/shop/damage.tres"),
-	&"summon_rate":preload("res://art/shop/summon_rate.tres"),
-	&"max_health":preload("res://art/shop/max_health.tres"),
-	&"health_regen":preload("res://art/shop/health_regen.tres")}
+	&"max_health":preload("res://art/morph/max_health.png"),
+	&"damage":preload("res://art/morph/damage.png"),
+	&"haste":preload("res://art/morph/haste.png"),
+	&"quests":preload("res://art/morph/quests.png"),
+	&"summon_rate":preload("res://art/morph/summon_rate.png"),
+	&"health_regen":preload("res://art/morph/health_regen.png"),
+	&"dodge":preload("res://art/morph/dodge.png"),
+	&"feed":preload("res://art/morph/shop/feed.png"),
+	&"double":preload("res://art/morph/shop/double.png"),
+	&"luck":preload("res://art/morph/shop/luck.png"),
+	&"honey":preload("res://art/morph/shop/honey.png"),
+	&"purse":preload("res://art/morph/shop/purse.png"),
+	&"clock":preload("res://art/morph/shop/clock.png"),
+	&"bond":preload("res://art/morph/shop/bond.png"),
+	&"tune":preload("res://art/morph/shop/tune.png"),
+	&"butterfly":preload("res://art/morph/shop/butterfly.png"),
+	&"dice":preload("res://art/morph/shop/dice.png"),
+	&"maw":preload("res://art/morph/shop/maw.png"),
+	&"mirror":preload("res://art/morph/shop/mirror.png"),
+	&"dragon":preload("res://art/morph/shop/dragon.png"),
+	&"tiara":preload("res://art/morph/shop/tiara.png"),
+	&"phoenix":preload("res://art/morph/shop/phoenix.png"),
+	&"hive":preload("res://art/morph/shop/hive.png"),
+	&"galaxy":preload("res://art/morph/shop/galaxy.png"),
+	&"hour":preload("res://art/morph/shop/hour.png"),
+	&"rose":preload("res://art/morph/shop/rose.png"),
+	&"treasure":preload("res://art/morph/shop/treasure.png"),
+	&"rage":preload("res://art/morph/shop/rage.png"),
+	&"barren":preload("res://art/morph/shop/barren.png"),
+	&"factory":preload("res://art/morph/shop/factory.png"),
+	&"heavy":preload("res://art/morph/shop/heavy.png"),
+	&"glass":preload("res://art/morph/shop/glass.png"),
+	&"glutton":preload("res://art/morph/shop/glutton.png"),
+	&"hunger":preload("res://art/morph/shop/hunger.png"),
+	&"only":preload("res://art/morph/shop/only.png"),
+	&"copy":preload("res://art/morph/shop/copy.png"),
+	&"pearl":preload("res://art/morph/shop/pearl.png"),
+	&"seed":preload("res://art/morph/shop/seed.png"),
+	&"overload":preload("res://art/morph/shop/overload.png"),
+	&"bubble":preload("res://art/morph/shop/bubble.png"),
+	&"mother":preload("res://art/morph/shop/mother.png"),
+	&"plush":preload("res://art/morph/shop/plush.png"),
+	&"gear":preload("res://art/morph/shop/gear.png"),
+	&"nectar_q":preload("res://art/morph/shop/nectar_q.png"),
+	&"candy":preload("res://art/morph/shop/candy.png"),
+	&"wing":preload("res://art/morph/shop/wing.png"),
+	&"dna":preload("res://art/morph/shop/dna.png")}
 const FONT := BroodUI.FONT
 const LINK = preload("res://shop/modifiers/Links.gd")
 const GLINT = preload("res://art/shop/glint.svg")
@@ -19,7 +58,7 @@ var bloom := 1.0:
 		queue_redraw()
 
 static func glyph(r: Dictionary) -> Texture2D:
-	if Genes.ICON.has(r.kind): return RoyalArt.get_pic(Genes.ICON[r.kind])
+
 	return ICONS[r.parameter if r.kind == "gain" else StringName(r.kind)]
 
 func setup(record: Dictionary, _offer := false) -> void:
@@ -29,7 +68,7 @@ func setup(record: Dictionary, _offer := false) -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	resized.connect(func(): pivot_offset = size*0.5; queue_redraw())
 
-const RIMS=[preload("res://family/cream.svg"),preload("res://family/azure.svg"),preload("res://family/amethyst.svg"),preload("res://family/honey.svg"),preload("res://family/fang.svg"),preload("res://family/pearl.svg")]
+const RIMS=[preload("res://art/morph/0-cream.png"),preload("res://art/morph/1-azure.png"),preload("res://art/morph/2-amethyst.png"),preload("res://art/morph/3-honey.png"),preload("res://art/morph/4-fang.png"),preload("res://art/morph/5-pearl.png")]
 var clock:=0.
 func _process(dt:float)->void:
 	if _record.is_empty() or _record.tier==0 or not is_visible_in_tree(): return
@@ -47,15 +86,10 @@ func _draw() -> void:
 	draw_texture_rect(RIMS[grade],box,false)
 	if _record.is_empty(): return
 	var tex:=glyph(_record)
-	var side:=.68*d*(1.+(.06*pulse if grade==5 else 0.))
+	var side:=(.55 if grade==3 else .62)*d*(1.+(.06*pulse if grade==5 else 0.))
 	var s:=tex.get_size()*side/maxf(tex.get_width(),tex.get_height())
-	var y:float=sin(clock*3.2+Genes.QUEST.find(_record.kind))*.046*d if grade==5 else 0.
+	var y:float=.054*d if grade==3 else (.014*d*sin(clock*3.2) if grade==5 else 0.)
 	BroodUI.stamp(self,tex,Rect2(c-s*.5+Vector2(0,y),s),d*.039)
-	if grade>0:
-		var u:=fposmod(clock*.44,1.)
-		var p:=c+Vector2.UP.rotated(4.*u-2.)*d*.414
-		var span:=Vector2.ONE*d*(.35 if grade==3 else .23)*sin(u*PI)
-		draw_texture_rect(GLINT,Rect2(p-span*.5,span),false,MutationSockets.TINT[grade].lightened(.46))
 	if bloom<1:
 		# Warm reflection on the rim and staggered drifting glints.
 		draw_texture_rect(GLINT,box,false,Color(MutationSockets.TINT[grade],.48*(1.-bloom)))

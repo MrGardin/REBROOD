@@ -7,14 +7,14 @@ const ART := {
 	"bot":preload("res://art/hatchlings/scout.tres"),
 	"unit":preload("res://art/units/zergs/grublet.png"),
 	"queen":preload("res://art/queen/portrait.png"),
-	"egg":preload("res://art/shop/summon_rate.tres"),
-	"power":preload("res://art/shop/damage.tres"),
+	"egg":preload("res://art/morph/summon_rate.png"),
+	"power":preload("res://art/morph/damage.png"),
 	"fire":preload("res://art/shop/elements/fire.png"),
 	"slime":preload("res://art/shop/elements/slime.png"),
 	"tag":preload("res://art/shop/elements/nectar.png"),
 	"bolt":preload("res://art/shop/elements/spark.png"),
-	"feed":preload("res://art/shop/stat-feed.png"),
-	"double":preload("res://art/shop/stat-double.png")
+	"feed":preload("res://art/morph/shop/feed.png"),
+	"double":preload("res://art/morph/shop/double.png")
 }
 const GOLD := Color("ffda80")
 const CORAL := Color("ff9d87")
@@ -70,11 +70,9 @@ func show_info(point: Vector2, factor: float, data: ElementData, record: Diction
 			symbol = data.icon
 			describe(data)
 			var evo:=Genes.IDS.find(String(id))
-			if evo>=0 and not stock:
-				var need:StringName=MS.PARAMETERS[Genes.NEED[evo]]
-				var progress:=ring.values().filter(func(r):return r.kind=="gain" and r.parameter==need).size()
-				rows.append("Эволюция • "+Genes.STATS[Genes.NEED[evo]]+"  %d/3"%mini(progress,3))
-				rows.append(Genes.POWER[evo])
+			if evo>=0 and not stock and RunSession.family.evo(evo):
+				rows.append(LocaleManager.text("EVOLVE"))
+				rows.append(LocaleManager.text("POWER"+str(evo)))
 		else:
 			_modifier(record,face,ring,&"twins" in sockets.equipped)
 		_typeset()
@@ -123,12 +121,12 @@ func _copy(id: String, values := {}) -> void:
 
 func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 	symbol = ModifierTile.glyph(r)
-	grade = LocaleManager.text("GRADE"+str(r.tier)) if r.tier<4 else Genes.GRADES[r.tier]
-	accent = MS.TINT[r.tier]
-	var links := MS.links(ring)
-	if r.kind not in ["gain","feed","double","copy"]:
+	grade=Genes.grade(r.tier)
+	accent=MS.TINT[r.tier]
+	var links:=MS.links(ring)
+	if r.kind not in ["gain","feed","double"]:
 		title=Genes.title(r)
-		var words: String=Genes.BOOK[r.kind][1]
+		var words:=Genes.description(r.kind)
 		if r.kind=="bond" and face>=0:
 			var test:=MS.new()
 			test.equipped.append(&"preview")
@@ -138,45 +136,33 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 			var preview:=Genes.new()
 			preview.scan(test,MS.current())
 			if preview.pairs.size():
-				var recipe:Array=Genes.LINKS[preview.pairs.keys()[0]]
-				value=recipe[2]
-				words=recipe[3]
-			else: value="Нужны два числа"
-		if r.kind in Genes.QUEST: words+=" Нажмите в сумке."
-		else: words+=" ПКМ по гнезду снимает."
-		var line:=""
-		for word in words.split(" "):
-			if (line+word).length()>29:
-				rows.append(line.strip_edges())
-				line=""
-			line+=word+" "
-		rows.append(line.strip_edges())
+				var id:int=preview.pairs.keys()[0]
+				value=LocaleManager.text("PAIR"+str(id))
+				words=LocaleManager.text("COMBO"+str(id))
+			else: value=LocaleManager.text("NEED_PAIR")
+		if r.kind in Genes.QUEST: words+=" "+LocaleManager.text("USE_BAG")
+		rows=Genes.lines(words,27)
+		var target:Texture2D=ART.unit
+		if r.kind in ["honey","phoenix","rose","maw","heavy","hunger","glutton"]: target=ART.queen
+		elif r.kind in ["hive","clock","hour","barren","factory","mother"]: target=ART.egg
+		elif r.kind in ["purse","treasure","candy"]: target=preload("res://art/shop/coin.png")
+		elif r.kind in ["luck","dragon","rage"]: target=ART.power
+		elif r.kind in ["butterfly","glass"]: target=ModifierTile.ICONS.dodge
+		elif r.kind in ["bond","tune","mirror","galaxy","tiara","dice","overload","dna"]: target=ModifierTile.ICONS.bond
+		elif r.kind in Genes.QUEST: target=preload("res://art/morph/quest/11.png")
+		emblems[&"__lead"]= target
 		return
 	match r.kind:
-		"copy":
-			grade=LocaleManager.text("WINTER")
-			title=LocaleManager.text("BAUBLE")
-			value=""
-			var hint:=LocaleManager.text("COPY_HINT")
-			if LocaleManager.locale=="zh_CN":
-				rows.assign([hint.left(13),hint.substr(13)])
-			else:
-				var line := ""
-				for word in hint.split(" "):
-					if (line+word).length()>27:
-						rows.append(line.strip_edges())
-						line=""
-					line+=word+" "
-				rows.append(line.strip_edges())
 		"gain":
 			var i := MS.PARAMETERS.find(r.parameter)
-			title = LocaleManager.text("GAIN"+str(i)) if i<4 else Genes.STATS[i]
+			emblems[&"__lead"]= ART.unit if i==0 else (ART.egg if i==1 else ART.queen)
+			title = LocaleManager.text("GAIN"+str(i)) if i<4 else Genes.stat(i)
 			var amount := _preview(ring,face,twins) if face>=0 else _amount(r,int(r.value)+floori(r.growth/10.0),twins)
 			value = UI.signed_amount(amount)
 			tint = UI.change(amount)
 			if i>3:
 				value+="%"
-				rows.append("Бонус до конца забега")
+				rows.assign(Genes.lines(LocaleManager.text("ABOUT"+str(i))))
 				return
 			if i==1: value += LocaleManager.text("EGG_UNIT")
 			if i==3: value += LocaleManager.text("HP_UNIT")
@@ -185,13 +171,15 @@ func _modifier(r: Dictionary, face: int, ring: Dictionary, twins: bool) -> void:
 				_copy("limit")
 			else: _copy("gain"+str(i))
 		"feed":
-			title = LocaleManager.text("FEED")
+			title = Genes.title(r)
 			value = ("+20%" if links.values().has(face) else "+10%") + LocaleManager.text("PER_WAVE")
 			tint = UI.UP
-			_copy("feed")
+			rows=Genes.lines(Genes.description("feed"),27)
+			emblems[&"__lead"]= ModifierTile.ICONS.feed
 		"double":
-			title = LocaleManager.text("DOUBLE")
-			_copy("double")
+			title = Genes.title(r)
+			rows=Genes.lines(Genes.description("double"),27)
+			emblems[&"__lead"]= ModifierTile.ICONS.double
 			if face>=0:
 				if links.has(face):
 					var target: Dictionary = ring[links[face]]
@@ -212,6 +200,9 @@ func _typeset() -> void:
 		for line in rows:
 			var parts := []
 			var width := 0.0
+			if emblems.has(&"__lead") and layout.is_empty():
+				parts.append([emblems[&"__lead"],width,0,UI.PAPER])
+				width+=font_px+7
 			for word in line.split(" ",false):
 				var clean := word.trim_suffix(".").trim_suffix(",").trim_suffix("。").trim_suffix("，")
 				var ink: Color = marks.get(clean,UI.PAPER)

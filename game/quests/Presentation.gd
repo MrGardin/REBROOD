@@ -43,7 +43,7 @@ static func shadow(c: CanvasItem, p: Vector2, w: float) -> void:
 
 static func beacon(c: CanvasItem,p: Vector2,t: float,big:=false) -> void:
 	var at:=p+Vector2.UP*(13.+4.*sin(t*4.))
-	A.pic(c,28,at,43. if big else 33.,.06*sin(3.*t))
+	A.sprite(c,preload("res://art/morph/quest/12.png"),at,53. if big else 41.,PI*.5+.06*sin(3.*t))
 	if big: FX._stamp(c,FX.GLINT,at+Vector2(17,-13),14.,t)
 
 static func prop(c: Node2D,s,i: int) -> void:
@@ -136,8 +136,8 @@ static func prop(c: Node2D,s,i: int) -> void:
 				if s.bite>.06: A.flare(c,h-Vector2(6,70),t,95.)
 			if not alive: return
 			if i==1 and not s.held:
-				shadow(c,p+Vector2.DOWN*27.,71.)
-				A.pic(c,5 if fish else 7,p+Vector2.UP*(8.+5.*bob),76.,.14*bob,Vector2(1.,1.+.036*bob))
+				shadow(c,p+Vector2.DOWN*(12. if fish else 25.),74.)
+				A.pic(c,5 if fish else 7,p+Vector2.UP*((2.+2.*bob if fish else 8.+5.*bob)),76.,.14*bob,Vector2(1.,1.+.036*bob))
 				A.flare(c,p,t,86.)
 				beacon(c,p-Vector2(0,55),t)
 			if i==2 and (s.held or (not fish and s.cooldown<=0.)):

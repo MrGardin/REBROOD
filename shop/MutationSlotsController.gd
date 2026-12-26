@@ -10,8 +10,8 @@ signal hover_target_created(control: Control)
 signal ui_control_created(control: Control)
 
 const LOCKED_SLOT_OVERLAY_SCRIPT: Script = preload("res://shop/LockedSlotOverlay.gd")
-const ORBIT_SLOT_TEXTURE: Texture2D = preload("res://art/shop/05-orbit-tile.svg")
-const ORB_SLOT_TEXTURE := preload("res://art/shop/socket-offer.svg")
+const ORBIT_SLOT_TEXTURE: Texture2D = preload("res://art/morph/nest.svg")
+const ORB_SLOT_TEXTURE := preload("res://art/morph/socket.svg")
 const SLOT_COUNT := 8
 const INVENTORY_SLOT_COUNT := 6
 const INITIAL_UNLOCKED_GAME_SLOTS := 3

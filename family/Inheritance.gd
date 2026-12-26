@@ -16,6 +16,15 @@ const DETAILS=[
 [48,90,-118,222],[64,-54,24,83],[73,135,-94,109],[63,112,-79,138],[33,84,62,139],
 [36,43,-82,124],[16,87,25,163],[14,6,-114,114],[29,-72,-116,78],[75,123,88,105],
 [62,167,0,160],[64,74,106,84],[34,142,59,96]]
+func organ(tex:Texture2D,at:Vector2,w:float,rear:=false,flip:=false)->Sprite2D:
+	var s:=Sprite2D.new()
+	s.texture=tex
+	s.position=at
+	s.flip_h=flip
+	s.scale=Vector2.ONE*w/tex.get_width()
+	if rear: s.z_index=-1
+	add_child(s)
+	return s
 func fit(d:Dictionary,g:Genes)->void:
 	for s in get_children(): s.free()
 	extra.clear()
@@ -25,28 +34,31 @@ func fit(d:Dictionary,g:Genes)->void:
 	speed_mark=null
 	aura=null
 	inherited=Fashion.child(d)
-	host.cap.visible=inherited==2
+	host.cap.hide()
 	host.body.self_modulate=Color(Fashion.TINT[d.get("body",0)]).lerp(Color.WHITE,.36)
 	if host.mask<0: return
 	var mid:Vector2=(host.eyes[0].position+host.eyes[1].position)*.5
 	var width:=clampf(absf(host.eyes[1].position.x-host.eyes[0].position.x)*1.96,90,229)
-	var pos:=Vector2(mid.x,minf(host.cap.position.y-34.,mid.y-width*.54))
-	if inherited>=3:
-		var w:=width
-		match inherited:
-			3: pos=mid
-			4: pos=mid+Vector2(16,width*.42)
-			5,7: w*=.54
-			6: w*=.49
-			8: pos=mid+Vector2(width*.72,-24)
-			9: pos=Vector2(159,31); w*=.52
-			10: pos.y=mid.y-width*.39; w*=.77
-		if inherited==8 and (host.mask & 1): inherited=5;pos=mid-Vector2(0,width*.61);w*=.48
-		clasp=RoyalArt.piece(self,Fashion.MINI[inherited],pos,w)
-		if inherited==3: clasp.modulate.a=.61
-		if inherited==6:
-			var beak:=RoyalArt.piece(self,76,host.jaw.position,width*.48)
-			beak.rotation=.08
+	var k:float=host.anchor.k
+	var top:Vector2=host.cap.position
+	var skull:=minf(width*1.28,float(host.anchor.cap[2])*k)
+	var flank:Vector2=host.body.position+Vector2(116,-13)*k
+	match inherited:
+		2,7,10:
+			var n:=1 if inherited==2 else (4 if inherited==7 else 3)
+			var w:=skull*(.85 if inherited==7 else 1.)
+			clasp=organ(Fashion.badge(0,n),Vector2(top.x,minf(top.y,mid.y-width*.33)-w*.28),w)
+		3: clasp=organ(Fashion.detail(2),mid-Vector2(0,width*.33),width*.32)
+		4:
+			organ(Fashion.detail(3),mid-Vector2(width*.62,-width*.13),width*.63,true,true)
+			clasp=organ(Fashion.detail(3),mid+Vector2(width*.61,width*.13),width*.68)
+		5: clasp=organ(Fashion.badge(3,4),flank+Vector2(-2,-94)*k,208*k,true)
+		6: clasp=organ(Fashion.detail(7),flank+Vector2(0,82)*k,162*k)
+		8:
+			if host.mask&1:
+				clasp=organ(Fashion.detail(6),flank+Vector2(34,-44)*k,142*k,true)
+			else: clasp=organ(Fashion.detail(6),flank+Vector2(19,-95)*k,240*k,true)
+		9: clasp=organ(Fashion.badge(5,2),flank+Vector2(76,45)*k,174*k,true)
 	for i in g.evolved:
 		var row:Array=DETAILS[i]
 		var s:=RoyalArt.piece(self,row[0],mid+Vector2(row[1],row[2]),row[3])
@@ -72,7 +84,7 @@ func grow(n:int)->void:
 	if is_instance_valid(crest): crest.free()
 	crest=RoyalArt.piece(self,27 if n<3 else (60 if n<7 else 13),Vector2(71,-145),115+mini(12,n)*8)
 func move(t:float,stride:float)->void:
-	if clasp: clasp.rotation=.10*sin(stride+.2)
+	if clasp: clasp.rotation=(.14 if inherited==8 else .038)*sin(stride+.2)
 	if speed_mark: speed_mark.modulate.a=.52+.44*sin(t*11.)
 	if aura: aura.modulate.a=pow(absf(cos(t*5.)),6.)
 	for i in extra:

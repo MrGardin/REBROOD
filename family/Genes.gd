@@ -11,48 +11,7 @@ const REWARDS=["nectar_q","mother","candy","plush","gear","wing","overload","dna
 const ICON={"luck":2,"honey":3,"purse":4,"clock":5,"bond":6,"tune":7,"butterfly":8,"dice":9,"maw":10,"mirror":11,
 "dragon":12,"tiara":13,"phoenix":14,"hive":15,"galaxy":16,"hour":17,"rose":18,"treasure":56,"rage":20,"barren":21,"factory":22,"heavy":23,"glass":24,"glutton":25,"hunger":26,"only":27,
 "pearl":19,"seed":28,"overload":29,"bubble":30,"mother":31,"plush":32,"gear":33,"nectar_q":34,"candy":35,"wing":48,"dna":72}
-const BOOK={
-"feed":["Подкормка","Рост всех чисел на мутации на 10% базы за волну."],
-"double":["Удвоение","Удваивает следующее число или подкормку по часовой стрелке."],
-"luck":["Клевер","Каждая пятая атака наносит ещё 35% урона."],
-"honey":["Липовый мёд","Королева получает на 20% больше лечения."],
-"purse":["Кошелёк","При выходе из магазина вернёт 2 монеты."],
-"clock":["Будильник","Яйца созревают на 30% быстрее."],
-"bond":["Связка","Соединяет два ближайших числовых кружка по сторонам на одной мутации."],
-"tune":["Камертон","Ещё 1 к начислению каждого числа в этом гнезде."],
-"butterfly":["Лёгкость","Даёт 6% уворота и 10% скорости."],
-"dice":["Чёт и нечёт","На чётных волнах удваивает все числа гнезда."],
-"maw":["Хищник","Каждое третье попадание лечит на 2 HP."],
-"mirror":["Зазеркалье","Повторяет самое сильное начисление этой мутации."],
-"dragon":["Дракончик","Урон всего выводка выше на 45%."],
-"tiara":["Диадема","Все числа в гнезде получают рост 30% базы за волну."],
-"phoenix":["Феникс","Раз за волну вместо смерти возвращает 35% здоровья."],
-"hive":["Золотой улей","Ещё один малыш в каждой третьей кладке."],
-"galaxy":["Космос","Все числовые начисления этой мутации выше на 50%."],
-"hour":["Пески времени","Интервал между кладками короче на 25%."],
-"rose":["Вечная роза","Лечит на 2% запаса HP при каждой кладке."],
-"treasure":["Сокровище","Даёт один бесплатный перевыбор в следующем магазине."],
-"rage":["Бешенство","Урон +80%. Весь входящий урон +35%."],
-"barren":["Бесплодие","Кладка вдвое реже. Урон вдвое выше."],
-"factory":["Конвейер","Кладка вдвое чаще. Урон −40%."],
-"heavy":["Тяжеловес","Урон по королеве −35%. Скорость −25%."],
-"glass":["Хрупкость","Уворот +20%. Входящий урон +65%."],
-"glutton":["Обжорство","Лечение вдвое сильнее. При выходе из магазина теряете до 3 монет."],
-"hunger":["Голодный рой","Вместо пассивной регенерации каждое попадание возвращает 3 HP."],
-"only":["Последний малыш","Один растущий малыш. Урон от ×3 до ×6. Новая кладка усиливает его."],
-"copy":["Новогодний шар","Копирует число с редкостью и всем ростом."],
-"pearl":["Жемчужина","Выберите один из трёх особых кружочков."],
-"seed":["Волшебное семечко","Поднимает редкость числа на ступень."],
-"overload":["Перегрузка","Повторно начисляет числа мутации без нового роста."],
-"bubble":["Мыльный пузырёк","Заменяет параметр с сохранением редкости и доли роста."],
-"mother":["Заботливая мама","Два обычных числа выбранного параметра."],
-"plush":["Плюшевое сердце","Два одинаковых числа одной редкости становятся одним рангом выше."],
-"gear":["Украденная шестерёнка","Открывает ячейку бесплатно. При полном наборе даёт эпическое число."],
-"nectar_q":["Чистый нектар","Добавляет к росту 50% базы."],
-"candy":["Счастливая конфета","Три бесплатных обновления магазина."],
-"wing":["Крылышко","Одна из трёх новых мутаций бесплатно. Если собраны все, даёт особый кружок."],
-"dna":["Запутанная ДНК","Связка или один из двух особых кружков."]}
-# Stat indices are unordered. One recipe per unordered pair, including doubles.
+const BOOK=RARE+EPIC+GOLD+HEX+QUEST
 const LINKS=[
 [1,2,"Тяжёлый выводок","Крупные яйца, урон малышей +20%."],
 [0,4,"Колючая шкура","Уворот выпускает осколки на 65 урона."],
@@ -88,7 +47,22 @@ static func number(i:int,t:int) -> Dictionary:
 static func special() -> Array:
 	return RARE+EPIC+GOLD
 static func title(r:Dictionary) -> String:
-	return STATS[MutationSockets.PARAMETERS.find(r.parameter)] if r.kind=="gain" else BOOK[r.kind][0]
+	return stat(MutationSockets.PARAMETERS.find(r.parameter)) if r.kind=="gain" else LocaleManager.text("ITEM_"+String(r.kind))
+static func stat(i:int)->String: return LocaleManager.text("PARAM"+str(i))
+static func grade(i:int)->String: return LocaleManager.text("GRADE"+str(i))
+static func description(k:String)->String: return LocaleManager.text("EFFECT_"+k)
+static func lines(words:String,limit:=30)->Array[String]:
+	var result:Array[String]=[]
+	var cjk:=LocaleManager.locale=="zh_CN"
+	var row:=""
+	var parts:=words.split("" if cjk else " ",false)
+	for word in parts:
+		if row.length()+word.length()>(floori(limit*.55) if cjk else limit) and not row.is_empty():
+			result.append(row.strip_edges())
+			row=""
+		row+=word+("" if cjk else " ")
+	if not row.is_empty(): result.append(row.strip_edges())
+	return result
 
 var active:Dictionary={}
 var pairs:Dictionary={}
@@ -160,14 +134,14 @@ func scan(sockets,stats:Dictionary) -> void:
 	leaders=leaders.slice(0,2)
 func stage(i:int)->int: return stages[i] if i in leaders else 0
 func build()->String:
-	if has("only"): return "Последний малыш"
-	if curses>=3: return "Маленькая дьяволица"
-	if link(2): return "Кровавая королева"
-	if link(18) or link(13): return "Мать природы"
-	if link(14) or evo(8): return "Электрический призрак"
-	if wardrobe.get("head")==1: return "Зимняя семья"
-	if not leaders: return "Первый выводок"
-	return ["Рубиновая буря","Мать роя","Мамонт","Живая роса","Мираж","Комета"][leaders[0]]
+	if has("only"): return LocaleManager.text("BUILD0")
+	if curses>=3: return LocaleManager.text("BUILD1")
+	if link(2): return LocaleManager.text("BUILD2")
+	if link(18) or link(13): return LocaleManager.text("BUILD3")
+	if link(14) or evo(8): return LocaleManager.text("BUILD4")
+	if wardrobe.get("head")==1: return LocaleManager.text("BUILD5")
+	if not leaders: return LocaleManager.text("BUILD6")
+	return LocaleManager.text("BUILD"+str(7+leaders[0]))
 
 # All timers here use simulated time, so a paused game freezes the effects.
 var last_fx:={}
@@ -180,7 +154,10 @@ func queen()->Node2D:
 func particle(id:int,a:Vector2,b:Vector2,w:float,life:=.53,spin:=.46,arc:=34.)->void:
 	var scene:=world()
 	if not scene or wardrobe.get("quiet",false) or scene.get_tree().get_node_count_in_group("gene_fx")>=65: return
-	var s:=RoyalArt.piece(scene,id,a,w)
+	var s:=RoyalArt.piece(scene,id if id<100 else -1,a,w)
+	if id>=100:
+		s.texture=load("res://art/morph/trail_%d.png"%(id-100))
+		s.scale=Vector2.ONE*w/s.texture.get_width()
 	s.add_to_group("gene_fx")
 	s.z_index=3142
 	var size:=s.scale
@@ -239,11 +216,11 @@ func tick(q:CharacterBody2D,stats,dt:float,moving:bool)->float:
 		if link(20) and running>2. and allow("turbo",.12):
 			particle(69,p,p-q.velocity.normalized()*82,78,.43,3.5,9)
 		if (wardrobe.get("trail",0) or stages[5] or stages[3]>=3) and allow("trail",.15):
-			var pic:int=[65,30,38,29,70,56][wardrobe.get("trail",0)]
+			var pic:int=[65,101,102,103,104,105][wardrobe.get("trail",0)]
 			if not wardrobe.get("trail",0):
-				pic=38 if stages[3]>=3 else (69 if stages[5]>=3 else 30)
+				pic=105 if stages[3]>=3 else (69 if stages[5]>=3 else 30)
 			var tail:=p-q.velocity.normalized()*37.
-			particle(pic,tail,tail+Vector2(sin(clock*12.)*29,-17.),18.+3.*sin(clock*17.),.56,2.,13.)
+			particle(pic,tail,tail+Vector2(sin(clock*12.)*29,-17.),42.+3.*sin(clock*17.),.56,.12,5.)
 		if stages[5]>=3 and allow("speed",.2): spray(-1,p,2,28,55)
 	var mult:float=1.+extra.haste*.01+(.1 if has("butterfly") else 0.)
 	if slip>0.: mult+=.4

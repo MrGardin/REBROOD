@@ -16,7 +16,7 @@ const LEFT_PANEL_TEXTURE: Texture2D = preload(
 	"res://art/shop/02-sidebar-six-tiles-centered-to-purple.svg"
 )
 const PODIUM_TEXTURE: Texture2D = preload("res://art/shop/04-podium.svg")
-const SLOT_TEXTURE: Texture2D = preload("res://art/shop/05-orbit-tile.svg")
+const SLOT_TEXTURE: Texture2D = preload("res://art/morph/nest.svg")
 const NEWS_TEXTURE: Texture2D = preload("res://art/shop/06-news.svg")
 const SHOP_PANEL_TEXTURE: Texture2D = preload("res://art/shop/07-shop-panel.svg")
 const SHOP_BUTTON_TEXTURE: Texture2D = preload("res://art/shop/09-shop-small-button.svg")
@@ -159,6 +159,8 @@ const Hatchling = preload("res://mutations/Hatchling.gd")
 const WinterWidgets = preload("res://menu/Widgets.gd")
 var wardrobe := preload("res://shop/Wardrobe.gd").new()
 var wardrobe_button: Button
+var alert_clock:=0.
+var wardrobe_alert:TextureRect
 var _pastime := preload("res://shop/Pastime.gd").new()
 var _previous_bits := -1
 var _shop_animation_time := 0.0
@@ -180,6 +182,9 @@ func _ready() -> void:
 	wardrobe_button=WinterWidgets.make(top,Rect2(0,0,287,54),"Dress",Color("854060"),23,"",_open_wardrobe)
 	wardrobe_button.caption=LocaleManager.text("WARDROBE")
 	WinterWidgets.picture_on(wardrobe_button,"Emblem",Rect2(11,4,49,44),preload("res://art/queen/crown.svg"))
+	wardrobe_alert=WinterWidgets.picture_on(wardrobe_button,"New",Rect2(236,3,45,45),preload("res://art/morph/quest/14.png"))
+	wardrobe_alert.pivot_offset=Vector2(22,22)
+	wardrobe_alert.hide()
 	_hat_badge()
 	RunSession.outfit_changed.connect(_hat_badge)
 	_track(wardrobe_button)
@@ -916,6 +921,13 @@ func _purchase_element(index: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if wardrobe_alert:
+		alert_clock+=delta
+		wardrobe_alert.visible=not RunSession.closet.fresh.is_empty() and not wardrobe.visible
+		var beat:=maxf(0.,1.-fmod(alert_clock,2.4)*1.32) if wardrobe_alert.visible else 0.
+		wardrobe_button.rotation=.016*sin(alert_clock*47.)*beat
+		wardrobe_alert.scale=Vector2.ONE*(1.+.21*beat)
+		wardrobe_alert.rotation=.24*sin(alert_clock*29.)*beat
 	if _busy or wardrobe.visible or (machine and machine.expanded):
 		if _pastime.active: _pastime.cancel()
 	else:
@@ -1009,6 +1021,7 @@ func _start_pastime() -> void:
 
 
 func _on_slots_changed() -> void:
+	RunSession.sync_closet()
 	RunSession.family.scan(RunSession.mutation_sockets,MutationSockets.current())
 	RunSession.outfit_changed.emit()
 	_refresh_quota()

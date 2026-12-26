@@ -39,19 +39,11 @@ func _ready() -> void:
 	preview.free()
 	for i in 6:
 		var glyph:Texture2D=ModifierTile.ICONS[MS.PARAMETERS[i]]
-		var parts:=["Сила атак грублетов","Яйца в минуту","Максимум HP","Здоровье за 10 секунд","Шанс избежать удара, %","Бонус к скорости, %"]
-		entries.append({"tab":2,"name":Genes.STATS[i],"lines":[parts[i],"Ступени  •  %d / %d / %d"%Genes.THRESH[i]],"icon":glyph,"picture":glyph,"stat":i})
+		entries.append({"tab":2,"name":Genes.stat(i),"lines":[LocaleManager.text("ABOUT"+str(i)),LocaleManager.text("STAGES")+"  •  %d / %d / %d"%Genes.THRESH[i]],"icon":glyph,"picture":glyph,"stat":i})
 	for k in Genes.special()+Genes.HEX+Genes.QUEST:
 		var record:=Genes.make(k)
 		var pic:=ModifierTile.glyph(record)
-		var lines:=[]
-		var last:=""
-		for word in Genes.BOOK[k][1].split(" "):
-			if (last+word).length()>32:
-				lines.append(last.strip_edges())
-				last=""
-			last+=word+" "
-		lines.append(last.strip_edges())
+		var lines:=Genes.lines(Genes.description(k),35)
 		entries.append({"tab":2,"name":Genes.title(record),"lines":lines,"icon":pic,"picture":pic,"stat":6,"grade":record.tier})
 	for i in 3:
 		var tab := W.make(self,Rect2(254+i*247,45,230,54),TABS[i],W.BERRY,24,"",_chapter.bind(i))
@@ -170,7 +162,7 @@ func _draw() -> void:
 	for y in [173,310,447,569]:
 		draw_line(Vector2(607,y),Vector2(626,y),PRINT,7,true)
 		draw_line(Vector2(607,y-1),Vector2(626,y-1),UI.RIM,4,true)
-	_type(Rect2(157,133,426,51),(LocaleManager.text("BOOK") if item.tab!=2 else "Кружочки   %d / 46"%(page-12)),30,SEAL)
+	_type(Rect2(157,133,426,51),(LocaleManager.text("BOOK") if item.tab!=2 else LocaleManager.text("ORBS")+"   %d / 46"%(page-12)),30,SEAL)
 	for i in tiles.size():
 		if tiles[i].visible:
 			_type(Rect2(tiles[i].position+Vector2(-5,96),Vector2(140,29)),entries[i].name,17,SEAL if page==i else PRINT)
@@ -178,14 +170,12 @@ func _draw() -> void:
 	draw_set_transform(Vector2(856,0),0,Vector2(squeeze,1))
 	_type(Rect2(-209,131,418,53),item.name,31,SEAL)
 	var at := Vector2(0,264+4*sin(clock*2.6))
-	draw_circle(at,68,Color("c78b5b"),true,-1,true)
-	draw_circle(at,65,Color("613b3b"),true,-1,true)
-	draw_circle(at,60,Color("3f2933"),true,-1,true)
-	var length_px := 124 if item.tab==0 else 94
+	UI.stamp(self,ModifierTile.RIMS[item.get("grade",0)],Rect2(at-Vector2.ONE*83,Vector2.ONE*166),3)
+	var length_px := 105 if item.tab==0 else 88
 	if not specimen.visible: UI.stamp(self,item.picture,Rect2(at-Vector2.ONE*length_px*.5,Vector2.ONE*length_px),4)
 	var rows = item.lines
 	for j in rows.size():
-		_type(Rect2(-210,342+j*30,420,30),rows[j].strip_edges(),22)
+		_type(Rect2(-210,342+j*26,420,26),rows[j].strip_edges(),22)
 	if item.tab<2:
 		_type(Rect2(-211,476,422,36),LocaleManager.text("BASE")%int(MS.SWARM.damage),19,SEAL)
 	elif item.stat<6:
@@ -195,9 +185,9 @@ func _draw() -> void:
 			var y := 411+floori(j/2.0)*53
 			draw_style_box(UI.box(PRINT,MS.TINT[j],10,2),Rect2(x,y,207,50))
 			UI.text(self,Rect2(x+4,y+1,199,22),LocaleManager.text("GRADE"+str(j)),17,MS.TINT[j])
-			UI.text(self,Rect2(x+4,y+23,199,23),"+%d"%int(MS.STEP[item.stat]*(j+1))+unit,18)
+			UI.text(self,Rect2(x+4,y+23,199,23),"+%d"%int(MS.STEP[item.stat]*(j+1))+("%" if item.stat>=4 else unit),18)
 	elif item.stat==6:
-		_type(Rect2(-211,475,422,36),Genes.GRADES[item.grade],22,SEAL)
+		_type(Rect2(-211,475,422,36),Genes.grade(item.grade),22,SEAL)
 	else:
 		var amount := "+10%"+LocaleManager.text("PER_WAVE") if item.stat==4 else "×2"
 		_type(Rect2(-211,475,422,36),LocaleManager.text("GRADE1")+"   ·   "+amount,22,SEAL)

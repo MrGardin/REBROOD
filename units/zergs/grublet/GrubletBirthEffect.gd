@@ -91,13 +91,13 @@ func play() -> void:
 
 	var g:=RunSession.family
 	var d:=g.wardrobe
-	if d.get("egg",0) or d.get("body")==2 or d.get("neck")==2 or d.get("pet")==1:
+	if d.get("egg",0):
 		egg_texture=preload("res://family/Regalia.gd").shell(d)
-	if g.has("barren"): egg_texture=RoyalArt.get_pic(21)
-	elif g.evo(5): egg_texture=RoyalArt.get_pic(57)
+	elif g.has("barren"): egg_texture=ModifierTile.ICONS.barren
+	elif g.evo(5): egg_texture=preload("res://art/morph/egg_4.png")
 	if g.has("clock"): incubation_time*=.7
 	# The alternate shells are tightly cropped. Leave room for the queen and her brood.
-	if egg_texture is AtlasTexture:
+	if egg_texture is AtlasTexture or egg_texture.resource_path.begins_with("res://art/morph/"):
 		egg_display_size_px *= .53
 		shadow_display_size_px *= .64
 	if g.link(0):
@@ -558,7 +558,7 @@ func _spawn_grublet_at(hatch_position: Vector2) -> void:
 	var art:=-99
 	if d.get("body")==1: art=29
 	elif d.get("head")==1: art=-1
-	elif d.get("neck")==2 or d.get("egg")==1: art=71
+	elif d.get("neck")==2 or d.get("egg")==1: art=102
 	elif d.get("trail")==1: art=30
 	elif g.link(16): art=51
 	if art!=-99: g.spray(art,hatch_position,4,28,54)

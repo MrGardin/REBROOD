@@ -17,12 +17,8 @@ var index:=-1
 var token:Dictionary
 var choices:=[]
 var page:=0
-const THEMES={
-"copy":{"head":1,"kid":2},"pearl":{"pet":1},"seed":{"back":1,"kid":5},"overload":{"body":1,"trail":3},
-"bubble":{"trail":1},"mother":{"neck":2,"kid":6,"egg":1},"plush":{"neck":1,"kid":4},"gear":{"back":2,"kid":7},
-"nectar_q":{"body":2,"egg":3},"candy":{"face":1,"kid":3},"wing":{"back":3,"kid":8},"dna":{"tail":1,"kid":9}}
 var source:Dictionary
-var info:=false
+var marked:={}
 var hint:=""
 var child_page:=0
 var by_stat:=false
@@ -48,7 +44,15 @@ func layout()->void:
 func open(slot:=-1)->void:
 	index=slot
 	page=0
-	info=false
+	RunSession.sync_closet()
+	child_page=0
+	marked=RunSession.closet.fresh.duplicate()
+	if index<0:
+		for i in 10:
+			if RunSession.closet.unseen(i):
+				section=i
+				break
+		RunSession.closet.fresh.clear()
 	hint=""
 	draft=RunSession.family.wardrobe.duplicate(true)
 	source={}
@@ -86,18 +90,16 @@ func _paint()->void:
 	if index>=0:
 		U.stamp(board,ModifierTile.glyph(token),Rect2(55,35,86,86),4)
 		U.text(board,Rect2(144,33,824,51),Genes.title(token),34,U.RIM)
-		U.text(board,Rect2(145,84,822,37),Genes.BOOK[token.kind][1],21)
-		if choices.is_empty(): U.text(board,Rect2(97,247,916,100),"Нет подходящих целей. Сохраните награду до следующего магазина.",24,U.RIM)
-	elif not info:
-		U.text(board,Rect2(286,28,523,52),"Королевский гардероб",33,U.RIM)
-		board.draw_style_box(U.box(Color("422440"),Color("86536a"),30,3),Rect2(289,93,511,427))
-		U.text(board,Rect2(318,96,450,36),RunSession.family.build(),23,U.UP)
-		U.text(board,Rect2(810,95,268,45),F.NAMES[section] if section<9 else "Грублеты",24,U.RIM)
-		U.text(board,Rect2(286,516,516,32),hint if hint else "Примерка  •  Только в этом забеге",17)
+		U.text(board,Rect2(145,84,822,37),Genes.description(token.kind),21)
+		if choices.is_empty(): U.text(board,Rect2(97,247,916,100),LocaleManager.text("NO_CHOICES"),24,U.RIM)
 	else:
-		U.text(board,Rect2(220,28,662,53),RunSession.family.build(),33,U.RIM)
-		U.text(board,Rect2(48,80,1016,38),"Связка между двумя числами даёт эффект. Три нужных числа на мутации дают эволюцию.",19)
-		U.text(board,Rect2(50,119,1012,39),"Зелёным отмечены активные эффекты. ПКМ по кружочку на мутации снимает его.",18,U.UP)
+		U.text(board,Rect2(286,28,523,52),LocaleManager.text("LOOK_TITLE"),33,U.RIM)
+		board.draw_style_box(U.box(Color("422440"),Color("86536a"),30,3),Rect2(289,93,511,427))
+		U.text(board,Rect2(318,96,450,36),LocaleManager.text("LOOK"),23,U.UP)
+		if not RunSession.closet.owned.keys().any(func(key):return key.begins_with(RunSession.closet.KEYS[section]+"_")):
+			U.text(board,Rect2(812,291,270,48),LocaleManager.text("GET_TRAITS"),16,U.RIM)
+		U.text(board,Rect2(810,95,268,45),LocaleManager.text("PART"+str(section)),24,U.RIM)
+		U.text(board,Rect2(286,516,516,32),hint if hint else LocaleManager.text("LOOK_DESC"),17)
 func button(key:String,rect:Rect2,title:String,fn:Callable,color:=W.OCEAN,fs:=20)->Button:
 	var b:=W.make(actions,rect,key,color,fs,"",fn)
 	b.caption=title
@@ -120,19 +122,20 @@ func card(key:String,rect:Rect2,tex:Texture2D,title:String,desc:String,fn:Callab
 			_line(b,"Details",x,w,51,desc,16,U.RIM)
 			return b
 		# Balance two lines at a word boundary, even for long prize descriptions.
-		var split:=0
+		var split:=desc.length()/2
 		var best:=INF
 		for i in desc.length():
-			if desc[i]!=" ": continue
+			if desc[i]!=" " and LocaleManager.locale!="zh_CN": continue
 			var diff:=absf(U.FONT.get_string_size(desc.left(i),0,-1,16).x-U.FONT.get_string_size(desc.substr(i+1),0,-1,16).x)
 			if diff<best:
 				best=diff
 				split=i
 		_line(b,"Details",x,w,40,desc.left(split),16,U.RIM)
-		_line(b,"More",x,w,58,desc.substr(split+1),16,U.RIM)
+		_line(b,"More",x,w,58,desc.substr(split).strip_edges(),16,U.RIM)
 	return b
 
 func _line(b:Button,key:String,x:float,w:float,y:float,words:String,fs:int,color:=U.PAPER)->void:
+	while fs>11 and U.FONT.get_string_size(words,0,-1,fs).x>w-4: fs-=1
 	var label:=W.label_on(b,key,Rect2(x,0,w,1),words,fs,color)
 	label.position.y=roundf(y-label.get_combined_minimum_size().y*.5)
 
@@ -140,13 +143,11 @@ func _refresh()->void:
 	for c in actions.get_children():
 		actions.remove_child(c)
 		c.queue_free()
-	for c in [portrait,pet,egg]: c.visible=index<0 and not info
+	for c in [portrait,pet,egg]: c.visible=index<0
 	board.queue_redraw()
 	if index>=0:
 		_prize()
-		button("Match",Rect2(987,43,91,49),"Образ",_theme,W.COPPER,17)
 		return
-	if info: _list_build(); return
 	portrait.preview(draft,RunSession.family)
 	pet.dress(preload("res://mutations/Styles.gd").mask(ElementInventory.get_equipped_elements()),ElementInventory.active_skin(ElementInventory.get_equipped_elements()))
 	pet.try_on(draft,RunSession.family)
@@ -154,41 +155,36 @@ func _refresh()->void:
 	egg.texture=F.shell(draft)
 	egg.scale=Vector2.ONE*74./egg.texture.get_height()
 	egg.position=Vector2(618,460)
+	var closet=RunSession.closet
 	for i in 10:
-		var key:String=F.KEYS[i] if i<9 else "kid"
+		var key:String=closet.KEYS[i]
 		var n:int=draft.get(key,0)
-		var label:String=F.NAMES[i] if i<9 else "Грублеты"
-		var item:String=F.CHILD[n] if i==9 else (F.LABELS[i][n-1] if n else ("Корона" if i==0 else "Без предмета"))
-		card(key,Rect2(37,31+i*49,232,43),F.badge(i,n),label,item,_section.bind(i),W.GREEN if i==section else Color("603653"))
-	var count:int=F.LABELS[section].size()+1 if section<9 else F.CHILD.size()
-	var pick:String=F.KEYS[section] if section<9 else "kid"
-	var start:=child_page*6 if section==9 else 0
-	for j in mini(6,count-start):
-		var n:=j+start
-		var name_:String=F.CHILD[n] if section==9 else (F.LABELS[section][n-1] if n else ("Корона" if section==0 else "Снять"))
-		card("Pick"+str(n),Rect2(818,148+j*60,250,51),F.badge(section,n),name_,"",_choose.bind(pick,n),W.GREEN if draft.get(pick,0)==n else W.OCEAN)
-	if section==9: button("NextKids",Rect2(820,510,246,36),"Ещё варианты",_kids,W.BERRY,17)
-	button("Build",Rect2(822,40,242,47),"Связки и эволюции",_info,W.BERRY)
-	button("Shuffle",Rect2(304,558,161,48),"Случайно",_shuffle,W.COPPER)
-	button("Reset",Rect2(475,558,144,48),"Сбросить",_reset,W.WALNUT)
-	button("Quiet",Rect2(631,558,199,48),"Частицы ВЫКЛ" if draft.get("quiet",false) else "Частицы ВКЛ",_toggle,W.OCEAN,18)
-	button("Apply",Rect2(841,558,224,48),"Надеть",_apply,W.GREEN,23)
-	button("Back",Rect2(39,558,231,48),"Отмена",close,W.WALNUT)
-	button("Save",Rect2(38,522,125,30),"Запомнить",_save,W.COPPER,15)
-	button("Load",Rect2(171,522,99,30),"Вернуть",_load,W.COPPER,15).disabled=RunSession.family.favorite.is_empty()
+		var tab:=card(key,Rect2(37,39+i*49,232,43),F.badge(i,n),LocaleManager.text("PART"+str(i)),F.label(i,n),_section.bind(i),W.GREEN if i==section else Color("603653"))
+		for id in marked:
+			if id.begins_with(key+"_"):
+				W.picture_on(tab,"New",Rect2(200,7,26,26),preload("res://art/morph/quest/14.png"))
+				break
+	var pick:String=closet.KEYS[section]
+	var owned:Array[int]=[]
+	for n in (11 if section==9 else F.LABELS[section].size()+1):
+		if closet.allowed(section,n): owned.append(n)
+	child_page=clampi(child_page,0,(owned.size()-1)/6)
+	var start:=child_page*6
+	for j in mini(6,owned.size()-start):
+		var n:int=owned[j+start]
+		var item:=card("Pick"+str(n),Rect2(818,148+j*60,250,51),F.badge(section,n),F.label(section,n,true),"",_choose.bind(pick,n),W.GREEN if draft.get(pick,0)==n else W.OCEAN)
+		if marked.has(closet.code(section,n)):
+			W.picture_on(item,"New",Rect2(219,1,28,28),preload("res://art/morph/quest/14.png"))
+	if owned.size()>6: button("NextKids",Rect2(820,510,246,36),LocaleManager.text("MORE_LOOK"),_kids,W.BERRY,17)
+	button("Reset",Rect2(433,558,206,48),LocaleManager.text("LOOK_RESET"),_reset,W.WALNUT)
+	button("Apply",Rect2(841,558,224,48),LocaleManager.text("LOOK_APPLY"),_apply,W.GREEN,23)
+	button("Back",Rect2(39,558,231,48),LocaleManager.text("LOOK_CANCEL"),close,W.WALNUT)
 
 func _choose(k:String,n:int)->void:
+	var i:int=RunSession.closet.KEYS.find(k)
+	if i<0 or not RunSession.closet.allowed(i,n): return
 	draft[k]=n
-	hint=""
-	_refresh()
-func _toggle()->void:
-	draft.quiet=not draft.get("quiet",false)
-	_refresh()
-func _theme()->void:
-	draft.merge(THEMES[token.kind],true)
-	index=-1
-	hint="Примерка не расходует награду"
-	page=0
+	marked.erase(RunSession.closet.code(i,n))
 	_refresh()
 func _kids()->void:
 	child_page=1-child_page
@@ -197,61 +193,36 @@ func _section(i:int)->void:
 	section=i
 	child_page=0
 	_refresh()
-func _shuffle()->void:
-	draft=F.random_look()
-	_refresh()
 func _reset()->void:
 	draft={}
-	_refresh()
-func _save()->void:
-	RunSession.family.favorite=draft.duplicate(true)
-	if draft.is_empty(): RunSession.family.favorite={"head":0}
-	hint="Комплект сохранён до конца забега"
-	_refresh()
-func _load()->void:
-	draft=RunSession.family.favorite.duplicate(true)
 	_refresh()
 func _apply()->void:
 	RunSession.configure_family(draft)
 	Foley.cue("collect")
 	close()
-func _info()->void:
-	info=not info
-	page=0
-	_refresh()
-func _list_build()->void:
-	choices=[]
-	var g:=RunSession.family
-	for i in Genes.LINKS.size():
-		var row:Array=Genes.LINKS[i]
-		choices.append([row[2]+"  •  "+Genes.STATS[row[0]]+" + "+Genes.STATS[row[1]],row[3],RoyalArt.get_pic(6),g.link(i)])
-	for i in Genes.EVO.size():
-		choices.append([Genes.EVO[i]+"  •  3 × "+Genes.STATS[Genes.NEED[i]],Genes.POWER[i],ElementInventory.find_element(Genes.IDS[i]).icon,g.evo(i)])
-	for k in Genes.HEX: choices.append([Genes.BOOK[k][0],Genes.BOOK[k][1],ModifierTile.glyph(Genes.make(k)),g.has(k)])
-	for j in mini(PAGE,choices.size()-page*PAGE):
-		var a:Array=choices[page*PAGE+j]
-		var tile:=card("Recipe"+str(j),_place(j),a[2],a[0],a[1],_ignore,W.GREEN if a[3] else Color("56334d"))
-		tile.focus_mode=FOCUS_NONE
-		tile.mouse_filter=MOUSE_FILTER_IGNORE
-		var n:=page*PAGE+j
-		if n<Genes.LINKS.size():
-			var link:Array=Genes.LINKS[n]
-			for side in 2:
-				var icon:Texture2D=ModifierTile.ICONS[MutationSockets.PARAMETERS[link[side]]]
-				W.picture_on(tile,"Stat"+str(side),Rect2(8+40*side,7+34*side,29,29),icon)
-	_navigation(_info)
-func _ignore()->void: pass
 func _place(j:int)->Rect2:
 	return Rect2(48+513*(j%2),169+91*floori(j/2.),501,78)
 func _navigation(fn:Callable)->void:
-	button("Back",Rect2(414,552,284,51),"Назад",fn,W.WALNUT)
+	button("Back",Rect2(414,552,284,51),LocaleManager.text("BACK"),fn,W.WALNUT)
 	if choices.size()<=PAGE: return
-	if page>0: button("Prev",Rect2(49,552,191,51),"Предыдущая",_page.bind(-1))
-	if (page+1)*PAGE<choices.size(): button("Next",Rect2(868,552,191,51),"Следующая",_page.bind(1))
+	if page>0: button("Prev",Rect2(49,552,191,51),LocaleManager.text("GOPREV"),_page.bind(-1))
+	if (page+1)*PAGE<choices.size(): button("Next",Rect2(868,552,191,51),LocaleManager.text("GONEXT"),_page.bind(1))
 	W.label_on(actions,"Page",Rect2(711,552,143,51),"%d / %d"%[page+1,ceili(float(choices.size())/PAGE)],22)
 func _page(step:int)->void:
 	page+=step
 	_refresh()
+func _gift_pool()->Array:
+	# Three distinct options. Rare traits dominate early, even after winning a spin.
+	var u:=MutationSockets.progress(RunSession.current_wave)
+	var tiers:=[Genes.RARE.duplicate(),Genes.EPIC.duplicate(),Genes.GOLD.duplicate()]
+	var pool:=[]
+	for i in 3:
+		var p:=randf()
+		var tier:=2 if p<lerpf(.004,.12,u) else (1 if p<lerpf(.05,.48,u) else 0)
+		var options_left:Array=tiers[tier]
+		pool.append(options_left.pop_at(randi_range(0,options_left.size()-1)))
+	return pool
+
 func _prize()->void:
 	var k:String=token.kind
 	var bag:=slots._sockets
@@ -260,13 +231,12 @@ func _prize()->void:
 	if k in ["mother","gear"] and (k=="mother" or slots._unlocked_count>=slots.SLOT_COUNT) or (k=="bubble" and not source.is_empty()):
 		for i in 6:
 			if k=="bubble" and source.parameter==MutationSockets.PARAMETERS[i]: continue
-			choices.append({"stat":i,"record":source,"name":Genes.STATS[i],"icon":ModifierTile.ICONS[MutationSockets.PARAMETERS[i]]})
+			choices.append({"stat":i,"record":source,"name":Genes.stat(i),"icon":ModifierTile.ICONS[MutationSockets.PARAMETERS[i]]})
 	elif k in ["candy","gear"]:
-		choices.append({"name":"Применить","icon":ModifierTile.glyph(token)})
+		choices.append({"name":LocaleManager.text("USE_ONE"),"icon":ModifierTile.glyph(token)})
 	elif k in ["dna","pearl","wing"]:
 		if not token.has("draw"):
-			var pool:=Genes.special()
-			pool.shuffle()
+			var pool:=_gift_pool()
 			if k=="dna":
 				pool.erase("bond")
 				pool.push_front("bond")
@@ -280,7 +250,7 @@ func _prize()->void:
 				if not ElementInventory.is_owned(item.element_id):
 					choices.append({"mutation":item,"name":LocaleManager.text("TITLE_"+item.element_id),"icon":item.icon})
 			else:
-				choices.append({"gift":item,"name":Genes.BOOK[item][0],"sub":Genes.BOOK[item][1],"icon":ModifierTile.glyph(Genes.make(item))})
+				choices.append({"gift":item,"name":LocaleManager.text("ITEM_"+item),"sub":Genes.description(item),"icon":ModifierTile.glyph(Genes.make(item))})
 		if choices.is_empty():
 			token.erase("draw")
 			_prize()
@@ -291,8 +261,8 @@ func _prize()->void:
 			choices.append({"host":id,"name":LocaleManager.text("TITLE_"+id),"icon":ElementInventory.find_element(id).icon})
 	else:
 		options.sort_custom(_precedes)
-		button("BY_RARITY",Rect2(258,122,286,34),"По редкости",_sort.bind(false),W.GREEN if not by_stat else W.OCEAN,17)
-		button("BY_STAT",Rect2(555,122,286,34),"По параметру",_sort.bind(true),W.GREEN if by_stat else W.OCEAN,17)
+		button("BY_RARITY",Rect2(258,122,286,34),LocaleManager.text("BY_GRADE"),_sort.bind(false),W.GREEN if not by_stat else W.OCEAN,17)
+		button("BY_STAT",Rect2(555,122,286,34),LocaleManager.text("BY_PARAM"),_sort.bind(true),W.GREEN if by_stat else W.OCEAN,17)
 		for x in options:
 			var r:Dictionary=x.record
 			if r.tier>=3 and k in ["seed","plush"]: continue
@@ -301,7 +271,7 @@ func _prize()->void:
 				if both.is_empty(): continue
 				x.partner=both[0].record
 			x.name=Genes.title(r)+"  +"+U.num(r.value+r.growth*.1)
-			x.sub=Genes.GRADES[r.tier]+"   •   "+("Резерв" if x.has("reserve") else ("Сумка" if x.id==&"" else LocaleManager.text("TITLE_"+x.id)))+"  "+str(x.slot)
+			x.sub=Genes.grade(r.tier)+"   •   "+(LocaleManager.text("STORED") if x.has("reserve") else (LocaleManager.text("BAG_NAME") if x.id==&"" else LocaleManager.text("TITLE_"+x.id)))+"  "+str(x.slot)
 			x.icon=ModifierTile.glyph(r)
 			choices.append(x)
 	page=clampi(page,0,maxi(0,ceili(choices.size()/float(PAGE))-1))

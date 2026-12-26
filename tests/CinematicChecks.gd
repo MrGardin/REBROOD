@@ -97,6 +97,14 @@ func _ready() -> void:
 	while game._shop_transition_in_progress: await get_tree().process_frame
 	check(stage.eaten==1 and not stage.visible and game.game_camera.zoom.is_equal_approx(combat),"return to combat")
 	check(not game.hatching and queen.visible and wm.is_wave_running and RunSession.current_wave==2,"no repeat hatch")
+	for wave in [4,8,12,16]:
+		stage.begin(false,wave)
+		for frame in 121:
+			stage._pose(frame/120.)
+			check(stage.leader==stage.R.LEADERS[wave] and stage.rig.kind==stage.leader and stage.challenger.visible and stage.sweets[0].visible and stage.eaten==0,"actual enemy, no bite")
+		await get_tree().process_frame
+	stage.begin(false,3)
+	check(not stage.challenger.visible and not stage.alert.visible,"reset after threat")
 	for label in ["SHOP","商店","16"]:
 		stage._prepare(label,label!="16")
 		for tile in stage.sweets:

@@ -28,11 +28,11 @@ func setup(queen_level: int, fatal_hit: Dictionary, won:=false) -> void:
 	heading = LocaleManager.text("WON" if victory else "DEFEAT")
 	var g:=RunSession.family
 	for i in g.evolved:
-		items.append({"label":"Эволюция • "+Genes.EVO[i],"icon":ElementInventory.find_element(Genes.IDS[i]).icon,"count":1,"tint":UI.UP})
+		items.append({"label":LocaleManager.text("EVOLVE")+" • "+LocaleManager.text("TITLE_"+Genes.IDS[i]),"icon":ElementInventory.find_element(Genes.IDS[i]).icon,"count":1,"tint":UI.UP})
 	for i in g.pairs:
-		items.append({"label":Genes.LINKS[i][2],"icon":RoyalArt.get_pic(6),"count":1,"tint":UI.UP})
+		items.append({"label":LocaleManager.text("PAIR"+str(i)),"icon":ModifierTile.ICONS.bond,"count":1,"tint":UI.UP})
 	for k in Genes.HEX:
-		if g.has(k): items.append({"label":Genes.BOOK[k][0],"icon":ModifierTile.glyph(Genes.make(k)),"count":1,"tint":UI.DOWN})
+		if g.has(k): items.append({"label":LocaleManager.text("ITEM_"+k),"icon":ModifierTile.glyph(Genes.make(k)),"count":1,"tint":UI.DOWN})
 	for id in ElementInventory.get_owned_ids():
 		var data := ElementInventory.find_element(id)
 		if data:

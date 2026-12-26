@@ -2,9 +2,15 @@ extends Node
 
 const B = preload("res://game/scripts/Balance.gd")
 var family:=Genes.new()
+var closet:=preload("res://family/Closet.gd").new()
+func sync_closet()->void:
+	closet.sync(mutation_sockets)
+	family.wardrobe=closet.validate(family.wardrobe)
+
 func configure_family(d:Dictionary)->void:
-	family.wardrobe=d.duplicate(true)
-	outfit=&"winter" if d.get("head")==1 else &"crown"
+	closet.sync(mutation_sockets)
+	family.wardrobe=closet.validate(d)
+	outfit=&"crown"
 	outfit_changed.emit()
 
 func prize_kind()->String:
@@ -33,20 +39,18 @@ func spend(price: int) -> bool:
 	coins-=price
 	return true
 
-func wear(id: StringName) -> void:
-	family.wardrobe.head=1 if id==&"winter" else 0
-	outfit = id
-	outfit_changed.emit()
+func wear(_id: StringName) -> void:
+	configure_family({})
+
+var pending_reward:Dictionary={}
 
 func award_hat() -> Dictionary:
-	# One ornament for each completed spin. A duplicate never changes the outfit.
+	# Settle the same record the three reels reserved, exactly once.
 	if not shop_pending or claimed_wave<=awarded_wave or claimed_wave!=prize_wave: return {}
 	awarded_wave=claimed_wave
-	var first:=not owned_hats.has(&"winter")
-	if first and family.quest<0:
-		owned_hats[&"winter"]=true
-		wear(&"winter")
-	return {"unlocked":first,"orb":Genes.make(prize_kind())}
+	var paid:=pending_reward
+	pending_reward={}
+	return {"unlocked":true,"orb":paid}
 
 signal wave_changed(wave_number: int)
 signal coins_changed(amount: int)
@@ -85,7 +89,8 @@ func claim_spin() -> Array[Dictionary]:
 	var awards: Array[Dictionary] = []
 	if not machine_ready(): return awards
 	claimed_wave = prize_wave
-	for i in 3: awards.append(Genes.make(prize_kind()))
+	pending_reward=Genes.make(prize_kind())
+	for i in 3: awards.append(pending_reward.duplicate())
 	return awards
 
 var settled_wave := 0
@@ -116,8 +121,9 @@ func start_new_run(level := 1) -> void:
 	awarded_wave=0
 	receipt.clear()
 	family=Genes.new()
+	closet=preload("res://family/Closet.gd").new()
 	owned_hats.clear()
-	wear(&"crown")
+	outfit=&"crown"
 	defeated = false
 	quests_completed = 0
 	robots_destroyed = 0
@@ -125,6 +131,7 @@ func start_new_run(level := 1) -> void:
 	coins = B.START
 	prize_wave = 0
 	claimed_wave = 0
+	pending_reward={}
 	final_stop = false
 	ElementInventory.reset_for_new_run()
 	settled_wave = 0
@@ -138,6 +145,7 @@ func start_new_run(level := 1) -> void:
 	mutation_sockets.loose.clear()
 	mutation_sockets.reserve.clear()
 	mutation_sockets.set_board(ElementInventory.get_game_slot_ids(), false)
+	outfit_changed.emit()
 	_last_completed_wave = 0
 	wave_changed.emit(current_wave)
 

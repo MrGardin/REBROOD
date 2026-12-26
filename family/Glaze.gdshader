@@ -24,5 +24,13 @@ void fragment() {
 		float seam = 1.-smoothstep(.006,.027,min(d.x,d.y));
 		glaze = mix(glaze,vec3(.86,.94,1.),seam*shell*frost*.47);
 	}
+	vec2 uv=UV*vec2(9.,7.);
+	float spot=length(fract(uv)-.5);
+	float stripe=sin(uv.y*4.+sin(uv.x*1.8));
+	float pigment=smoothstep(.33,.72,base.r)*shell;
+	if(recipe==1) glaze=mix(glaze,vec3(.28,.92,1.),pigment*(1.-smoothstep(.01,.13,abs(stripe)))*.86);
+	if(recipe==2) glaze=mix(glaze,vec3(1.,.88,.43),pigment*(1.-smoothstep(.12,.23,spot))*.9);
+	if(recipe==3) glaze=mix(glaze,vec3(.26,.95,.84),pigment*(.38+.38*smoothstep(.1,.25,stripe)));
+	if(recipe==4) glaze=mix(glaze,vec3(.94,.23,.32),pigment*(1.-smoothstep(.18,.22,spot))*.74);
 	COLOR=vec4(glaze,base.a);
 }

@@ -12,8 +12,10 @@ static func room(key: StringName, base: int, bonus: int) -> int:
 	return clampi(bonus,0,maxi(0,CAPS[key]-base))
 
 static func jackpot_odds(wave: int) -> float:
-	var t := clampf((wave-1)/15.0,0,1)
-	return .005 + .115*t*t
+	return lerpf(.002,.057,progress(wave))
+
+static func progress(wave:int)->float:
+	return pow(clampf((wave-1.)/15.,0.,1.),1.65)
 
 const TINT := [Color("ffe1a1"), Color("54baff"), Color("d08aff"), Color("ffac32"),Color("d95176"),Color("5ce5d8")]
 var attachments := {}
@@ -37,18 +39,22 @@ static func offset(i: int, _n := COUNT) -> Vector2:
 
 static func roll(wave: int, guaranteed := false) -> Dictionary:
 	if wave==1 and not guaranteed: return Genes.number(randi_range(0,5),0)
+
 	return offer(wave,guaranteed)
 
 static func offer(wave:int,guaranteed:=false)->Dictionary:
 	if guaranteed: return Genes.number(randi_range(0,5),3)
+	var u:=progress(wave)
 	var p:=randf()
-	if p<.07: return Genes.make(Genes.HEX.pick_random())
-	if p<.10+.003*wave: return Genes.make(Genes.GOLD.pick_random())
-	if p<.22: return Genes.make(Genes.EPIC.pick_random())
-	if p<.30: return Genes.make("bond")
-	if p<.43: return Genes.make(Genes.RARE.pick_random())
+	var gold:=lerpf(.002,.068,u)
+	var epic:=lerpf(.014,.158,u)
+	if p<gold: return Genes.make(Genes.GOLD.pick_random())
+	if p<gold+epic: return Genes.make(Genes.EPIC.pick_random())
+	if p<gold+epic+.06: return Genes.make(Genes.HEX.pick_random())
+	if p<gold+epic+.22: return Genes.make(Genes.RARE.pick_random())
 	p=randf()
-	return Genes.number(randi_range(0,5),3 if p<jackpot_odds(wave) else (2 if p<.15+.006*wave else (1 if p<.47 else 0)))
+	var tier:=3 if p<jackpot_odds(wave) else (2 if p<lerpf(.024,.235,u) else (1 if p<lerpf(.34,.55,u) else 0))
+	return Genes.number(randi_range(0,5),tier)
 
 # Keep previews, arrows and settlement on the same clockwise ordering.
 static func links(ring: Dictionary) -> Dictionary:

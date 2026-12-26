@@ -110,16 +110,17 @@ func _ready() -> void:
 			if machine.results.is_empty(): break
 			var n := bag.reserve.size()+bag.loose.size()
 			while machine.visible: await get_tree().process_frame
-			check(bag.reserve.size()+bag.loose.size()==n+2,"quest and copy per spin")
+			check(bag.reserve.size()+bag.loose.size()==n+1,"one prize per spin")
 			check(RunSession.award_hat().is_empty(),"same spin cannot pay twice")
 			check(RunSession.outfit==&"crown","preserve chosen outfit")
 			check(machine.stopped==3 and machine.reels.all(func(strip): return strip.offset==0),"all hats centered")
 			for r in machine.results: check(r.kind=="nectar_q","task prize")
 		if wave==1:
-			check(bag.loose[0].kind=="nectar_q" and bag.loose[1].kind=="copy","two different prizes")
+			check(bag.loose[0].kind=="nectar_q" and not bag.loose.has(1),"no automatic copy")
+			ctrl.receive_prizes([Genes.make("copy")])
 			ctrl._start_drag(0,true)
 			await ctrl._finish_drag(false,ctrl._inventory_slots[1].get_global_rect().get_center())
-			var gains: Array[Dictionary]=[MutationSockets.roll(1),MutationSockets.roll(1)]
+			var gains: Array[Dictionary]=[Genes.number(0,0),Genes.number(3,0)]
 			ctrl.receive_prizes(gains)
 			shop.wardrobe.open(1)
 			check(not shop.wardrobe.choices.is_empty(),"nectar can target loose stat")
@@ -134,6 +135,7 @@ func _ready() -> void:
 			shop.wardrobe._choose("pet",1)
 			shop.wardrobe._choose("body",1)
 			shop.wardrobe._choose("kid",5)
+			check(not shop.wardrobe.draft.has("pet"),"unowned item rejected")
 			shop.wardrobe._apply()
 			shop.wardrobe.close()
 			await shop._purchase_element(0)
@@ -163,7 +165,7 @@ func _ready() -> void:
 		while game._shop_transition_in_progress: await get_tree().process_frame
 		check(wm.is_wave_running,"resume")
 		var model=game.queen.get_node("Visual").doll
-		check(model.jewels.pins.has_all(["hat","ribbon","wing0","wing1","pet","tip","fill0"]) and not model.hat.visible,"combat wardrobe after shop")
+		check(model.jewels.pins.has_all(["hat","collar"]) and not model.hat.visible,"combat wardrobe after shop")
 		check(RunSession.family.wardrobe.kid==5,"heredity choice survived shop")
 		print("WAVE ",wave," OK, inventory=",bag.loose.size()," queue=",bag.reserve.size())
 		if wave==16:

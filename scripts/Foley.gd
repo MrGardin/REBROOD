@@ -2,6 +2,9 @@ extends Node
 ## All sounds are short edited foley. Effects have their own pool so a crowd
 ## cannot steal a purchase confirmation. Variation is independent of combat RNG.
 const CUES := {
+	"bite":[-13,200,"res://audio/felt/bite.wav"],
+	"leaf":[-11,380,"res://audio/felt/leaf.wav"],
+	"alarm":[-13,800,"res://audio/felt/alarm.wav"],
 	"bot_purr": [-20, 1100, "res://audio/parade/purr.wav"],
 	"bot_twins": [-19, 480, "res://audio/parade/twins.wav"],
 	"bot_hoot": [-14, 1400, "res://audio/parade/hoot.wav"],
@@ -60,7 +63,7 @@ var next_at := {}
 var rng := RandomNumberGenerator.new()
 var sequence_end := 0
 var stage := 0
-const UI := ["pup_sigh","pup_chirp","pup_laugh","pup_trill","hover","lift","buy","drop","insert","link","unlock","return","deal","open","close","gain","feed","double","collect","coin"]
+const UI := ["bite","leaf","alarm","pup_sigh","pup_chirp","pup_laugh","pup_trill","hover","lift","buy","drop","insert","link","unlock","return","deal","open","close","gain","feed","double","collect","coin"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

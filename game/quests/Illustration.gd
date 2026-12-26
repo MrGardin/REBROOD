@@ -25,6 +25,13 @@ static func region(sheet: Texture2D, box: Rect2) -> AtlasTexture:
 	return a
 
 static func icon(i: int) -> Texture2D:
+	if i>=40:
+		var job:=i-40
+		# Use the exact parade cells for the horn, thief and scout.
+		if job in [4,5,7]: return icon({4:20,5:19,7:21}[job])
+		if not icons.has(i): icons[i]=load("res://art/morph/quest/%d.png"%job)
+		return icons[i]
+	if i==15: return preload("res://art/morph/quest/11.png")
 	if i==16: return BABY
 	if i==17: return Q
 	if i==18: return EGG

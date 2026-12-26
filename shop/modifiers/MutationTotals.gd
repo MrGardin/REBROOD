@@ -35,7 +35,7 @@ func setup(_font: Font) -> void:
 			if j: labels[key] = l
 			else:
 				titles.append(l)
-				l.text = LocaleManager.text("STAT"+str(i)) if i<4 else Genes.STATS[i]
+				l.text = LocaleManager.text("STAT"+str(i)) if i<4 else Genes.stat(i)
 				l.modulate = BroodUI.RIM
 	refresh()
 
@@ -72,5 +72,5 @@ func reward(_delta: Dictionary) -> void:
 	Foley.cue("gain")
 
 func _retranslate_interface() -> void:
-	for i in titles.size(): titles[i].text = LocaleManager.text("STAT"+str(i)) if i<4 else Genes.STATS[i]
+	for i in titles.size(): titles[i].text = LocaleManager.text("STAT"+str(i)) if i<4 else Genes.stat(i)
 	refresh()

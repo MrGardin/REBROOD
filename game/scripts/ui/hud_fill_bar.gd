@@ -71,7 +71,7 @@ func setup(
 	_fill.material = _fill_mat
 	frame.add_child(_fill)
 	var badge := TextureRect.new()
-	badge.texture = preload("res://art/shop/max_health.tres") if shine_enabled else preload("res://art/game/experience.png")
+	badge.texture = preload("res://art/morph/max_health.png") if shine_enabled else preload("res://art/game/experience.png")
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	badge.mouse_filter = MOUSE_FILTER_IGNORE

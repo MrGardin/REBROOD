@@ -30,9 +30,9 @@ func _ready() -> void:
 		pet.manual=true
 		pet.preview=true
 		pet.dress(MASKS[i])
-		pet.position=Vector2(87,144)
+		pet.position=Vector2(66,144)
 		if i>0: pet.modulate=Color("b5a6bc")
-		pet.scale=Vector2.ONE*.33
+		pet.scale=Vector2.ONE*.245
 		card.add_child(pet)
 		cards.append(card)
 	cards[0].grab_focus()
@@ -45,7 +45,7 @@ func _process(dt: float) -> void:
 		var doll = item.get_node("Hatchling")
 		doll.running=item.lift*.82
 		doll.animate(dt)
-		doll.scale=Vector2.ONE*(.33+item.lift*.032)
+		doll.scale=Vector2.ONE*(.245+item.lift*.032)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("201624"))
@@ -59,21 +59,22 @@ func _content(c: Button, i: int) -> void:
 	var inlay:=Panel.new()
 	inlay.mouse_filter=MOUSE_FILTER_IGNORE
 	inlay.add_theme_stylebox_override("panel",U.box(Color("25192d9f"),Color("ffce9466"),17,2))
-	inlay.position=Vector2(168,66)
-	inlay.size=Vector2(182,159)
+	inlay.position=Vector2(127,66)
+	inlay.size=Vector2(229,159)
 	c.add_child(inlay)
 	if i>0:
 		W.picture_on(c,"Lock",Rect2(209,82,100,95),preload("res://art/shop/icon_lock.png"))
 		W.label_on(c,"Locked",Rect2(174,178,170,34),LocaleManager.text("MODE_LOCKED"),20,Color("f4d7b6"))
 		return
-	var icons := [preload("res://art/shop/stat-max_health.png"),preload("res://art/shop/stat-damage.png"),preload("res://art/brood/swift.svg"),preload("res://game/quests/Illustration.gd").icon(14)]
+	var icons := [ModifierTile.ICONS.max_health,ModifierTile.ICONS.damage,ModifierTile.ICONS.haste,ModifierTile.ICONS.quests]
 	var values := [str(B.HP[i])+"%",str(B.HIT[i])+"%",str(B.SPEED[i])+"%",LocaleManager.text("TASK_TIER"+str(i))]
 	for j in 4:
 		var y := 72+37*j
-		var badge:=W.picture_on(c,"Badge"+str(j),Rect2(184,y,34,34),icons[j])
+		var badge:=W.picture_on(c,"Badge"+str(j),Rect2(132,y,32,32),icons[j])
 		badge.mouse_filter=Control.MOUSE_FILTER_PASS
 		badge.tooltip_text=LocaleManager.text(["ENEMY_HP","ENEMY_HIT","ENEMY_PACE","QUESTS"][j]).replace("%d%%","").strip_edges()
-		W.label_on(c,"Detail"+str(j),Rect2(222,y,121,34),values[j],22 if j<3 else 17,U.UP if j==3 else U.PAPER)
+		W.label_on(c,"Stat"+str(j),Rect2(165,y,116,34),LocaleManager.text("DSTAT"+str(j)),14,U.PAPER)
+		W.label_on(c,"Detail"+str(j),Rect2(280 if j<3 else 251,y,71 if j<3 else 99,34),values[j],18 if j<3 else 15,U.UP if j==3 else U.PAPER)
 
 func _layout() -> void:
 	var k := minf(size.x/DESIGN.x,size.y/DESIGN.y)
